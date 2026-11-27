@@ -94,6 +94,8 @@ npm run dev        # http://localhost:3000
 
 **Choose the shed and the fortnight.** The bar under the header sets the kind of shed (a powerloom shed, a flour mill or a pump house, each with its own machines, motor, bearing and costs), how full the order book is, whether a clip-on kit or only a phone is listening, what its hero machine develops (or a healthy fortnight where NAADI should say nothing) (outer or inner race, unbalance, misalignment, starved grease, looseness), how fast it wears, how the power behaves and how noisy the floor is; *Another fortnight* draws a new seed. Every page rebuilds from it, and the address bar keeps it, so `/machine/L03?fault=unb&wear=fast` or `/floor?shed=pumphouse` is a link anyone can open. *Back to the demo* restores the default story. See [docs/13](docs/13-setups.md).
 
+**Run it on your own recording.** *Your data* (`/analyse`) runs the whole pipeline on real samples: drop a WAV from a phone held to a motor, or a run-to-failure set such as NASA IMS (one file per card, timed by the stamps in the names). It learns the machine's normal from the cards you say were healthy, finds the change, forecasts when it reaches your replace-at level, and ranks the causes from the shaft and bearing tones. Nothing is uploaded. `npm run test:analyse` checks it on synthetic runs: every fault caught after its onset, ranked as itself, and the real time to replacement inside the forecast's P10–P90. See [docs/14](docs/14-your-data.md).
+
 **Offline.** Open any page once online and the service worker keeps every page on the device; with no signal the header says *Offline · running from this device* and everything still works, including your approval and the decision log. Check it with `npm run build && npx next start -p 3002` and `node scripts/check-offline.mjs`.
 
 **Optional: the narrator.** Set `ANTHROPIC_API_KEY` in `.env.local` (or in the Vercel project's environment) to let Claude phrase the owner's note. Without it, the app uses a template and says so. See [docs/12](docs/12-narrator.md).
@@ -181,6 +183,8 @@ naadi/
 | [11 · Model card](docs/11-model-card.md) | The simulation study: calibration, warning time, false alarms, rupees, what it changed, where it breaks |
 | [12 · Narrator](docs/12-narrator.md) | Claude phrases the owner's note from computed facts; a checker refuses any new number |
 | [13 · Setups](docs/13-setups.md) | Three sheds, six faults, four wear rates, three power patterns, two floors and any seed; what each gives and how the evidence follows |
+| [14 · Your data](docs/14-your-data.md) | The pipeline on a real recording or a run-to-failure set: inputs, the seven steps, how well it reads, what went wrong first |
+| [15 · From prototype to pilot](docs/15-from-prototype-to-pilot.md) | What a real deployment needs, a 90-day pilot with targets, accuracy steps each with a check, more factors, machines, users and visuals, and the order of work |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes
@@ -189,4 +193,5 @@ naadi/
 - The Hindi and Marathi strings are machine-drafted and need a native speaker's review.
 - The forecast is calibrated on **simulated** run-to-failure bearings from the demo's own model ([docs/11](docs/11-model-card.md)); it has not yet been scored on public recordings (NASA IMS, CWRU, MIMII), and it is late when wear accelerates. The model card shows both.
 - The narrator only phrases computed facts and is refused if it adds a number; it was built and checked without a key, and has not been run live in this build.
+- *Your data* reads real recordings, but it has been checked only on synthetic runs built from the physics; public datasets are next ([docs/14](docs/14-your-data.md)).
 - No field pilots, customers or measured results exist yet. Nothing in this repository claims otherwise.

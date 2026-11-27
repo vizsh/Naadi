@@ -17,6 +17,8 @@ This folder is the engineering and design record of NAADI. Read it in order the 
 | 11 | [Model card](11-model-card.md) | how far to trust the numbers: the simulation study, what it changed, where it breaks |
 | 12 | [Narrator](12-narrator.md) | how Claude phrases the owner's note without touching a number |
 | 13 | [Setups](13-setups.md) | choose the shed, its hero's fault, wear, power and floor, or draw another fortnight; every page rebuilds from it |
+| 14 | [Your data](14-your-data.md) | NAADI's pipeline on a real recording or a run-to-failure set, and how well it reads |
+| 15 | [From prototype to pilot](15-from-prototype-to-pilot.md) | what deploying it tomorrow would take, and what to build in what order |
 | — | [Ideation](IDEATION.md) | the research and ideation the project started from |
 
 Conventions used throughout:

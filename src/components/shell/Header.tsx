@@ -15,6 +15,7 @@ const NAV: { href: string; key: string; ready: boolean; match: (p: string) => bo
   { href: '/machine/L03', key: 'nav.case', ready: true, match: (p) => p.startsWith('/machine') },
   { href: '/agents', key: 'nav.agents', ready: true, match: (p) => p.startsWith('/agents') },
   { href: '/lab', key: 'nav.lab', ready: true, match: (p) => p.startsWith('/lab') },
+  { href: '/analyse', key: 'nav.analyse', ready: true, match: (p) => p.startsWith('/analyse') },
   { href: '/rulebook', key: 'nav.rulebook', ready: true, match: (p) => p.startsWith('/rulebook') },
   { href: '/model', key: 'nav.model', ready: true, match: (p) => p.startsWith('/model') },
 ];

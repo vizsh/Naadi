@@ -52,6 +52,7 @@ const shots = [
       await p.evaluate(() => document.querySelector('.live-band-label')?.click()); await wait(14000);
     },
   },
+  { name: 'analyse', path: '/analyse', settle: 2500, act: async (p) => { await clickText(p, '.an-sample-buttons button', 'Outer-race spall'); await wait(9000); await p.evaluate(() => { const el = document.querySelector('.an-verdict'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72); }); await wait(800); } },
   { name: 'model', path: '/model', settle: 6000 },
   { name: 'model-lower', path: '/model', settle: 6000, act: async (p) => { await p.evaluate(() => { const el = document.querySelector('.mc-runs'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72); }); await wait(800); } },
   { name: 'agents', path: '/agents', settle: 3500, act: async (p) => { await p.evaluate(() => { const el = document.querySelector('.agents-reader'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64); }); await clickText(p, 'button', 'Run the agents'); await wait(9000); } },
