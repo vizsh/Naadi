@@ -170,3 +170,19 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .chart-x { pointer-events: none; }
 .chart-dot { pointer-events: none; fill: var(--paper-hi); stroke: var(--ink); stroke-width: 1.5; }
 .trace { vector-effect: none; }
+
+/* ------------------------------------------------------------- the ground: a loom's warp, not a grid */
+body { background-image: none; background-color: var(--paper); }
+.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--paper); }
+.backdrop .waves { pointer-events: none; }
+main, .bar, .setup-wrap { position: relative; }
+/* the agents' stage carries the same warp, still: fine vertical threads with a faint weft every 64px */
+.agent-stage {
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(64, 108, 98, 0.13) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(0deg, rgba(64, 108, 98, 0.07) 0 1px, transparent 1px 64px);
+  background-size: auto;
+}
+.shed-perf { position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 4px 8px; font-size: 11.5px; color: var(--ink-2); background: rgba(249, 250, 246, 0.92); box-shadow: 0 1px 0 var(--grid-line); pointer-events: none; }
+@media (max-width: 720px) { .shed-perf { position: static; display: block; order: 3; } }

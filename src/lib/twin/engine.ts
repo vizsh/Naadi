@@ -30,6 +30,8 @@ export type { CameraView } from '@/lib/model/sheds';
 export type TwinMode = 'cards' | 'vibration' | 'heat';
 /** How often a machine's velocity and temperature channels left normal over its last twelve scored cards. */
 export interface ModeReading { vel: number; tmp: number; scored: number }
+/** What the renderer is doing, measured on this device: shown under the shed, and used to step quality down. */
+export interface TwinStats { fps: number; frameMs: number; quality: 'high' | 'low'; stepped: boolean; calls: number; triangles: number }
 import type { CameraView } from '@/lib/model/sheds';
 /** A card punched by the Live Lab (one every two seconds), shown on the tenth machine. */
 export interface LiveCard { holes: boolean[]; state: 'normal' | 'watch' | 'act' }
@@ -112,6 +114,10 @@ export class ShedEngine {
   private stopped = new Set<string>();
   private powerCut = false;
   private grain: THREE.CanvasTexture | null = null;
+  private frameMs = 16.7;
+  private slowSince = 0;
+  private stepped = false;
+  private bornAt = performance.now();
   private mode: TwinMode = 'cards';
   private overlays = new Map<string, { rings: THREE.Mesh[]; heat: THREE.Mesh[]; heatBase: THREE.Vector3; reading: ModeReading }>();
 
@@ -121,6 +127,8 @@ export class ShedEngine {
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = 1.02;
+    // count draw calls across every pass of a frame, not just the last one
+    r.info.autoReset = false;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor(PAPER, 1);
@@ -270,6 +278,21 @@ export class ShedEngine {
     const r = this.renderer.domElement.getBoundingClientRect();
     return { x: ((v.x + 1) / 2) * r.width, y: ((1 - v.y) / 2) * r.height };
   }
+  /** Frame rate and work per frame on this device, averaged over the last second or so. */
+  stats(): TwinStats {
+    const info = this.renderer.info.render;
+    return { fps: 1000 / this.frameMs, frameMs: this.frameMs, quality: this.composer ? 'high' : 'low', stepped: this.stepped, calls: info.calls, triangles: info.triangles };
+  }
+  /** Step down once when frames stay slow: no ambient occlusion, half the shadow resolution. */
+  private stepDown() {
+    if (!this.composer) return;
+    this.composer.dispose();
+    this.composer = null;
+    this.sun.shadow.mapSize.set(1024, 1024);
+    this.sun.shadow.map?.dispose();
+    this.sun.shadow.map = null;
+    this.stepped = true;
+  }
   /** Show vibration ripples or heat lines over the shed, or neither. */
   setMode(m: TwinMode) {
     this.mode = m;
@@ -377,6 +400,8 @@ export class ShedEngine {
     return this.mesh(g, c);
   }
   private addEdges(obj: THREE.Object3D, material: THREE.LineBasicMaterial, list?: THREE.LineSegments[]) {
+    // the light tier skips the ink outlines: one draw call per part, the largest cost on a phone
+    if ((this.opts.quality ?? 'high') === 'low') return;
     obj.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh || m.userData.noEdges) return;
@@ -385,6 +410,42 @@ export class ShedEngine {
       m.add(e);
       list?.push(e);
     });
+  }
+
+  /** Merge a group's static mesh children into one mesh per material, keeping the parts that move,
+   *  explode or x-ray separate. A machine drops from dozens of draw calls (twice that with shadows)
+   *  to a handful. Returns the merged meshes. */
+  private mergeStatic(group: THREE.Group, keep: Set<THREE.Object3D>) {
+    const byMat = new Map<THREE.Material, THREE.Mesh[]>();
+    for (const c of [...group.children]) {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh || keep.has(m) || m.children.length || Array.isArray(m.material)) continue;
+      const list = byMat.get(m.material as THREE.Material) ?? [];
+      list.push(m);
+      byMat.set(m.material as THREE.Material, list);
+    }
+    const out: THREE.Mesh[] = [];
+    for (const [mat, list] of byMat) {
+      if (list.length < 2) { out.push(...list); continue; }
+      const geos = list.map((m) => {
+        m.updateMatrix();
+        const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix);
+        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+        if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((g.attributes.position.count) * 2), 2));
+        return g;
+      });
+      const merged = mergeGeometries(geos);
+      geos.forEach((g) => g.dispose());
+      if (!merged) { out.push(...list); continue; }
+      const mesh = new THREE.Mesh(merged, mat);
+      mesh.castShadow = list.some((m) => m.castShadow);
+      mesh.receiveShadow = true;
+      mesh.userData.noEdges = list.every((m) => m.userData.noEdges);
+      for (const m of list) { group.remove(m); m.geometry.dispose(); }
+      group.add(mesh);
+      out.push(mesh);
+    }
+    return out;
   }
 
   // ------------------------------------------------------------ the world
@@ -769,6 +830,10 @@ export class ShedEngine {
       bearing.add(spall);
     }
     g.add(bearing);
+    // small parts do not need to cast shadows; the frame merges into one mesh per material
+    for (const x of [finMesh, plate, kit, ledMesh]) x.castShadow = false;
+    const merged = this.mergeStatic(g, new Set<THREE.Object3D>([bell, cowl, box, plate, kit, ledMesh, shaft]));
+    meshes.splice(0, meshes.length, ...merged.filter((m) => m.material !== plate.material), bell, cowl, box);
     const home = new Map<THREE.Object3D, THREE.Vector3>();
     for (const o of [bell, cowl, box, bearing]) home.set(o, o.position.clone());
     return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led };
@@ -869,6 +934,9 @@ export class ShedEngine {
     pulley.position.set(1.62, 0.2, -0.38);
     g.add(pulley);
     this.beltBetween(g, 1.62, [-0.38, 0.2], 0.065, [0.12, 0.58], 0.26);
+    // parts that move together merge within their own group too; the shuttle travels inside the sley
+    for (const grp of [anim.hA, anim.hB, anim.sley, anim.wheel]) if (grp) this.mergeStatic(grp, new Set<THREE.Object3D>(anim.shuttle ? [anim.shuttle] : []));
+    this.mergeStatic(g, new Set<THREE.Object3D>([anim.hA!, anim.hB!, anim.sley!, anim.warp!, anim.wheel!, mo.group].filter(Boolean)));
     return { group: g, anim, motor: mo };
   }
 
@@ -910,6 +978,8 @@ export class ShedEngine {
     pulley.position.set(0.72, 0.22, -0.95);
     g.add(pulley);
     this.beltBetween(g, 0.72, [-0.95, 0.22], 0.08, [0, 0.98], 0.3, 0.07);
+    if (anim.wheel) this.mergeStatic(anim.wheel, new Set());
+    this.mergeStatic(g, new Set<THREE.Object3D>([anim.wheel!, mo.group].filter(Boolean)));
     return { group: g, anim, motor: mo };
   }
 
@@ -950,6 +1020,7 @@ export class ShedEngine {
     const hw = this.mesh(new THREE.TorusGeometry(0.07, 0.01, 8, 28), COL.frame);
     hw.position.set(0.2, 0.9, 0.22);
     g.add(valve, stem, hw);
+    this.mergeStatic(g, new Set<THREE.Object3D>([mo.group]));
     return { group: g, anim: { phase: 0, rate: 0 } as LoomAnim, motor: mo };
   }
 
@@ -1357,6 +1428,14 @@ export class ShedEngine {
   }
 
   private frame = (time: number) => {
+    // measure the real frame time (uncapped), smoothed; step quality down after two slow seconds
+    const raw = time - this.lastFrame;
+    if (raw > 0 && raw < 1000) this.frameMs = this.frameMs * 0.94 + raw * 0.06;
+    if (this.running && time - this.bornAt > 3000) {
+      if (this.frameMs > 30) { if (!this.slowSince) this.slowSince = time; else if (time - this.slowSince > 2000) this.stepDown(); }
+      else this.slowSince = 0;
+    }
+    this.renderer.info.reset();
     const t = time / 1000;
     const dt = Math.min(0.05, Math.max(0, (time - this.lastFrame) / 1000));
     this.lastFrame = time;

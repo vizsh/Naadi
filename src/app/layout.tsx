@@ -5,6 +5,7 @@ import { TipLayer } from '@/components/shell/TipLayer';
 import { Sprite } from '@/components/shell/Icons';
 import { Persistence } from '@/components/shell/Offline';
 import { SetupBar, SetupScope } from '@/components/shell/Setup';
+import { Backdrop } from '@/components/shell/Backdrop';
 import './globals.css';
 import './surfaces.css';
 import './hifi.css';
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${anek.variable} ${anekDeva.variable} ${martian.variable}`}>
       <body>
+        <Backdrop />
         <Sprite />
         <Persistence />
         <a className="skip" href="#main">Skip to content</a>

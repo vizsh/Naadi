@@ -2,7 +2,7 @@
 // React host for the imperative twin engine: mounts once, forwards state, draws HTML overlays.
 import { useEffect, useRef, useState } from 'react';
 import type { Machine } from '@/lib/model/shed';
-import type { CameraView, ModeReading, PartLabel, ShedEngine, TwinMode } from '@/lib/twin/engine';
+import type { CameraView, ModeReading, PartLabel, ShedEngine, TwinMode, TwinStats } from '@/lib/twin/engine';
 import { getLabEngine, type LabCard } from '@/lib/lab/engine';
 import { useReducedMotion } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
@@ -32,6 +32,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const [exploded, setExploded] = useState(false);
   const [labels, setLabels] = useState<PartLabel[]>([]);
   const [mode, setMode] = useState<TwinMode>('cards');
+  const [perf, setPerf] = useState<TwinStats | null>(null);
   const selectRef = useRef(onSelect);
   useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
 
@@ -43,8 +44,11 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
       try {
         const { ShedEngine } = await import('@/lib/twin/engine');
         if (cancelled || !host.current) return;
+        // phones and very dense screens start light; the engine also steps down by itself if frames stay slow
+        const light = window.innerWidth < 900 || (window.devicePixelRatio || 1) > 2.5;
         made = new ShedEngine(host.current, {
           machines,
+          quality: light ? 'low' : 'high',
           reducedMotion: reduced,
           onSelect: (id) => selectRef.current(id),
           onHover: (id) => {
@@ -81,6 +85,12 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   }, [selected, status]);
   useEffect(() => { engine.current?.setShaftHz(shaftHz); }, [shaftHz, status]);
   useEffect(() => { engine.current?.setMode(mode); }, [mode, status]);
+  // the renderer's own measurement on this device, twice a second
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const id = window.setInterval(() => { const e = engine.current; if (e) setPerf(e.stats()); }, 500);
+    return () => window.clearInterval(id);
+  }, [status]);
   // the Live Lab's fan: shown while it is on the floor, its chain fed card by card
   useEffect(() => {
     const e = engine.current;
@@ -167,6 +177,11 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           <span>{l.detail}</span>
         </div>
       ))}
+      {perf && (
+        <p className="shed-perf mono" title="Measured by the renderer on this device">
+          {Math.round(perf.fps)} fps · {perf.frameMs.toFixed(1)} ms · {perf.quality === 'high' ? 'ambient occlusion on' : perf.stepped ? 'stepped down: frames were slow' : 'light quality'} · {perf.calls} draw calls
+        </p>
+      )}
       {status === 'loading' && <p className="shed-loading" role="status">Laying out the shed…</p>}
       {status === 'failed' && (
         <div className="shed-fallback">
