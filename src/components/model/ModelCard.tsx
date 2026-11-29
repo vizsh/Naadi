@@ -11,6 +11,7 @@ import { inr, pct } from '@/lib/model/core';
 import { useWidth } from '@/lib/hooks';
 import { hideTip, tipAt } from '@/lib/store';
 import { Icon } from '@/components/shell/Icons';
+import { Count } from '@/components/shell/Count';
 import { Switch } from '@/components/shell/Switch';
 
 const GRID = 'rgba(64,108,98,.11)', GRID_B = 'rgba(64,108,98,.26)';
@@ -47,6 +48,20 @@ export function ModelCard() {
           <h1 id="model-title">Model card: how far to trust the numbers</h1>
           <p className="sub">A simulation study of NAADI&apos;s maths, run in this tab. {opts.faulty} bearings start wearing at random times and rates and run until they fail; {opts.healthy} healthy machines run for {opts.months} months each. Every forecast below was made only from the cards seen at that moment, then scored against what happened.</p>
           <p className="fine">The bearings come from the same generative model as the demo shed, so this tests that the pipeline is consistent and calibrated when its assumptions hold, and shows where it breaks when they do not. It is not field accuracy; that protocol is at the foot of the page.</p>
+          <div className={`model-stats${running ? ' is-running' : ''}`} aria-live="polite">
+            {running && !res ? (
+              <p className="model-progress">Simulating {opts.faulty + opts.healthy} machines… <b className="mono">{Math.round(progress * 100)}%</b></p>
+            ) : res && (
+              <dl>
+                <div><dt>faults detected before failure</dt><dd><Count className="num-xl" value={res.detected} format={pct} /></dd></div>
+                <div><dt>median warning</dt><dd><Count className="num-xl" value={res.lead.p50} format={(v) => v.toFixed(1)} /><span className="num-unit">days</span></dd></div>
+                <div><dt>failures inside P10–P90 (aim 80%)</dt><dd><Count className="num-xl" value={res.coverage.all} format={pct} /></dd></div>
+                <div><dt>false alarms in {res.healthyMonths} machine-months</dt><dd><Count className="num-xl" value={res.falseAlarms} format={(v) => String(Math.round(v))} /></dd></div>
+                <div className="is-wide"><dt>per bearing under the repair policy, against {inr(res.costs.rtf)} run to failure</dt><dd><Count className="num-xl" value={res.costs.policy} format={inr} /></dd></div>
+              </dl>
+            )}
+            {running && res && <p className="model-progress">Re-running… <b className="mono">{Math.round(progress * 100)}%</b></p>}
+          </div>
         </div>
         <div className="model-controls">
           <Switch label="Run it for the setup above" detail={opts.env ? opts.env.label : 'Generic bearings: median growth 0.17 per day, a quiet floor, the clip-on kit, the powerloom’s rupees'} on={!!opts.env} onChange={(v) => setOpts(v ? { ...forSetup(), seed: opts.seed } : { ...STUDY_DEFAULTS, seed: opts.seed })} />
@@ -59,19 +74,6 @@ export function ModelCard() {
             <button type="button" className="btn-quiet" onClick={() => setOpts(STUDY_DEFAULTS)} disabled={opts === STUDY_DEFAULTS}>Generic study</button>
             <span className="mono model-seed">seed {opts.seed}</span>
           </div>
-        </div>
-        <div className={`model-badges${running ? ' is-running' : ''}`} aria-live="polite">
-          {running ? (
-            <span className="badge">Simulating… <b className="mono">{Math.round(progress * 100)}%</b></span>
-          ) : res && (
-            <>
-              <span className="badge"><b className="mono">{pct(res.detected)}</b> of faults detected before failure</span>
-              <span className="badge"><b className="mono">{res.lead.p50.toFixed(1)} d</b> median warning</span>
-              <span className="badge"><b className="mono">{pct(res.coverage.all)}</b> of failures inside P10–P90 (aim 80%)</span>
-              <span className="badge"><b className="mono">{res.falseAlarms}</b> false alarms in {res.healthyMonths} machine-months</span>
-              <span className="badge"><b className="mono">{inr(res.costs.policy)}</b> per bearing, against {inr(res.costs.rtf)}</span>
-            </>
-          )}
         </div>
       </div>
 

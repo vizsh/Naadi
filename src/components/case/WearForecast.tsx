@@ -101,7 +101,7 @@ export function WearForecast({ m, repairT, at }: { m: Machine; repairT?: number;
           </g>
         )}
         {later && <path d={later} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray="1.5 3" strokeLinecap="round" />}
-        <path d={measured} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+        <path d={measured} className="trace" pathLength={1} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
         {fitX !== null && r && (
           <g>
             <line x1={X(m.cards[fitX].t)} x2={X(m.cards[fitX].t)} y1={Y(m.cards[fitX].dS) + 6} y2={Y(m.cards[fitX].dS) + 16} stroke="var(--ink)" />

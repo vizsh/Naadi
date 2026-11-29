@@ -11,6 +11,7 @@ import { BEARINGS, ENV_DF, HOLE_NAMES, type BearingSpec } from '@/lib/analyse/ds
 import { cardsFrom, isAudio, readSignal, stampOf } from '@/lib/analyse/ingest';
 import { SAMPLE, sampleRun, type SampleFault } from '@/lib/analyse/sample';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { hideTip, tipAt } from '@/lib/store';
 import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
 
@@ -355,6 +356,7 @@ function Chain({ a, healthy }: { a: Assessment; healthy: number }) {
 }
 
 function Trend({ a, replaceAt }: { a: Assessment; replaceAt: number }) {
+  const [hk, setHk] = useState<number | null>(null);
   const W = 640, H = 260, L = 46, R = 16, T = 14, B = 30;
   const t0 = a.cards[0].t, tLast = a.cards[a.cards.length - 1].t;
   const tEnd = a.rul && a.cards[a.cards.length - 1].idx < replaceAt ? Math.max(tLast, tLast + a.rul.p90 * 86400) : tLast;
@@ -365,14 +367,25 @@ function Trend({ a, replaceAt }: { a: Assessment; replaceAt: number }) {
   const path = a.cards.map((c, k) => `${k ? 'L' : 'M'}${X(c.t)} ${Y(c.idx)}`).join('');
   const ticks = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter((v) => Math.log10(v) >= lo && Math.log10(v) <= hi);
   return (
-    <svg className="an-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Degradation index over time with the forecast to the replace-at level">
+    <svg className="an-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Degradation index over time with the forecast to the replace-at level"
+      onPointerLeave={() => { setHk(null); hideTip(); }}
+      onPointerMove={(e) => {
+        // snap to the nearest card and read it out
+        const r = e.currentTarget.getBoundingClientRect(), vx = ((e.clientX - r.left) * W) / r.width;
+        const t = t0 + ((vx - L) / (W - L - R)) * span;
+        let k = 0;
+        a.cards.forEach((c, i) => { if (Math.abs(c.t - t) < Math.abs(a.cards[k].t - t)) k = i; });
+        const c = a.cards[k];
+        setHk(k);
+        tipAt(e, c.name, [`Card ${k + 1} · ${c.state}`, `${c.idx.toFixed(2)} × the edge of normal`, c.holes.some(Boolean) ? `Holes: ${HOLE_NAMES.filter((_, i) => c.holes[i]).join(', ')}` : 'No holes']);
+      }}>
       {ticks.map((v) => <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="rgba(64,108,98,.18)" /><text x={L - 6} y={Y(v) + 4} className="t-axis" textAnchor="end">{v}</text></g>)}
       <line x1={L} x2={W - R} y1={Y(1)} y2={Y(1)} stroke="var(--watch)" strokeWidth="1.2" />
       <text x={W - R} y={Y(1) - 4} className="t-cap" textAnchor="end">edge of normal</text>
       <line x1={L} x2={W - R} y1={Y(replaceAt)} y2={Y(replaceAt)} stroke="var(--act)" strokeWidth="1.2" />
       <text x={W - R} y={Y(replaceAt) - 4} className="t-cap" textAnchor="end">replace at</text>
       {a.ph && <line x1={X(a.cards[a.ph.alarm].t)} x2={X(a.cards[a.ph.alarm].t)} y1={T} y2={H - B} stroke="var(--ink-3)" strokeDasharray="2 3" />}
-      <path d={path} fill="none" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d={path} className="trace" pathLength={1} fill="none" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
       {a.rul && a.cards[a.cards.length - 1].idx < replaceAt && (() => {
         const y = Y(replaceAt), a10 = X(tLast + a.rul.p10 * 86400), a50 = X(tLast + a.rul.p50 * 86400), a90 = X(tLast + a.rul.p90 * 86400);
         return (
@@ -386,11 +399,18 @@ function Trend({ a, replaceAt }: { a: Assessment; replaceAt: number }) {
       })()}
       <text x={L} y={H - 8} className="t-axis">{a.cards[0].name.length > 28 ? 'first card' : a.cards[0].name}</text>
       <text x={W - R} y={H - 8} className="t-axis" textAnchor="end">{a.rul && a.cards[a.cards.length - 1].idx < replaceAt ? `+${duration(tEnd - tLast)} after the last card` : `${duration(tLast - t0)} in all`}</text>
+      {hk !== null && (
+        <g className="chart-x">
+          <line x1={X(a.cards[hk].t)} x2={X(a.cards[hk].t)} y1={T} y2={H - B} stroke="var(--ink)" />
+          <circle className="chart-dot" cx={X(a.cards[hk].t)} cy={Y(a.cards[hk].idx)} r={4} />
+        </g>
+      )}
     </svg>
   );
 }
 
 function EnvChart({ a }: { a: Assessment }) {
+  const [hf, setHf] = useState<number | null>(null);
   const W = 640, H = 240, L = 40, R = 12, T = 22, B = 26;
   const fr = a.rates.fr;
   const fmax = Math.min(1000, Math.max(5 * fr, 2.3 * a.rates.BPFI * fr));
@@ -407,7 +427,16 @@ function EnvChart({ a }: { a: Assessment }) {
     ['BPFI', a.rates.BPFI * fr, a.evidence.some((e) => e.id === 'bpfiPk')],
   ];
   return (
-    <svg className="an-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Envelope spectrum of the last card against the healthy cards, with tone cursors">
+    <svg className="an-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Envelope spectrum of the last card against the healthy cards, with tone cursors"
+      onPointerLeave={() => { setHf(null); hideTip(); }}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect(), vx = ((e.clientX - r.left) * W) / r.width;
+        const f = Math.max(0, Math.min(fmax, ((vx - L) / (W - L - R)) * fmax));
+        const g = Math.round(f / ENV_DF);
+        setHf(g * ENV_DF);
+        const near = cursors.reduce((b, c) => (Math.abs(c[1] - f) < Math.abs(b[1] - f) ? c : b), cursors[0]);
+        tipAt(e, `${(g * ENV_DF).toFixed(1)} Hz`, [`Last card ${a.envNow[g].toFixed(1)} dB`, `Healthy cards ${a.envBase[g].toFixed(1)} dB`, ...(Math.abs(near[1] - f) < Math.max(2, 0.03 * near[1]) ? [`At ${near[0]}, ${near[1].toFixed(1)} Hz`] : [])]);
+      }}>
       {cursors.filter(([, f]) => f < fmax).map(([name, f, hit]) => (
         <g key={name}>
           <line x1={X(f)} x2={X(f)} y1={T} y2={H - B} stroke={hit ? 'var(--act)' : '#656B72'} strokeWidth={hit ? 1.4 : 1} strokeDasharray={hit ? undefined : '2 2'} />
@@ -415,9 +444,10 @@ function EnvChart({ a }: { a: Assessment }) {
         </g>
       ))}
       <path d={line(a.envBase)} fill="none" stroke="#80837B" strokeWidth="1.2" />
-      <path d={line(a.envNow)} fill="none" stroke="var(--ink)" strokeWidth="1.2" />
+      <path d={line(a.envNow)} className="trace" pathLength={1} fill="none" stroke="var(--ink)" strokeWidth="1.2" />
       {[0, 0.25, 0.5, 0.75, 1].map((p) => <text key={p} x={X(p * fmax)} y={H - 8} className="t-axis" textAnchor="middle">{Math.round(p * fmax)}</text>)}
       <text x={W - R} y={H - 8} className="t-axis" textAnchor="end">Hz</text>
+      {hf !== null && <line className="chart-x" x1={X(hf)} x2={X(hf)} y1={T} y2={H - B} stroke="var(--ink)" />}
     </svg>
   );
 }

@@ -12,6 +12,16 @@ export function Count({ value, format, className, duration = 0.9 }: { value: num
   const shown = useRef<number | null>(null);
   const inView = useInView(el, { once: true, margin: '0px 0px -10% 0px' });
   const reduced = useReducedMotion();
+  // a number already on screen when the page opens just shows its value: counting it from zero would
+  // flash the real figure, then 0, then count. Only numbers scrolled into view later count up.
+  useEffect(() => {
+    const node = el.current;
+    if (!node || shown.current !== null) return;
+    const r = node.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) shown.current = value;
+    // set once, at mount; later values are handled by the effect below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const node = el.current;
     if (!node || !inView) return;

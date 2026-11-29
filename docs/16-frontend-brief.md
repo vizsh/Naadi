@@ -147,3 +147,25 @@ Run every page at 1440 × 900 and 390 × 844, in one batch, and check:
 5. The 3D shed reads as a building and the machines as machines; the kit is visible on the motors.
 6. Contrast, focus rings, keyboard paths, reduced motion.
 7. No console errors.
+
+## 7. Status
+
+Built (29 November 2026):
+
+- **Landing:** a full-screen 3D flight into the hero machine's bearing, with captions from the model.
+- **The shed:** building, motor detail, the NAADI kit, ambient occlusion, power-cut state, in all three sheds.
+- **The rest of the app:**
+  - the compact setup row
+  - counters on rupees, percentages and the model card's results
+  - agents framed tighter, with decoding tool calls and a ghost tape
+  - type, crispness and browser surfaces
+  - grids paired by height on the floor, case file, *Your data* and rulebook (the detail pinned beside the list)
+  - the model card's results as instruments
+  - chart traces that draw in as they scroll into view (CSS scroll-driven, static elsewhere)
+  - crosshair readouts on the *Your data* trend and envelope spectrum (the spectrum and forecast already had them)
+
+Not yet:
+- Blender-modelled hero pieces with baked lighting
+- the cluster map, AR, 3D audio
+- vibration and heat view modes in the twin
+- a measured frame rate on a mid-range phone

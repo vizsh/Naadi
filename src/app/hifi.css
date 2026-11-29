@@ -142,3 +142,31 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .tabs a { white-space: nowrap; }
   .flight-stage { top: 0; height: 100svh; }
 }
+
+/* ------------------------------------------------------------- model card: the results as instruments */
+.model-stats { margin-top: 28px; }
+.model-stats dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; box-shadow: inset 0 1px 0 var(--grid-line); }
+.model-stats dl > div { padding: 18px 20px 18px 0; box-shadow: inset 0 -1px 0 var(--grid-line); }
+.model-stats dl > div:nth-child(odd):not(.is-wide) { box-shadow: inset 0 -1px 0 var(--grid-line), inset -1px 0 0 var(--grid-line); }
+.model-stats dl > div:nth-child(even) { padding-left: 20px; }
+.model-stats .is-wide { grid-column: 1 / -1; padding-left: 0; }
+.model-stats dl > div { display: flex; flex-direction: column; gap: 8px; }
+.model-stats dt { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
+.model-stats dd { margin: 0; display: flex; align-items: baseline; }
+.model-progress { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.model-stats.is-running dl { opacity: 0.45; transition: opacity 200ms var(--snap); }
+
+/* ------------------------------------------------------------- rulebook: the detail meets the list */
+.rules-grid { align-items: stretch; }
+.rule-pin { position: sticky; top: 76px; }
+
+/* ------------------------------------------------------------- charts: traces draw in as they scroll into view */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace-draw linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  }
+}
+@keyframes trace-draw { to { stroke-dashoffset: 0; } }
+.chart-x { pointer-events: none; }
+.chart-dot { pointer-events: none; fill: var(--paper-hi); stroke: var(--ink); stroke-width: 1.5; }
+.trace { vector-effect: none; }

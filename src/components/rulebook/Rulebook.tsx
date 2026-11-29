@@ -45,6 +45,7 @@ export function Rulebook() {
           ))}
         </nav>
         <article className="region rule-detail step-in" key={rule.id}>
+          <div className="rule-pin">
           <div className="region-head">
             <div>
               <p className="mono rule-id">{rule.id} · {rule.family} · {rule.machines}</p>
@@ -77,6 +78,7 @@ export function Rulebook() {
           <h3>What to do</h3>
           <p className="decision-text small">{rule.action}</p>
           <p className="fine">Source: {rule.source}. Likelihood ratios are expert-set and will be updated by each shed&apos;s repair log.</p>
+          </div>
         </article>
       </div>
     </section>

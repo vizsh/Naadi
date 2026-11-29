@@ -70,7 +70,7 @@ export function Spectrum({ spec, rpm, callout = true }: { spec: Spec; rpm: numbe
           </g>
         ))}
         <path d={paths.base} fill="none" stroke="#80837B" strokeWidth="1.1" strokeLinejoin="round" />
-        <path d={paths.now} fill="none" stroke="var(--ink)" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d={paths.now} className="trace" pathLength={1} fill="none" stroke="var(--ink)" strokeWidth="1.25" strokeLinejoin="round" />
         {callout && (
           <g>
             <path d={`M${px + 3} ${py - 2}L${lx - 4} ${ly - 4}`} stroke="var(--ink)" fill="none" />
