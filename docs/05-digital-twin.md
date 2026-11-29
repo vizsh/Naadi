@@ -11,7 +11,7 @@ The twin is the shed in 3D, standing on **the same point paper as the page**. It
 | Floor | an unlit plane with a canvas point-paper texture (0.25 m cells, bold every 2 m), plus a `ShadowMaterial` catcher | the floor's paper is exactly the page's paper (`toneMapped: false`), so the shed seems to rise out of the UI |
 | Light | hemisphere 1.25 + one directional "north light" 2.1 with PCF soft shadows; room environment at 0.42 | soft, overcast shed light; no glare, no bloom |
 | Tone mapping | Neutral | colours stay true to the palette |
-| Machines | procedural: six shuttle looms, a stone chakki, two monoblock pump sets | no downloads, no licences, every part addressable |
+| Machines | static bodies modelled in Blender with ambient occlusion baked in Cycles ([`scripts/blender/naadi_machines.py`](../scripts/blender/naadi_machines.py), `public/models/*.glb`); moving and inspectable parts procedural | believable bevelled forms and contact shadows; every moving part still addressable; the procedural shed stays if a file fails to load |
 | Edges | `EdgesGeometry` ink lines at 17% opacity, 92% on the selected machine | the drawing look; selection reads as an ink contour, not a glow |
 | People | one weaver beside Loom 03 | scale |
 
@@ -112,3 +112,15 @@ A raycaster against the machines' meshes resolves hover and click to a machine I
 | Reduced motion | machines stand still, camera moves become cuts, the cage stops; everything else works |
 | No WebGL | a fallback note points to the card record, which carries the same data |
 | Debugging | `?debug` exposes `window.__naadi.engine.renderOnce()` to draw a frame in a background tab |
+
+## Models from Blender
+
+`blender -b --python scripts/blender/naadi_machines.py -- public/models` rebuilds four files headless: `loom`, `motor`, `chakki` and `pump`. Each is a machine's static body built to the engine's dimensions (Blender's Z-up mapped to three.js's Y-up), with bevel modifiers on every edge. Each gets a second UV set and a 1024 px ambient-occlusion map baked in Cycles over a floor plane. That map is wired to the glTF occlusion slot, so the exporter writes it as `occlusionTexture` on `TEXCOORD_1`.
+
+The engine builds the procedural shed first and paints it. Then it loads the files and swaps each machine's merged static meshes (and each motor's frame, scaled to its length and radius) for the model. The engine's own materials stay, so colours match the palette exactly; only the baked occlusion is taken. Moving parts, the bearing, the motor's bell, cowl and terminal box, and the NAADI kit stay procedural, so the looms still weave and x-ray and explode still work. The service worker keeps the models for offline use.
+
+## Frame rate and quality tiers
+
+The line under the shed reports frames per second, frame time, draw calls and the ambient-occlusion state. Small screens and very dense displays start on the light tier: no ambient-occlusion pass, no ink edges, a 1024 shadow map. The high tier steps down to the same when frames run slower than 30 ms for two seconds. Static meshes are merged per material.
+
+Measured only on the development PC so far: about 135 fps and about 1,000 draw calls on the high tier at 1440 × 900, and about 164 fps and about 420 draw calls on the light tier at a phone-sized window. A real phone has not been timed; [docs/16](16-frontend-brief.md#7-status) says how.

@@ -30,6 +30,9 @@ Status of every planned piece, kept current with the code.
 | Rulebook | ten fault rules with signature spectra, sounds, punched channels, evidence weights, actions and sources | [`/rulebook`](../src/components/rulebook/Rulebook.tsx) |
 | Sound | healthy, now, demodulated bearing sounds; a sound for every rule | [`synth.ts`](../src/lib/audio/synth.ts), [`rulebook.ts`](../src/lib/rulebook.ts) |
 | Owner decision | approve, not now, undo; drafts held until approval, everywhere the decision appears | [`DecisionActions`](../src/components/decide/DecisionActions.tsx) |
+| Cluster map | 24 sheds of the chosen kind around its town, each a full NAADI run, on an OpenFreeMap map restyled to paper and ink, beside the technician's week ranked by state and rupees; *Open this shed* loads its setup; an offline drawing without signal | [`/cluster`](../src/components/cluster/Cluster.tsx), [`cluster.ts`](../src/lib/cluster.ts) |
+| Blender models | the machines' static bodies, bevelled, with ambient occlusion baked in Cycles; loaded after first paint, procedural fallback | [`naadi_machines.py`](../scripts/blender/naadi_machines.py), [docs/05](05-digital-twin.md#models-from-blender) |
+| Frame rate | a readout on the shed, light tier for phones, automatic step-down, merged static meshes; measured on a PC, not yet on a phone | [docs/05](05-digital-twin.md#frame-rate-and-quality-tiers) |
 | Languages | English, हिंदी, मराठी (machine-drafted) | [`i18n.ts`](../src/lib/i18n.ts) |
 
 ## Next
@@ -49,7 +52,7 @@ Status of every planned piece, kept current with the code.
 |---|---|
 | Sync when signal returns | saved Live Lab sessions and the decision log sent to a shared store (the technician and dealer views) when the device is back online |
 | ESP32 firmware | the same feature definitions on the edge, MQTT or BLE out |
-| Technician week | jobs ranked by risk × rupees across sheds, routed on OpenFreeMap |
+| Technician week, routed | the ranking and the map are built on synthetic sheds (`/cluster`); still to do: real sheds from the shared store, and a route through the week's visits |
 | Dealer demand | parts × weeks heat map from summed failure probabilities |
 | Shared store | Supabase for technician and dealer views |
 | Repair log | each repair updates the rulebook priors for that shed |

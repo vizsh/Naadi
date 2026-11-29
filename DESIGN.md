@@ -108,7 +108,7 @@ components:
 
 NAADI records a shed the way a jacquard loom records a pattern: on point paper, as a chain of punched cards. Every machine keeps one card per six hours, and a hole marks a channel that left its learned normal. The interface is not a gauge cluster. It is a drawdown you read like a weave: blank cards where nothing happened, holes where something did, poster paint only where the owner must watch or act.
 
-The page is a single sheet of naksha point paper: a cool off-white ground with a teal-grey fine grid every 8px and a bold line every 64px. Content sits in painted cells (the grid hidden) separated by gutters where the grid shows through. The 3D shed stands on the same paper, and since the high-fidelity pass (docs/16) it is a believable building. It has:
+The page ground is a loom's warp: fine teal-grey threads on the cool off-white paper that sway slowly and part around the pointer (React Bits *Waves*, about a third opacity; still under reduced motion). Content sits in painted cells that hide the threads, separated by gutters where they show through. The point paper itself (a fine line every 8px, a bold one every 64px) stays where measurement happens: the 3D shed's floor, the charts and the agents' stage. The 3D shed stands on the same paper, and since the high-fidelity pass (docs/16) it is a believable building. It has:
 
 - a limewashed back wall, a cut-away steel frame with a sheet roof and skylights, tube lights and fans
 - machines in physically based materials with grain, ambient occlusion and soft shadows

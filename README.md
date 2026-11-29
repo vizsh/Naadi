@@ -90,6 +90,7 @@ npm run dev        # http://localhost:3000
 | [`/agents`](src/components/agents/AgentConsole.tsx) | **Run the agents** and watch the work travel between seven 3D agents while the tape prints each call; approve at the owner's gate. Then switch off *Thursday's power cut* or *The dealer has 6205-2RS in stock* and watch the plan move to Sunday. With a key set, **Phrase with Claude** writes the owner's note in Hindi or Marathi, numbers checked. |
 | [`/lab`](src/components/lab/LiveLab.tsx) | **Use the microphone** against a running fan (or the synthesised one), **Learn normal**, then touch the fan or **Add a bearing fault**. **Put it on the shed floor** and open the floor: it is the tenth machine. Every session is saved on the device; **Resume** one later without learning again. |
 | [`/model`](src/components/model/ModelCard.tsx) | Read how far to trust the forecast, then switch on **Wear accelerates** to see where it breaks, or **The first version's forecast** to see what the study fixed. |
+| [`/cluster`](src/components/cluster/Cluster.tsx) | Twenty-four synthetic sheds of the chosen kind around its town, each run through NAADI, on a map. The list beside it is the technician's week. Pick one and press **Open this shed** to see it on the floor. |
 | [`/rulebook`](src/components/rulebook/Rulebook.tsx) | Pick any of ten faults to see its spectrum, the channels it punches and its evidence weights; press **Hear it**. |
 
 **Choose the shed and the fortnight.** The bar under the header sets the kind of shed (a powerloom shed, a flour mill or a pump house, each with its own machines, motor, bearing and costs), how full the order book is, whether a clip-on kit or only a phone is listening, what its hero machine develops (or a healthy fortnight where NAADI should say nothing) (outer or inner race, unbalance, misalignment, starved grease, looseness), how fast it wears, how the power behaves and how noisy the floor is; *Another fortnight* draws a new seed. Every page rebuilds from it, and the address bar keeps it, so `/machine/L03?fault=unb&wear=fast` or `/floor?shed=pumphouse` is a link anyone can open. *Back to the demo* restores the default story. See [docs/13](docs/13-setups.md).
@@ -124,6 +125,9 @@ Every number on screen is computed live from these, in the browser, by [`src/lib
 |---|---|---|
 | App | **Next.js 16** (App Router, Turbopack), **React 19**, TypeScript strict | Vercel-native; static pages for every machine |
 | 3D twin | **three.js r187**, imperative engine in [`src/lib/twin/engine.ts`](src/lib/twin/engine.ts) wrapped by a React host | Frame-level control of instancing, x-ray materials and disposal |
+| 3D models | **Blender**, scripted headless ([`scripts/blender/naadi_machines.py`](scripts/blender/naadi_machines.py)), ambient occlusion baked in Cycles, glTF | Bevelled bodies and contact shadows at no runtime cost; reproducible from code |
+| Map | **MapLibre GL** with **OpenFreeMap** tiles, restyled | Open source and free tiles; no key |
+| Motion | **motion** (motion.dev) and two React Bits components (*DecryptedText*, *Waves*) | Physical, interruptible motion; the warp behind the page |
 | Charts | Hand-built SVG and canvas on data-aligned point paper | Analyst-grade spectra and records; no generic chart look |
 | State | **zustand** | One store for language, replay index, selection and the owner's decision |
 | Type | **Anek Latin + Anek Devanagari** (Ek Type, Mumbai), **Martian Mono** via `next/font` | One family for English, Hindi and Marathi; mono only for measurements |
@@ -138,7 +142,7 @@ NAADI's look comes from the powerloom shed itself: **naksha point paper** (the g
 ```
 naadi/
 ├─ src/
-│  ├─ app/                    routes: /, /floor, /machine/[id], /agents, /lab, /rulebook, /model, /api/narrate
+│  ├─ app/                    routes: /, /floor, /machine/[id], /agents, /lab, /analyse, /cluster, /rulebook, /model, /api/narrate
 │  ├─ components/
 │  │  ├─ shell/               header, language switch, icons (ISO 3864 status shapes), tooltip layer
 │  │  ├─ home/                the overview: hanging chain, two bills, how it works, three doors, QR code
@@ -150,6 +154,7 @@ naadi/
 │  │  ├─ agents/              the agent console: the 3D agents, the printed tape, what-ifs, outbox, the owner's note
 │  │  ├─ model/               the model card: calibration, warning time, forecast against truth, rupees
 │  │  ├─ lab/                 the Live Lab: controls, live canvases, score history, live cards
+│  │  ├─ cluster/             the cluster map and the technician's week
 │  │  └─ rulebook/            the rulebook explorer with signature spectra and sounds
 │  └─ lib/
 │     ├─ model/               the physics and maths: shed, bearing, spectrum, change point, Monte Carlo, rupees, Bayes,
@@ -162,7 +167,8 @@ naadi/
 │     ├─ i18n.ts, store.ts    English / हिंदी / मराठी, app state
 ├─ docs/                      the design and engineering record (start at docs/README.md)
 ├─ design/preview/            the original static design preview the app grew from
-├─ scripts/                   screenshot capture, diagram rendering, model checks
+├─ scripts/                   screenshot capture, diagram rendering, model checks; blender/ builds the machine models
+├─ public/models/             the Blender machines (GLB, baked occlusion)
 ├─ DESIGN.md, PRODUCT.md      the design system and the product record
 ```
 
@@ -195,4 +201,5 @@ naadi/
 - The forecast is calibrated on **simulated** run-to-failure bearings from the demo's own model ([docs/11](docs/11-model-card.md)); it has not yet been scored on public recordings (NASA IMS, CWRU, MIMII), and it is late when wear accelerates. The model card shows both.
 - The narrator only phrases computed facts and is refused if it adds a number; it was built and checked without a key, and has not been run live in this build.
 - *Your data* reads real recordings, but it has been checked only on synthetic runs built from the physics; public datasets are next ([docs/14](docs/14-your-data.md)).
+- The cluster's 24 sheds, their positions and readings are synthetic. Frame rates have been measured on a PC only, not yet on a phone.
 - No field pilots, customers or measured results exist yet. Nothing in this repository claims otherwise.

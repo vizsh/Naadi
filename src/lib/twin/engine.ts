@@ -60,13 +60,17 @@ interface MotorRig {
   deLocal: THREE.Vector3;
   /** the NAADI kit's status light on the drive-end housing */
   led: THREE.MeshStandardMaterial;
+  /** the motor's static frame (body, bands, base, fins), swapped for the Blender model when it loads */
+  frame: THREE.Mesh[];
+  len: number;
+  r: number;
 }
 interface LoomAnim {
   phase: number; rate: number;
   hA?: THREE.Group; hB?: THREE.Group; sley?: THREE.Group; shuttle?: THREE.Mesh;
   warp?: THREE.LineSegments; warpN?: number; wheel?: THREE.Group;
 }
-interface Rig { def: Machine; group: THREE.Group; edges: THREE.LineSegments[]; bb: THREE.Box3; center: THREE.Vector3; foot: { x0: number; x1: number; z0: number; z1: number }; anim: LoomAnim; motor: MotorRig | null }
+interface Rig { def: Machine; group: THREE.Group; edges: THREE.LineSegments[]; bb: THREE.Box3; center: THREE.Vector3; foot: { x0: number; x1: number; z0: number; z1: number }; anim: LoomAnim; motor: MotorRig | null; statics: THREE.Mesh[] }
 interface LiveRig { group: THREE.Group; edges: THREE.LineSegments[]; blades: THREE.Group; bb: THREE.Box3; center: THREE.Vector3; label: THREE.Mesh; chain: THREE.Object3D[]; slot0: number; on: boolean; cards: LiveCard[] }
 
 export class ShedEngine {
@@ -174,6 +178,7 @@ export class ShedEngine {
     this.buildChains();
     this.view('shed', true);
     this.paint();
+    void this.loadModels();
 
     // contact shading where machines meet the floor and parts meet each other: ambient occlusion, no glow
     if (high) {
@@ -411,6 +416,67 @@ export class ShedEngine {
       list?.push(e);
     });
   }
+
+  /** The machines modelled in Blender (scripts/blender/naadi_machines.py): bevelled bodies with
+   *  ambient occlusion baked by Cycles. Each replaces its machine's procedural static meshes and keeps
+   *  the engine's own materials, taking only the baked occlusion map. The moving and inspectable parts
+   *  stay procedural. If a file fails to load, the procedural shed simply stays. */
+  private async loadModels() {
+    try {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const loader = new GLTFLoader();
+      const get = (n: string) => loader.loadAsync(`/models/${n}.glb`).then((g) => g.scene).catch(() => null);
+      const kinds = [...new Set([...this.rigs.values()].map((r) => r.def.kind))];
+      const [motor, ...bodies] = await Promise.all([get('motor'), ...kinds.map((k) => get(k))]);
+      if (this.disposed) return;
+      const scenes = new Map(kinds.map((k, i) => [k, bodies[i]]));
+      const adopt = (src: THREE.Object3D, id: string) => {
+        const meshes: THREE.Mesh[] = [];
+        src.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          const lm = m.material as THREE.MeshStandardMaterial;
+          const hex = (COL as Record<string, number>)[lm.name] ?? COL.body;
+          const mat = this.mat(hex, lm.name === 'steel' ? { roughness: 0.4, metalness: 0.6 } : {}).clone();
+          if (lm.aoMap) { mat.aoMap = lm.aoMap; mat.aoMapIntensity = 1; }
+          m.material = mat;
+          m.castShadow = true;
+          m.receiveShadow = true;
+          m.userData.mid = id;
+          meshes.push(m);
+        });
+        return meshes;
+      };
+      for (const [id, rig] of this.rigs) {
+        const body = scenes.get(rig.def.kind);
+        if (body && rig.statics.length) {
+          const inst = body.clone(true);
+          const meshes = adopt(inst, id);
+          for (const m of rig.statics) { rig.group.remove(m); const i = this.pickables.indexOf(m); if (i >= 0) this.pickables.splice(i, 1); }
+          rig.group.add(inst);
+          this.pickables.push(...meshes);
+          rig.statics = meshes;
+        }
+        const mo = rig.motor;
+        if (motor && mo) {
+          const inst = motor.clone(true);
+          inst.scale.set(mo.len / 0.34, mo.r / 0.15, mo.r / 0.15);
+          const meshes = adopt(inst, id);
+          for (const m of mo.frame) { mo.group.remove(m); const i = this.pickables.indexOf(m); if (i >= 0) this.pickables.splice(i, 1); }
+          mo.group.add(inst);
+          this.pickables.push(...meshes);
+          // x-ray swaps these materials too, so inspection keeps working
+          mo.meshes.splice(0, mo.meshes.length, ...meshes, mo.bell as THREE.Mesh, mo.cowl as THREE.Mesh, mo.box as THREE.Mesh);
+          mo.frame = meshes;
+        }
+      }
+      if (this.inspecting) { const m = this.rigs.get(this.inspecting)?.motor; if (m) this.setXray(m, true); }
+      this.modelsLoaded = true;
+    } catch (err) {
+      console.warn('Blender models unavailable, keeping the procedural shed:', err);
+    }
+  }
+  modelsLoaded = false;
 
   /** Merge a group's static mesh children into one mesh per material, keeping the parts that move,
    *  explode or x-ray separate. A machine drops from dozens of draw calls (twice that with shadows)
@@ -836,7 +902,8 @@ export class ShedEngine {
     meshes.splice(0, meshes.length, ...merged.filter((m) => m.material !== plate.material), bell, cowl, box);
     const home = new Map<THREE.Object3D, THREE.Vector3>();
     for (const o of [bell, cowl, box, bearing]) home.set(o, o.position.clone());
-    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led };
+    const frame = merged.filter((m) => m.material !== plate.material);
+    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led, frame, len, r };
   }
 
   /** The motor nameplate, drawn once per shed: maker line, rating, speed and the drive-end bearing. */
@@ -936,8 +1003,8 @@ export class ShedEngine {
     this.beltBetween(g, 1.62, [-0.38, 0.2], 0.065, [0.12, 0.58], 0.26);
     // parts that move together merge within their own group too; the shuttle travels inside the sley
     for (const grp of [anim.hA, anim.hB, anim.sley, anim.wheel]) if (grp) this.mergeStatic(grp, new Set<THREE.Object3D>(anim.shuttle ? [anim.shuttle] : []));
-    this.mergeStatic(g, new Set<THREE.Object3D>([anim.hA!, anim.hB!, anim.sley!, anim.warp!, anim.wheel!, mo.group].filter(Boolean)));
-    return { group: g, anim, motor: mo };
+    const statics = this.mergeStatic(g, new Set<THREE.Object3D>([anim.hA!, anim.hB!, anim.sley!, anim.warp!, anim.wheel!, mo.group].filter(Boolean)));
+    return { group: g, anim, motor: mo, statics };
   }
 
   private buildChakki(withSpall = false) {
@@ -979,8 +1046,8 @@ export class ShedEngine {
     g.add(pulley);
     this.beltBetween(g, 0.72, [-0.95, 0.22], 0.08, [0, 0.98], 0.3, 0.07);
     if (anim.wheel) this.mergeStatic(anim.wheel, new Set());
-    this.mergeStatic(g, new Set<THREE.Object3D>([anim.wheel!, mo.group].filter(Boolean)));
-    return { group: g, anim, motor: mo };
+    const statics = this.mergeStatic(g, new Set<THREE.Object3D>([anim.wheel!, mo.group].filter(Boolean)));
+    return { group: g, anim, motor: mo, statics };
   }
 
   private buildPump(withSpall = false) {
@@ -1020,14 +1087,14 @@ export class ShedEngine {
     const hw = this.mesh(new THREE.TorusGeometry(0.07, 0.01, 8, 28), COL.frame);
     hw.position.set(0.2, 0.9, 0.22);
     g.add(valve, stem, hw);
-    this.mergeStatic(g, new Set<THREE.Object3D>([mo.group]));
-    return { group: g, anim: { phase: 0, rate: 0 } as LoomAnim, motor: mo };
+    const statics = this.mergeStatic(g, new Set<THREE.Object3D>([mo.group]));
+    return { group: g, anim: { phase: 0, rate: 0 } as LoomAnim, motor: mo, statics };
   }
 
   private buildMachines() {
     const rng = mulberry32(42);
     for (const def of this.opts.machines) {
-      let built: { group: THREE.Group; anim: LoomAnim; motor?: MotorRig };
+      let built: { group: THREE.Group; anim: LoomAnim; motor?: MotorRig; statics?: THREE.Mesh[] };
       const spall = def.id === heroId() && activeFault().bearing;
       if (def.kind === 'loom') built = this.buildLoom(rng() * 10, spall);
       else if (def.kind === 'chakki') built = this.buildChakki(spall);
@@ -1042,7 +1109,7 @@ export class ShedEngine {
       const bb = new THREE.Box3().setFromObject(g);
       this.rigs.set(def.id, {
         def, group: g, edges, bb, center: bb.getCenter(new THREE.Vector3()),
-        foot: { x0: 0, x1: 0, z0: 0, z1: 0 }, anim: built.anim, motor: built.motor ?? null,
+        foot: { x0: 0, x1: 0, z0: 0, z1: 0 }, anim: built.anim, motor: built.motor ?? null, statics: built.statics ?? [],
       });
     }
   }

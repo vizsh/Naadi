@@ -171,7 +171,15 @@ Built (30 November 2026): **vibration and heat views in the twin.** A switch on 
 
 The legend under the view and the machine's hover tag say exactly that ("velocity left normal on 7 of the last 8 cards") and that it is read from the cards, not a measured mm/s or °C. Machines whose card is off stand still, and nothing shakes during inspection.
 
+Built (30 November 2026, later):
+
+- **Machines modelled in Blender, with baked lighting.** `scripts/blender/naadi_machines.py` builds each machine's static body (loom frame and side castings, chakki stones and hopper, pump volute and base, the motor's finned frame) to the engine's own dimensions, with bevels, and bakes ambient occlusion in Cycles into a second UV set. The GLB files are in `public/models/` (about 0.2 to 0.3 MB each). The engine loads them after the first paint and swaps them in for the procedural static meshes, keeping its own materials and taking only the baked occlusion. Moving and inspectable parts (heddles, sley, shuttle, flywheels, the bearing, the motor's bell and cowl) stay procedural. If a file fails, the procedural shed stays.
+- **The cluster map** (`/cluster`): 24 sheds of the chosen kind around its town (Ichalkaranji, Amravati or Yavatmal). Each is a full NAADI run with its own setup. They are drawn on an OpenFreeMap map restyled to paper and ink with ISO status pins, beside *the technician's week*: sheds to act on first, most rupees at stake first. *Open this shed* loads that shed's exact setup on the floor. Without signal the map falls back to the same positions drawn on paper. Sheds, positions and readings are synthetic.
+- **The page ground is a loom's warp**, not a grid: fine threads that sway slowly and part around the pointer (React Bits *Waves*, in grid ink at low opacity). The 3D floor and the charts keep their point paper.
+- **A frame-rate readout** on the shed: frames per second, frame time, draw calls, and whether ambient occlusion is on, stepped down or off. Phones and small screens start on the light tier (no ambient occlusion, no ink edges, smaller shadow map). Any device that runs slower than 30 ms a frame for two seconds steps down by itself. Static meshes are merged per material, so draw calls fell from about 1,850 to about 1,000 on the high tier and from about 960 to about 420 on the light tier.
+
+Measured on the development PC's GPU only: about 135 fps on the high tier at 1440 × 900, and about 164 fps on the light tier at a phone-sized window. **No phone has been timed yet.** To time one, run `npm run dev -- -H 0.0.0.0 -p 3001` on a PC, open `http://<the PC's address>:3001/floor` on a phone on the same Wi-Fi (or open the deployed site), wait ten seconds and read the line under the shed.
+
 Not yet:
-- Blender-modelled hero pieces with baked lighting
-- the cluster map, AR, 3D audio
-- a measured frame rate on a mid-range phone
+- a frame rate measured on a real mid-range phone
+- AR, 3D audio
