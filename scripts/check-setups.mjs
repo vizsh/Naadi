@@ -18,7 +18,7 @@ console.log('wear:', JSON.stringify(await read()));
 await page.goto(B + '/floor', { waitUntil: 'load' }); await wait(5000);
 console.log('floor keeps setup:', JSON.stringify(await page.evaluate(() => ({ url: location.search, status: document.querySelector('.decision .status-line')?.textContent, best: document.querySelector('.decision-text')?.textContent }))));
 await page.screenshot({ path: process.argv[2] });
-await page.evaluate(() => [...document.querySelectorAll('.setup-bar button')].find((b) => b.textContent.includes('Back to the demo'))?.click()); await wait(3000);
+await page.evaluate(() => [...document.querySelectorAll('.setup-wrap button')].find((b) => b.textContent.includes('Back to the demo'))?.click()); await wait(3000);
 console.log('back:', JSON.stringify(await page.evaluate(() => ({ url: location.search, status: document.querySelector('.decision .status-line')?.textContent }))));
 // another kind of shed: a link opens it, the header and the hero follow, a case file moves with it
 await page.goto(B + '/machine/P03?shed=pumphouse', { waitUntil: 'load' }); await wait(3000);
@@ -37,7 +37,7 @@ await page.goto(B + '/floor?fault=none', { waitUntil: 'load' }); await wait(4000
 console.log('healthy floor:', JSON.stringify(await page.evaluate(() => document.querySelector('.decision-text')?.textContent)));
 await page.goto(B + '/agents?fault=none', { waitUntil: 'load' }); await wait(3000);
 console.log('healthy agents:', JSON.stringify(await page.evaluate(() => document.querySelector('.agents-reader .sub')?.textContent)));
-await page.evaluate(() => [...document.querySelectorAll('.setup-bar button')].find((b) => b.textContent.includes('Back to the demo'))?.click()); await wait(2000);
+await page.evaluate(() => [...document.querySelectorAll('.setup-wrap button')].find((b) => b.textContent.includes('Back to the demo'))?.click()); await wait(2000);
 await page.goto(B + '/', { waitUntil: 'load' }); await wait(2000);
 await page.goto(B + '/agents', { waitUntil: 'load' }); await wait(2000);
 console.log(errs.length ? 'ERRORS ' + [...new Set(errs)].join(' | ') : 'no errors');

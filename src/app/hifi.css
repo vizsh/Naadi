@@ -1,0 +1,144 @@
+/* NAADI, high fidelity (docs/16-frontend-brief.md).
+   A layer over globals.css and surfaces.css: the same naksha world at a larger, crisper scale,
+   with physical motion in place of stepped changes. Loaded last, so it wins where they overlap. */
+
+:root {
+  /* motion: physical and precise, settling without bounce */
+  --snap: cubic-bezier(0.2, 0, 0, 1);
+  --reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --step: var(--snap);
+  /* type scale */
+  --fs-body: 16px;
+  --fs-sub: 15.5px;
+  --fs-fine: 13px;
+  --fs-title: clamp(19px, 1.35vw, 22px);
+  --fs-view: clamp(30px, 2.9vw, 44px);
+  --hair: 1px;
+}
+@media (resolution >= 2dppx) { :root { --hair: 0.5px; } }
+
+/* ------------------------------------------------------------- resolution and type */
+body { font-size: var(--fs-body); line-height: 1.55; text-rendering: optimizeLegibility; font-kerning: normal; }
+h1 { font: 700 var(--fs-view)/1.06 var(--sans); letter-spacing: -0.028em; }
+h2 { font: 680 var(--fs-title)/1.2 var(--sans); letter-spacing: -0.014em; }
+h3 { font-size: 15px; font-weight: 680; letter-spacing: -0.005em; }
+.sub { font-size: var(--fs-sub); line-height: 1.55; color: var(--ink-2); }
+.fine { font-size: var(--fs-fine); }
+.region { padding: 28px; }
+.region-head { margin-bottom: 20px; }
+.legend { font-size: 13px; }
+.mono { font-size: 12.5px; }
+svg text { text-rendering: geometricPrecision; }
+svg line, svg path, svg rect { vector-effect: non-scaling-stroke; }
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* browser surfaces carry the design too */
+::selection { background: var(--ink); color: var(--paper-hi); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #b3bab9; border: 2px solid var(--paper); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* ------------------------------------------------------------- controls with weight */
+.btn { min-height: 42px; padding: 10px 18px; font-weight: 650; letter-spacing: -0.005em; transition: background-color 140ms var(--snap), color 140ms var(--snap), transform 120ms var(--snap), box-shadow 140ms var(--snap); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { box-shadow: 0 1px 0 rgba(23, 25, 28, 0.25), 0 6px 16px -8px rgba(23, 25, 28, 0.5); }
+.btn.primary:hover { box-shadow: 0 1px 0 rgba(23, 25, 28, 0.25), 0 10px 22px -10px rgba(23, 25, 28, 0.6); }
+.seg button, .lang button { transition: background-color 140ms var(--snap), color 140ms var(--snap); }
+.tabs a { font-size: 14.5px; transition: color 140ms var(--snap), border-color 140ms var(--snap); }
+
+/* ------------------------------------------------------------- header and the compact setup row */
+.bar { height: 60px; }
+.setup-wrap { position: relative; z-index: 15; background: var(--paper-2); box-shadow: 0 1px 0 var(--grid-line); }
+.setup-row { display: flex; align-items: center; gap: 14px; padding: 9px 24px; min-height: 54px; }
+.setup-summary { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setup-summary strong { color: var(--ink); font-weight: 650; }
+.setup-seed { color: var(--ink-3); }
+.setup-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.setup-actions .btn { min-height: 36px; padding: 7px 13px; font-size: 13.5px; }
+.setup-toggle { min-width: 92px; justify-content: center; }
+.setup-sheet { overflow: hidden; }
+.setup-sheet .setup-bar { background: var(--paper-hi); box-shadow: inset 0 1px 0 var(--grid-line); padding: 16px 24px 18px; gap: 14px 22px; }
+@media (max-width: 720px) {
+  .setup-row { flex-wrap: wrap; padding: 8px 16px; gap: 8px 10px; }
+  .setup-summary { flex-basis: 100%; order: 2; font-size: 13px; }
+  .setup-actions { width: 100%; }
+  .setup-toggle { margin-left: auto; }
+}
+
+/* ------------------------------------------------------------- the landing flight: the shed, flown into */
+.flight { position: relative; height: 340svh; margin: -16px -24px 16px; }
+.flight-stage { position: sticky; top: 60px; height: calc(100svh - 60px); overflow: hidden; background: var(--paper); }
+.flight-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--reveal); }
+.flight-canvas.is-ready { opacity: 1; }
+.flight-canvas canvas { display: block; }
+.flight-panel {
+  position: absolute; left: clamp(20px, 4vw, 64px); bottom: clamp(20px, 6vh, 72px);
+  width: min(600px, calc(100% - 40px)); padding: 32px 34px 30px;
+  background: var(--paper-hi);
+  box-shadow: 0 1px 0 var(--grid-line), 0 24px 60px -28px rgba(23, 25, 28, 0.35);
+}
+.flight-h1 { margin: 0; font: 760 clamp(42px, 5.6vw, 84px)/0.98 var(--sans); letter-spacing: -0.038em; max-width: 12ch; }
+.flight-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.flight-word > span { display: inline-block; }
+.flight-cap-h { margin: 0; font: 720 clamp(28px, 3vw, 44px)/1.04 var(--sans); letter-spacing: -0.03em; max-width: 18ch; }
+.flight-lead { margin: 16px 0 0; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; color: var(--ink-2); max-width: 52ch; }
+.flight-panel .actions { margin-top: 24px; }
+.flight-panel .actions .btn { min-height: 46px; padding: 12px 20px; font-size: 15px; text-decoration: none; }
+.flight-chain { position: absolute; right: clamp(16px, 3vw, 40px); top: 50%; transform: translateY(-50%); display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.flight-chain li { width: 46px; height: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--slot); transition: background-color 220ms var(--snap); }
+.flight-chain li:nth-child(odd) { transform: rotate(-3deg); }
+.flight-chain li:nth-child(even) { transform: rotate(3deg); }
+.flight-chain i { width: 4px; height: 4px; border-radius: 50%; background: transparent; transition: background-color 220ms var(--snap); }
+.flight-chain li.is-on { background: var(--pressboard); }
+.flight-chain li.is-on i { background: var(--ink); }
+.flight-hint { position: absolute; right: clamp(16px, 3vw, 40px); bottom: 24px; margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); transition: opacity 240ms var(--snap); }
+.flight-hint .ico { transform: rotate(90deg); }
+.flight-hint.is-gone { opacity: 0; }
+@media (max-width: 720px) {
+  .flight { margin: -16px -16px 16px; height: 300svh; }
+  .flight-panel { left: 12px; right: 12px; width: auto; bottom: 12px; padding: 22px 20px 20px; }
+  .flight-chain, .flight-hint { display: none; }
+}
+
+/* ------------------------------------------------------------- the story: sized to its content */
+.story-ch { min-height: 0; padding: 40px 44px 44px; justify-content: flex-start; }
+.story-ch h2 { font: 740 clamp(28px, 2.6vw, 40px)/1.06 var(--sans); letter-spacing: -0.028em; }
+.story-ch > .sub { font-size: 17px; }
+.story-fig { margin-top: 28px; }
+.story-chapters { gap: 16px; }
+.story-chapters > .story-ch:nth-child(1) { margin-top: 0; }
+
+/* ------------------------------------------------------------- numbers as instruments */
+.num-xl { font: 500 clamp(34px, 3.2vw, 52px)/1 var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: var(--ink); }
+.num-l { font: 500 clamp(22px, 1.8vw, 30px)/1.05 var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.num-unit { font: 600 13px/1 var(--sans); color: var(--ink-2); margin-left: 6px; letter-spacing: 0; }
+.decision-text { font-size: clamp(22px, 1.7vw, 27px); line-height: 1.22; letter-spacing: -0.015em; }
+
+/* ------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .flight-canvas, .flight-chain li, .flight-chain i, .flight-hint, .btn { transition: none; }
+  .btn:active { transform: none; }
+}
+
+/* ------------------------------------------------------------- pages: no holes, designed idle states */
+.win-bar i { transition: width 700ms var(--reveal); }
+.agents-grid { align-items: stretch; }
+.tape-line.is-ghost { opacity: 0.38; }
+.tape-line.is-ghost .tape-call code { color: var(--ink-3); }
+.lab-fall-wrap { position: relative; }
+.lab-fall-idle { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px 15%; text-align: center; font-size: 14.5px; color: var(--ink-2); background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(64, 108, 98, 0.07) 7px 8px); }
+.floor-main, .decision { align-self: stretch; }
+.view-case .case-grid { align-items: stretch; }
+.an-grid { align-items: stretch; }
+.an-trend .an-svg, .an-env .an-svg { margin-top: 18px; }
+/* the shed is the floor's subject: tall enough to read the machines, and to meet the decision column */
+.shed-wrap { height: clamp(600px, calc(100svh - 250px), 820px); }
+@media (max-width: 720px) { .shed-wrap { height: auto; } }
+.decision { align-self: start; }
+/* phones: the header wraps to its tabs' height, and the flight's stage sits under it */
+@media (max-width: 720px) {
+  .bar { height: auto; }
+  .tabs a { white-space: nowrap; }
+  .flight-stage { top: 0; height: 100svh; }
+}

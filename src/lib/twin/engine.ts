@@ -6,9 +6,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { N_PAST, mulberry32, type State } from '@/lib/model/core';
 import { defectFactors, trueRpm } from '@/lib/model/physics';
-import type { Machine } from '@/lib/model/shed';
+import { offReason, type Machine } from '@/lib/model/shed';
 import { activeBearing, activeFault, activeShed, heroId } from '@/lib/model/setup';
 
 const PAPER = 0xf3f4ef;
@@ -34,6 +39,10 @@ export interface EngineOptions {
   reducedMotion: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
+  /** the landing's hero: no orbiting or picking, the page scroll drives the camera */
+  hero?: boolean;
+  /** high: ambient occlusion and 2048 shadows; low: neither, for phones and slow frames */
+  quality?: 'high' | 'low';
 }
 
 interface MotorRig {
@@ -43,6 +52,8 @@ interface MotorRig {
   bearing: THREE.Group; balls: THREE.Group; spall: THREE.Mesh | null;
   home: Map<THREE.Object3D, THREE.Vector3>;
   deLocal: THREE.Vector3;
+  /** the NAADI kit's status light on the drive-end housing */
+  led: THREE.MeshStandardMaterial;
 }
 interface LoomAnim {
   phase: number; rate: number;
@@ -66,7 +77,7 @@ export class ShedEngine {
   private ringCells: { id: string; x: number; z: number; corner: boolean }[] = [];
   private cardMats: THREE.Matrix4[] = [];
   private holeMats: THREE.Matrix4[] = [];
-  private edgeMat = new THREE.LineBasicMaterial({ color: COL.ink, transparent: true, opacity: 0.17, depthWrite: false });
+  private edgeMat = new THREE.LineBasicMaterial({ color: COL.ink, transparent: true, opacity: 0.1, depthWrite: false });
   private edgeSel = new THREE.LineBasicMaterial({ color: COL.ink, transparent: true, opacity: 0.92, depthWrite: false });
   private xray = new Map<number, THREE.MeshStandardMaterial>();
   private mats = new Map<string, THREE.MeshStandardMaterial>();
@@ -89,14 +100,23 @@ export class ShedEngine {
   private downAt: [number, number] | null = null;
   private hoverId: string | null = null;
   private disposed = false;
+  private composer: EffectComposer | null = null;
+  private hemi!: THREE.HemisphereLight;
+  private sun!: THREE.DirectionalLight;
+  private tubeMat = new THREE.MeshStandardMaterial({ color: 0xf6f8f4, emissive: 0xf4f7f2, emissiveIntensity: 1.1, roughness: 0.3 });
+  private fans: THREE.Group[] = [];
+  private stopped = new Set<string>();
+  private powerCut = false;
+  private grain: THREE.CanvasTexture | null = null;
 
   constructor(private host: HTMLElement, private opts: EngineOptions) {
     const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
+    r.toneMappingExposure = 1.02;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor(PAPER, 1);
     r.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(r.domElement);
@@ -110,13 +130,19 @@ export class ShedEngine {
 
     this.controls = new OrbitControls(this.camera, r.domElement);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: Math.PI * 0.47, minDistance: 1.2, maxDistance: 42, screenSpacePanning: true });
+    // the hero is driven by the page scroll: orbiting would swallow the wheel
+    if (opts.hero) this.controls.enabled = false;
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd6d9d0, 1.25));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0xd6d9d0, 1.2);
+    this.scene.add(this.hemi);
+    const sun = new THREE.DirectionalLight(0xfffaf0, 2.2);
+    this.sun = sun;
     sun.position.set(7, 15, 9);
     sun.target.position.set(1.5, 0, -0.5);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    const high = (opts.quality ?? 'high') === 'high';
+    sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+    sun.shadow.radius = 3;
     Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 11, bottom: -11, near: 1, far: 45 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.03;
@@ -125,12 +151,26 @@ export class ShedEngine {
     this.buildFloor();
     this.buildStructure();
     this.buildMachines();
+    this.buildServices();
+    this.buildStock();
     this.buildLive();
     this.buildFigure();
     this.buildFloorPaint();
     this.buildChains();
     this.view('shed', true);
     this.paint();
+
+    // contact shading where machines meet the floor and parts meet each other: ambient occlusion, no glow
+    if (high) {
+      const comp = new EffectComposer(r);
+      comp.addPass(new RenderPass(this.scene, this.camera));
+      const ao = new GTAOPass(this.scene, this.camera, 640, 360);
+      ao.blendIntensity = 0.85;
+      ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1 });
+      comp.addPass(ao);
+      comp.addPass(new OutputPass());
+      this.composer = comp;
+    }
 
     const el = r.domElement;
     el.addEventListener('pointerdown', this.onDown);
@@ -223,6 +263,19 @@ export class ShedEngine {
     const r = this.renderer.domElement.getBoundingClientRect();
     return { x: ((v.x + 1) / 2) * r.width, y: ((1 - v.y) / 2) * r.height };
   }
+  /** Put the camera exactly here (the landing's scroll path); no flight. */
+  setCamera(pos: [number, number, number], target: [number, number, number]) {
+    this.fly = null;
+    this.camera.position.set(...pos);
+    this.controls.target.set(...target);
+  }
+  /** World points worth flying to on a machine: its centre and its motor's drive-end bearing. */
+  focusOf(id: string) {
+    const rig = this.rigs.get(id);
+    if (!rig) return null;
+    const de = rig.motor ? rig.motor.group.localToWorld(rig.motor.deLocal.clone()) : rig.center.clone();
+    return { center: rig.center.toArray() as [number, number, number], de: de.toArray() as [number, number, number] };
+  }
   /** Debug aid for background tabs: draw one frame without the loop. */
   renderOnce(time = 1200) { this.resize(); this.fly = null; this.frame(time); }
 
@@ -250,6 +303,7 @@ export class ShedEngine {
       }
     });
     this.scene.environment?.dispose();
+    this.composer?.dispose();
     this.renderer.dispose();
     el.remove();
   }
@@ -258,8 +312,37 @@ export class ShedEngine {
   private mat(c: number, o: THREE.MeshStandardMaterialParameters = {}) {
     const key = c + JSON.stringify(o);
     let m = this.mats.get(key);
-    if (!m) { m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0.04, ...o }); this.mats.set(key, m); }
+    if (!m) {
+      // painted and cast surfaces carry a fine grain in their roughness and relief, so they read as
+      // material under the light rather than flat colour; polished steel stays smooth
+      const g = (o.metalness ?? 0) < 0.5 ? this.grainTex() : null;
+      m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, metalness: 0.06, ...(g ? { roughnessMap: g, bumpMap: g, bumpScale: 0.35 } : {}), ...o });
+      this.mats.set(key, m);
+    }
     return m;
+  }
+  /** A shared 256-px grain: value noise with a few paint chips, tiled. */
+  private grainTex() {
+    if (this.grain) return this.grain;
+    const n = 256, c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d')!;
+    const img = g.createImageData(n, n);
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < n * n; i++) {
+      const v = 190 + Math.round(rnd() * 50);
+      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+      img.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    g.globalAlpha = 0.5;
+    for (let k = 0; k < 60; k++) { g.fillStyle = rnd() > 0.5 ? '#9a9a9a' : '#f2f2f2'; g.beginPath(); g.ellipse(rnd() * n, rnd() * n, 1 + rnd() * 4, 1 + rnd() * 2.5, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 3);
+    this.grain = t;
+    return t;
   }
   private steel() { return this.mat(COL.steel, { roughness: 0.4, metalness: 0.6 }); }
   private mesh(geo: THREE.BufferGeometry, m: number | THREE.Material) {
@@ -313,16 +396,206 @@ export class ShedEngine {
     this.scene.add(catcher);
   }
 
+  /** One static mesh from many boxes: [w, h, d, x, y, z, rotX?]. Keeps the building to a few draw calls. */
+  private boxes(parts: number[][], m: THREE.Material, shadow = true) {
+    const geos = parts.map(([w, h, d, x, y, z, rx = 0]) => {
+      const g = new THREE.BoxGeometry(w, h, d);
+      if (rx) g.rotateX(rx);
+      g.translate(x, y, z);
+      return g;
+    });
+    const mesh = new THREE.Mesh(mergeGeometries(geos), m);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    mesh.raycast = () => {};
+    geos.forEach((g) => g.dispose());
+    return mesh;
+  }
+
+  /** The shed: a limewashed back wall with barred windows, steel portal frames with trusses and
+   *  purlins, a roof sheet with skylights over the back half (the front is left open so the camera
+   *  sees in), tube lights on chains and slow ceiling fans. Neutral materials only: colour is status. */
   private buildStructure() {
-    for (const x of [-8.4, -1.6, 5.2, 12]) {
-      const c = this.box(0.24, 4.8, 0.24, COL.column);
-      c.position.set(x, 2.4, -5.1);
-      this.scene.add(c);
-      this.addEdges(c, this.edgeMat);
+    const X0 = -9.2, X1 = 12.8, ZB = -5.1, ZF = 4.7, EAVE = 4.7, RIDGE = 6.1, ZR = -0.2;
+    const cols = [-8.4, -1.6, 5.2, 12];
+    // the back wall: limewash over brick courses, plinth band, windows with bars
+    const wc = document.createElement('canvas');
+    wc.width = 1024; wc.height = 256;
+    const g = wc.getContext('2d')!;
+    g.fillStyle = '#e3e6df'; g.fillRect(0, 0, 1024, 256);
+    let seed = 5;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    g.strokeStyle = 'rgba(70,80,74,.10)'; g.lineWidth = 1;
+    for (let y = 0; y < 256; y += 8) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
+      for (let x = (y / 8) % 2 ? 0 : 12; x < 1024; x += 24) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 8); g.stroke(); }
     }
-    const wall = this.box(22, 0.9, 0.14, 0xe1e3dd);
-    wall.position.set(1.8, 0.45, -5.35);
+    for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(120,122,110,${0.04 + rnd() * 0.07})`; g.fillRect(rnd() * 1024, rnd() * 256, 10 + rnd() * 60, 4 + rnd() * 26); }
+    g.fillStyle = 'rgba(96,104,96,.22)'; g.fillRect(0, 226, 1024, 30);
+    const wt = new THREE.CanvasTexture(wc);
+    wt.colorSpace = THREE.SRGBColorSpace;
+    wt.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    const wallMat = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.95, metalness: 0, bumpMap: this.grainTex(), bumpScale: 0.6 });
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, EAVE, 0.24), wallMat);
+    wall.position.set((X0 + X1) / 2, EAVE / 2, ZB - 0.25);
+    wall.receiveShadow = true;
+    wall.raycast = () => {};
     this.scene.add(wall);
+    const glass = new THREE.MeshStandardMaterial({ color: 0x9fb0ad, roughness: 0.15, metalness: 0.2, envMapIntensity: 1.4 });
+    const steelDark = this.mat(0x4a535a, { roughness: 0.55, metalness: 0.5 });
+    const windows: number[][] = [], bars: number[][] = [];
+    for (const wx of [-5, 1.8, 8.6]) {
+      windows.push([2.4, 1.3, 0.04, wx, 3.1, ZB - 0.12]);
+      for (let b = -1.05; b <= 1.06; b += 0.15) bars.push([0.025, 1.3, 0.03, wx + b, 3.1, ZB - 0.09]);
+      bars.push([2.5, 0.06, 0.06, wx, 2.42, ZB - 0.1], [2.5, 0.06, 0.06, wx, 3.78, ZB - 0.1]);
+    }
+    this.scene.add(this.boxes(windows, glass, false), this.boxes(bars, steelDark, false));
+
+    // portal frames: front and back columns with a truss between them, purlins across
+    const steel = this.mat(COL.column, { roughness: 0.6, metalness: 0.35 });
+    const frame: number[][] = [];
+    const chord = (z0: number, y0: number, z1: number, y1: number, x: number, t = 0.09) => {
+      const len = Math.hypot(z1 - z0, y1 - y0);
+      frame.push([t, t, len, x, (y0 + y1) / 2, (z0 + z1) / 2, -Math.atan2(y1 - y0, z1 - z0)]);
+    };
+    // a cutaway, as a section drawing would show it: the back half of the frame and roof stand, the
+    // half towards the camera is left off so the machines read clearly from above
+    for (const x of cols) {
+      frame.push([0.24, EAVE, 0.24, x, EAVE / 2, ZB]);
+      chord(ZB, EAVE, ZR + 0.6, EAVE, x);
+      chord(ZB, EAVE, ZR, RIDGE, x);
+      chord(ZR, RIDGE, ZR + 0.6, RIDGE - ((RIDGE - EAVE) * 0.6) / (ZF - ZR), x);
+      for (let i = 1; i < 4; i++) {
+        const z = ZB + ((ZF - ZB) * i) / 8;
+        const top = z < ZR ? EAVE + ((RIDGE - EAVE) * (z - ZB)) / (ZR - ZB) : RIDGE - ((RIDGE - EAVE) * (z - ZR)) / (ZF - ZR);
+        chord(z, EAVE, z, top, x, 0.05);
+        const z2 = ZB + ((ZF - ZB) * (i + (i < 4 ? 1 : -1))) / 8;
+        const top2 = z2 < ZR ? EAVE + ((RIDGE - EAVE) * (z2 - ZB)) / (ZR - ZB) : RIDGE - ((RIDGE - EAVE) * (z2 - ZR)) / (ZF - ZR);
+        chord(z, EAVE, z2, top2, x, 0.04);
+      }
+    }
+    for (let i = 0; i <= 6; i++) {
+      const zb = ZB + ((ZR - ZB) * i) / 6, yb = EAVE + ((RIDGE - EAVE) * i) / 6;
+      frame.push([cols[3] - cols[0] + 0.6, 0.07, 0.1, (cols[0] + cols[3]) / 2, yb + 0.08, zb]);
+    }
+    this.scene.add(this.boxes(frame, steel));
+
+    // the roof sheet over the back slope, with three skylight panels
+    const rc = document.createElement('canvas');
+    rc.width = 64; rc.height = 8;
+    const rg = rc.getContext('2d')!;
+    for (let x = 0; x < 64; x++) { const v = 150 + Math.round(70 * (0.5 + 0.5 * Math.cos((x / 64) * Math.PI * 8))); rg.fillStyle = `rgb(${v},${v},${v})`; rg.fillRect(x, 0, 1, 8); }
+    const corr = new THREE.CanvasTexture(rc);
+    corr.wrapS = corr.wrapT = THREE.RepeatWrapping;
+    corr.repeat.set(28, 1);
+    const sheetMat = new THREE.MeshStandardMaterial({ color: 0xb9c0c2, roughness: 0.5, metalness: 0.55, bumpMap: corr, bumpScale: 2.2, side: THREE.DoubleSide });
+    const slope = Math.hypot(ZR - ZB, RIDGE - EAVE), ang = Math.atan2(RIDGE - EAVE, ZR - ZB);
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(cols[3] - cols[0] + 0.8, slope), sheetMat);
+    sheet.rotation.x = -Math.PI / 2 - ang;
+    sheet.position.set((cols[0] + cols[3]) / 2, (EAVE + RIDGE) / 2 + 0.16, (ZB + ZR) / 2);
+    sheet.receiveShadow = true;
+    sheet.raycast = () => {};
+    this.scene.add(sheet);
+    const sky = new THREE.MeshStandardMaterial({ color: 0xf4f6f1, roughness: 0.4, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+    for (const x of [-5, 1.8, 8.6]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, slope * 0.6), sky);
+      p.rotation.copy(sheet.rotation);
+      p.position.set(x, (EAVE + RIDGE) / 2 + 0.18, (ZB + ZR) / 2);
+      p.raycast = () => {};
+      this.scene.add(p);
+    }
+
+    // tube lights on chains over each row, and three ceiling fans
+    const tubes: number[][] = [], housings: number[][] = [], chains: number[][] = [];
+    for (const z of [-2.6, -0.6]) for (const x of [-5, 1.8, 8.6]) {
+      const roofY = EAVE + ((RIDGE - EAVE) * (z - ZB)) / (ZR - ZB);
+      housings.push([1.3, 0.05, 0.11, x, 4.06, z]);
+      tubes.push([1.22, 0.035, 0.035, x, 4.02, z]);
+      chains.push([0.008, roofY - 4.06, 0.008, x - 0.5, (roofY + 4.06) / 2, z], [0.008, roofY - 4.06, 0.008, x + 0.5, (roofY + 4.06) / 2, z]);
+    }
+    this.scene.add(this.boxes(housings, this.mat(0xdfe2dc, { roughness: 0.5 }), false), this.boxes(tubes, this.tubeMat, false), this.boxes(chains, steelDark, false));
+    for (const x of [-3.2, 3.5]) {
+      const fan = new THREE.Group();
+      const rod = this.mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 8), steelDark);
+      rod.position.y = 0.25;
+      const hub = this.mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 20), this.mat(0xe4e6e0, { roughness: 0.45 }));
+      const blades = new THREE.Group();
+      for (let b = 0; b < 3; b++) {
+        const bl = this.box(0.62, 0.008, 0.11, this.mat(0xe4e6e0, { roughness: 0.45 }));
+        bl.position.x = 0.38;
+        const arm = new THREE.Group();
+        arm.rotation.y = (b * Math.PI * 2) / 3;
+        arm.add(bl);
+        blades.add(arm);
+      }
+      fan.add(rod, hub, blades);
+      fan.position.set(x, 4.1, -1.6);
+      rod.scale.y = 1 + (EAVE + ((RIDGE - EAVE) * (-1.6 - ZB)) / (ZR - ZB) - 4.6) / 0.5;
+      rod.position.y = 0.25 * rod.scale.y;
+      fan.userData.blades = blades;
+      this.scene.add(fan);
+      this.fans.push(fan);
+    }
+  }
+
+  /** What a powered shed has on its walls and overhead: the distribution board with its meter, a
+   *  cable tray along the wall with a drop to every motor, and the NAADI gateway by the board. */
+  private buildServices() {
+    const ZW = -5.18, Y = 4.42;
+    const board = new THREE.Group();
+    const cab = this.box(0.62, 0.86, 0.16, this.mat(0x9aa3a6, { roughness: 0.55, metalness: 0.3 }));
+    const meter = this.box(0.2, 0.26, 0.03, this.mat(0xe9ece4, { roughness: 0.4 }));
+    meter.position.set(-0.12, 0.18, 0.095);
+    const dial = this.box(0.12, 0.06, 0.01, this.mat(0x2a3034, { roughness: 0.2 }));
+    dial.position.set(-0.12, 0.22, 0.115);
+    const mcb = this.box(0.42, 0.08, 0.04, this.mat(0x30363b, { roughness: 0.5 }));
+    mcb.position.set(0.02, -0.18, 0.1);
+    board.add(cab, meter, dial, mcb);
+    board.position.set(11.2, 1.7, ZW + 0.1);
+    this.scene.add(board);
+    // the gateway: a small white box with an antenna, the one thing NAADI adds to the wall
+    const gw = new THREE.Group();
+    const gbox = this.box(0.22, 0.14, 0.06, this.mat(0xf2f3ef, { roughness: 0.4 }));
+    const ant = this.mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 8), this.mat(0x2a3034, { roughness: 0.4 }));
+    ant.position.set(0.08, 0.17, 0);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), new THREE.MeshStandardMaterial({ color: COL.ink, emissive: 0x1f8a55, emissiveIntensity: 0.8 }));
+    led.position.set(-0.07, 0.02, 0.032);
+    gw.add(gbox, ant, led);
+    gw.position.set(10.3, 2.3, ZW + 0.04);
+    this.scene.add(gw);
+    // cable tray along the wall, up from the board, and a drop from overhead to each motor's terminal box
+    const tray: number[][] = [[0.06, Y - 2.15, 0.06, 11.2, (Y + 2.15) / 2, ZW + 0.05], [22.2, 0.05, 0.16, 1.8, Y, ZW + 0.1]];
+    const drops: number[][] = [];
+    for (const rig of this.rigs.values()) {
+      if (!rig.motor) continue;
+      const top = rig.motor.box.getWorldPosition(new THREE.Vector3());
+      tray.push([0.14, 0.05, Math.abs(top.z - ZW), top.x, Y, (top.z + ZW) / 2]);
+      drops.push([0.024, Y - top.y - 0.04, 0.024, top.x, (Y + top.y) / 2, top.z]);
+    }
+    this.scene.add(this.boxes(tray, this.mat(0x8e979b, { roughness: 0.6, metalness: 0.4 }), false), this.boxes(drops, this.mat(0x2a3034, { roughness: 0.7 }), false));
+  }
+
+  /** Stock and work in progress by the left wall: warp beams, cloth rolls on a pallet, crates of pirns. */
+  private buildStock() {
+    const yarn = this.mat(COL.yarn, { roughness: 0.95 }), cloth = this.mat(COL.cloth, { roughness: 0.95 });
+    const flange = this.mat(0x7b858d, { roughness: 0.5, metalness: 0.45 }), wood = this.mat(COL.wood, { roughness: 0.9 });
+    for (let i = 0; i < 3; i++) {
+      const beam = new THREE.Group();
+      beam.add(this.cylX(0.2, 2.2, yarn, 28));
+      for (const sx of [-1.12, 1.12]) { const f = this.cylX(0.27, 0.03, flange, 32); f.position.x = sx; beam.add(f); }
+      beam.rotation.y = Math.PI / 2;
+      beam.position.set(-8.55 + (i === 2 ? 0.27 : i * 0.55), i === 2 ? 0.73 : 0.27, 2.3);
+      this.scene.add(beam);
+    }
+    const pallet = this.boxes([[1.2, 0.12, 1.0, -8.5, 0.06, -3.4]], wood);
+    this.scene.add(pallet);
+    for (let i = 0; i < 4; i++) {
+      const roll = this.cylX(0.17, 1.1, cloth, 28);
+      roll.position.set(-8.5, 0.3 + (i > 1 ? 0.32 : 0), -3.65 + (i % 2) * 0.38 + (i > 1 ? 0.19 : 0));
+      this.scene.add(roll);
+    }
+    const crates: number[][] = [[0.6, 0.36, 0.42, -8.4, 0.18, -0.6], [0.6, 0.36, 0.42, -8.4, 0.54, -0.6], [0.6, 0.36, 0.42, -8.4, 0.18, -0.1]];
+    this.scene.add(this.boxes(crates, wood));
   }
 
   private beltBetween(group: THREE.Group, x: number, p1: [number, number], r1: number, p2: [number, number], r2: number, width = 0.02) {
@@ -376,6 +649,35 @@ export class ShedEngine {
     cowl.position.set(len / 2 + 0.05, axisY, 0);
     const box = add(this.box(0.1, 0.07, 0.12, COL.motor));
     box.position.set(0, 2 * r + 0.07, 0);
+    // cooling fins along the frame, as a TEFC motor has them
+    const fins: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      if (Math.abs(Math.sin(a)) > 0.92 && Math.cos(a) > 0) continue; // the terminal box sits on top
+      const fg = new THREE.BoxGeometry(len * 0.78, 0.02, 0.006);
+      fg.translate(0, r + 0.008, 0);
+      fg.rotateX(a);
+      fg.translate(0, axisY, 0);
+      fins.push(fg);
+    }
+    const finMesh = add(new THREE.Mesh(mergeGeometries(fins), this.mat(COL.motor)));
+    finMesh.castShadow = true;
+    finMesh.userData.noEdges = true;
+    fins.forEach((f) => f.dispose());
+    // the nameplate on the terminal box: what the owner photographs at onboarding
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.085, 0.05), new THREE.MeshStandardMaterial({ map: this.plateTex(), roughness: 0.35, metalness: 0.5 }));
+    plate.position.set(0, 2 * r + 0.07, 0.0605);
+    plate.userData.noEdges = true;
+    g.add(plate);
+    // the NAADI kit: a small box clamped on the drive-end housing, with a status light
+    const kit = this.box(0.07, 0.04, 0.055, this.mat(0xf2f3ef, { roughness: 0.4 }));
+    kit.position.set(-len / 2 - 0.02, axisY + r * 0.86 + 0.02, 0);
+    kit.userData.noEdges = true;
+    g.add(kit);
+    const led = new THREE.MeshStandardMaterial({ color: 0x2a3034, emissive: 0x000000, emissiveIntensity: 1.6, roughness: 0.3 });
+    const ledMesh = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 8), led);
+    ledMesh.position.set(-len / 2 - 0.02, axisY + r * 0.86 + 0.026, 0.029);
+    g.add(ledMesh);
     const shaft = this.cylX(0.02, 0.12, this.steel(), 12);
     shaft.position.set(-len / 2 - 0.09, axisY, 0);
     g.add(shaft);
@@ -410,7 +712,30 @@ export class ShedEngine {
     g.add(bearing);
     const home = new Map<THREE.Object3D, THREE.Vector3>();
     for (const o of [bell, cowl, box, bearing]) home.set(o, o.position.clone());
-    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone() };
+    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led };
+  }
+
+  /** The motor nameplate, drawn once per shed: maker line, rating, speed and the drive-end bearing. */
+  private plate: THREE.CanvasTexture | null = null;
+  private plateTex() {
+    if (this.plate) return this.plate;
+    const c = document.createElement('canvas');
+    c.width = 340; c.height = 200;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#c9cdc8'; g.fillRect(0, 0, 340, 200);
+    g.strokeStyle = '#2a3034'; g.lineWidth = 6; g.strokeRect(6, 6, 328, 188);
+    g.fillStyle = '#1b1f22';
+    g.font = '700 30px system-ui, sans-serif'; g.fillText('3~ INDUCTION MOTOR', 20, 48);
+    g.font = '600 26px system-ui, sans-serif';
+    const shed = activeShed(), b = activeBearing();
+    g.fillText(shed.motor, 20, 92);
+    g.fillText(`${shed.rpm} r/min  ·  415 V  50 Hz`, 20, 130);
+    g.fillText(`DE ${b.name}  ·  NDE ${b.nde}`, 20, 168);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    this.plate = t;
+    return t;
   }
 
   private buildLoom(phase: number, withSpall: boolean) {
@@ -869,6 +1194,24 @@ export class ShedEngine {
     this.ring.instanceMatrix.needsUpdate = true;
     if (this.ring.instanceColor) this.ring.instanceColor.needsUpdate = true;
     for (const [id, rig] of this.rigs) for (const e of rig.edges) e.material = id === this.selected ? this.edgeSel : this.edgeMat;
+    // the kit's light shows each machine's state; machines whose card is off stand still; in a power
+    // cut the tube lights and fans go out as well (daylight still comes through the skylights)
+    const reason = offReason(this.index) ?? '';
+    this.powerCut = /power cut/i.test(reason);
+    this.stopped.clear();
+    const ledHex: Record<State, number> = { normal: 0x1f8a55, watch: COL.watch, act: COL.act, off: 0x000000 };
+    for (const [id, rig] of this.rigs) {
+      const c = rig.def.cards[this.index];
+      if (c?.off) this.stopped.add(id);
+      if (rig.motor) {
+        const st: State = !c || c.off ? 'off' : c.state;
+        rig.motor.led.emissive.setHex(this.powerCut ? 0x000000 : ledHex[st]);
+        rig.motor.led.emissiveIntensity = st === 'normal' ? 0.6 : 1.6;
+      }
+    }
+    this.tubeMat.emissiveIntensity = this.powerCut ? 0 : 1.1;
+    this.tubeMat.color.setHex(this.powerCut ? 0xb9bdb7 : 0xf6f8f4);
+    this.hemi.intensity = this.powerCut ? 0.85 : 1.2;
     if (L) for (const e of L.edges) e.material = this.selected === LIVE_ID ? this.edgeSel : this.edgeMat;
   }
 
@@ -945,6 +1288,7 @@ export class ShedEngine {
     this.camera.aspect = w / h;
     this.camera.fov = w < 640 ? 40 : 30;
     this.camera.updateProjectionMatrix();
+    this.composer?.setSize(w, h);
   }
 
   private frame = (time: number) => {
@@ -952,7 +1296,9 @@ export class ShedEngine {
     const dt = Math.min(0.05, Math.max(0, (time - this.lastFrame) / 1000));
     this.lastFrame = time;
     if (!this.opts.reducedMotion) {
+      for (const f of this.fans) if (!this.powerCut) (f.userData.blades as THREE.Group).rotation.y -= dt * 2 * Math.PI * 0.55;
       for (const rig of this.rigs.values()) {
+        if (this.stopped.has(rig.def.id)) continue;
         const a = rig.anim;
         if (a.wheel) a.wheel.rotation.x = -(t + a.phase) * (rig.def.kind === 'loom' ? 2 * Math.PI * a.rate : 5);
         if (!a.sley || !a.hA || !a.hB || !a.shuttle || !a.warp || !a.warpN) continue;
@@ -1006,6 +1352,7 @@ export class ShedEngine {
       if (k >= 1) this.fly = null;
     }
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) this.composer.render(dt);
+    else this.renderer.render(this.scene, this.camera);
   };
 }

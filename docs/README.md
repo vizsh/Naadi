@@ -19,6 +19,7 @@ This folder is the engineering and design record of NAADI. Read it in order the 
 | 13 | [Setups](13-setups.md) | choose the shed, its hero's fault, wear, power and floor, or draw another fortnight; every page rebuilds from it |
 | 14 | [Your data](14-your-data.md) | NAADI's pipeline on a real recording or a run-to-failure set, and how well it reads |
 | 15 | [From prototype to pilot](15-from-prototype-to-pilot.md) | what deploying it tomorrow would take, and what to build in what order |
+| 16 | [Frontend brief](16-frontend-brief.md) | the high-fidelity pass: what the audit found, the direction, type, layout, motion, components, charts and the realistic 3D shed, with how to check it |
 | — | [Ideation](IDEATION.md) | the research and ideation the project started from |
 
 Conventions used throughout:

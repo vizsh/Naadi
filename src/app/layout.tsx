@@ -7,6 +7,7 @@ import { Persistence } from '@/components/shell/Offline';
 import { SetupBar, SetupScope } from '@/components/shell/Setup';
 import './globals.css';
 import './surfaces.css';
+import './hifi.css';
 
 const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--font-anek', display: 'swap' });
 const anekDeva = Anek_Devanagari({ subsets: ['devanagari', 'latin'], axes: ['wdth'], variable: '--font-anek-deva', display: 'swap' });

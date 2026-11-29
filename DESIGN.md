@@ -20,7 +20,7 @@ colors:
 typography:
   headline:
     fontFamily: "Anek Latin, Anek Devanagari, system-ui, sans-serif"
-    fontSize: "28px"
+    fontSize: "clamp(30px, 2.9vw, 44px)"
     fontWeight: 650
     lineHeight: 1.15
     letterSpacing: "-0.015em"
@@ -32,13 +32,13 @@ typography:
     letterSpacing: "-0.01em"
   title:
     fontFamily: "Anek Latin, Anek Devanagari, system-ui, sans-serif"
-    fontSize: "17px"
+    fontSize: "clamp(19px, 1.35vw, 22px)"
     fontWeight: 650
     lineHeight: 1.25
     letterSpacing: "-0.005em"
   body:
     fontFamily: "Anek Latin, Anek Devanagari, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.5
   label:
@@ -108,7 +108,14 @@ components:
 
 NAADI records a shed the way a jacquard loom records a pattern: on point paper, as a chain of punched cards. Every machine keeps one card per six hours, and a hole marks a channel that left its learned normal. The interface is not a gauge cluster. It is a drawdown you read like a weave: blank cards where nothing happened, holes where something did, poster paint only where the owner must watch or act.
 
-The page is a single sheet of naksha point paper: a cool off-white ground with a teal-grey fine grid every 8px and a bold line every 64px. Content sits in painted cells (the grid hidden) separated by gutters where the grid shows through. The 3D shed stands on the same paper: an unlit point-paper floor, matte machines drawn with faint ink edges like a technical illustration, punched-card chains hanging above every machine, and status painted into the floor cells around a footprint. Density is high and quiet, with every number carrying a unit. Motion indexes like a jacquard cylinder, card by card.
+The page is a single sheet of naksha point paper: a cool off-white ground with a teal-grey fine grid every 8px and a bold line every 64px. Content sits in painted cells (the grid hidden) separated by gutters where the grid shows through. The 3D shed stands on the same paper, and since the high-fidelity pass (docs/16) it is a believable building. It has:
+
+- a limewashed back wall, a cut-away steel frame with a sheet roof and skylights, tube lights and fans
+- machines in physically based materials with grain, ambient occlusion and soft shadows
+- motors with fins and a readable nameplate, and the NAADI kit on each drive-end housing with its status light
+- punched-card chains above every machine, and status painted into the floor cells around a footprint
+
+The landing opens on that shed and the scroll flies the camera into Loom 03's bearing. Density is high and quiet, with every number carrying a unit. Motion is physical and precise: things move with weight and settle without bounce, and cards still index like a jacquard cylinder.
 
 The user ruled out the AI-generated, glowy look: no neon, no glow, no purple gradients. The category's dark HUD dashboard is the anti-reference.
 
@@ -117,7 +124,7 @@ The user ruled out the AI-generated, glowy look: no neon, no glow, no purple gra
 - Colour carries meaning only: amber for watch, vermilion for act, each with its ISO shape and a label.
 - The punched-card record (drawdown, chain, scrub strip) is the primary data form.
 - Analyst-grade charts drawn on data-aligned point paper; ink marks, hairline grid.
-- Stepped, indexed motion; no easing curves.
+- Physical motion that settles without bounce (docs/16 §4.3); cards index in steps; one focal moment per view; numbers count to their value.
 - Bilingual by construction: Anek Latin with Anek Devanagari for Hindi and Marathi.
 
 ## Colors
@@ -199,7 +206,7 @@ Square-cornered, like cut card stock. Regions, cards, cells and bars are square;
 ### Buttons
 - **Shape:** near-square (2px radius).
 - **Primary:** Drafting Ink fill, Painted Cell text, 10px × 16px, 600 weight. One per decision ("Approve repair").
-- **Hover / Focus:** a two-frame step to #2c3035; focus is a 2px ink outline at 2px offset.
+- **Hover / Focus:** a 140 ms ease to #2c3035, with a soft offset shadow under the primary button that deepens on hover. Press moves 1px. Focus is a 2px ink outline at 3px offset.
 - **Secondary:** transparent with a 1px inset ink outline; hover steps to Paper Step. Pressed toggles (sound, segments) invert to ink.
 - **Quiet:** underlined 13px link-button for table toggles and undo.
 
@@ -239,5 +246,5 @@ Each hypothesis shows twenty 8px cells (5% each) filled in ink for the leading c
 - **Don't** use glow, neon, bloom, gradients or glass. The user ruled out the AI-generated, glowy look.
 - **Don't** box content in rounded, shadowed cards or nest them.
 - **Don't** colour healthy machines green or use amber and vermilion as series colours.
-- **Don't** ease UI state changes; step them in two frames (90–120ms), and move the 3D camera linearly with a hard stop.
+- **Don't** bounce, overshoot or animate without a reason. Use the motion tokens in docs/16: snap 120 ms, a spring with no overshoot, a 600 ms reveal for the one focal entrance. Respect reduced motion by cutting instead of moving.
 - **Don't** put a kicker or eyebrow above a heading, or use mono for prose.

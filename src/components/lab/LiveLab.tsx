@@ -127,7 +127,10 @@ export function LiveLab() {
         <div className="region lab-fall">
           <h2>Waterfall</h2>
           <p className="sub">Time runs right to left; darker means louder at that frequency.</p>
-          <canvas ref={fall} className="lab-canvas lab-canvas--fall" aria-label="Spectrogram waterfall" />
+          <div className="lab-fall-wrap">
+            <canvas ref={fall} className="lab-canvas lab-canvas--fall" aria-label="Spectrogram waterfall" />
+            {snap.phase === 'idle' && <p className="lab-fall-idle">The waterfall scrolls here once a sensor is on: each column is one frame, darker where that frequency is louder. A bearing knock shows as a dark band near 3 kHz.</p>}
+          </div>
         </div>
         <div className="region lab-cards">
           <h2>Cards, punched live</h2>

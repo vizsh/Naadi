@@ -13,12 +13,12 @@ import { asOf, evidenceAt, postAt, spectrumAt } from '@/lib/model/replay';
 import { defectFactors } from '@/lib/model/physics';
 import { activeFault, activeShed, heroName } from '@/lib/model/setup';
 import { planRun } from '@/lib/agents/pipeline';
-import { play, stop, synth } from '@/lib/audio/synth';
 import { useMounted } from '@/lib/hooks';
 import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { RecordColumn } from './RecordColumn';
+import { HeroShed } from './HeroShed';
 import { ChannelChain } from '@/components/case/ChannelChain';
 import { WearForecast } from '@/components/case/WearForecast';
 import { Spectrum } from '@/components/case/Spectrum';
@@ -27,7 +27,6 @@ import { EvidenceList } from '@/components/decide/EvidenceList';
 import { CostWindows } from '@/components/decide/CostWindows';
 import { DecisionActions } from '@/components/decide/DecisionActions';
 
-const LABELS = CHANNELS.map((c) => c.short);
 const PAINT = { normal: '#6E7B86', watch: '#D99A00', act: '#C8372A', off: '#CDD1CA' } as const;
 /** Chapters and the cards they span (0-based); scrolling through a chapter feeds those cards. */
 const CHAPTERS = [
@@ -60,7 +59,8 @@ export function Overview() {
       raf = 0;
       const line = window.innerHeight * 0.45;
       const secs = story.current?.querySelectorAll<HTMLElement>('[data-k0]') ?? [];
-      let next = 0;
+      // above the first chapter the record shows the whole fortnight, not an empty card 1
+      let next = N_PAST - 1;
       for (const s of secs) {
         const r = s.getBoundingClientRect();
         const k0 = Number(s.dataset.k0), k1 = Number(s.dataset.k1);
@@ -79,25 +79,14 @@ export function Overview() {
   const at = asOf(loom, kk);
 
   return (
+    <>
+    <HeroShed />
     <div className="story" ref={story}>
       <div className="story-reader">
         <RecordColumn m={loom} k={k} approved={decision === 'approved'} />
       </div>
 
       <div className="story-chapters">
-        <section className="story-ch story-ch--start" data-k0={CHAPTERS[0].k[0]} data-k1={CHAPTERS[0].k[1]} aria-labelledby="h-start">
-          <h1 id="h-start">{model.quiet ? <>Your {shed.noun} is fine, and NAADI says so.</> : <>Your {shed.noun} has been telling you for weeks.</>}</h1>
-          <p className="lead">NAADI listens to every machine in a small factory, learns each one&apos;s normal, and punches a card every six hours. When the cards darken it says what is wrong, how long is left and what each repair window costs in rupees. The owner decides.</p>
-          <div className="actions">
-            <Link className="btn primary" href="/floor">Open the shed floor<Icon name="right" /></Link>
-            <Link className="btn" href="/agents"><Icon name="play" />See the agents work</Link>
-            <HearButton />
-          </div>
-          <ul className="facts">
-            <li>No fault labels needed</li><li>Works offline</li><li>English · <span lang="hi">हिंदी</span> · <span lang="mr">मराठी</span></li><li>₹1,500 sensor, or a phone</li>
-          </ul>
-          <p className="story-hint"><Icon name="right" />Scroll, and the fortnight replays on the left from card 1, six hours to a row.</p>
-        </section>
 
         <Chapter ch={1} title="One card every six hours" lede={`Back to the start of the fortnight. Each card has eight hole positions, one for each thing NAADI measures. A hole means that channel left this ${shed.noun}'s own normal during those six hours. Watch and act paint the whole card.`}>
           <BigCard k={kk} />
@@ -211,6 +200,7 @@ export function Overview() {
         </section>
       </div>
     </div>
+  </>
   );
 }
 
@@ -222,15 +212,6 @@ function Chapter({ ch, k, title, lede, children }: { ch: number; k?: readonly [n
       <p className="sub">{lede}</p>
       <div className="story-fig">{children}</div>
     </section>
-  );
-}
-
-function HearButton() {
-  const [playing, setPlaying] = useState(false);
-  return (
-    <button type="button" className="btn" onClick={async () => { if (playing) { stop(); setPlaying(false); return; } setPlaying(true); await play(synth('now'), () => setPlaying(false)); }}>
-      <Icon name={playing ? 'stop' : 'speaker'} />{playing ? 'Stop' : `Hear ${heroName()}`}
-    </button>
   );
 }
 

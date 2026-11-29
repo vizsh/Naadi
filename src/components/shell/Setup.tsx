@@ -2,7 +2,8 @@
 // The setup bar: choose the shed, its hero machine's fault, the order book, what is listening, how fast it wears, how the power behaves and how noisy
 // the floor is, or draw another fortnight. Everything below is rebuilt from the choice. The
 // setup rides in the address bar so it can be shared, and is remembered on this device.
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useNaadi } from '@/lib/store';
 import { SHEDS, SHED_IDS, type ShedId } from '@/lib/model/sheds';
@@ -51,8 +52,22 @@ export function SetupBar() {
     if (k === 'shed' && path.startsWith('/machine/')) go(`/machine/${SHEDS[v as ShedId].hero}`, next);
     setSetup({ [k]: v } as never);
   };
+  // one compact row: the scenario in words, with Change opening every choice in a sheet below it
+  const [open, setOpen] = useState(false);
+  const summary = [shed.label, FAULTS[setup.fault].label, `${WEAR[setup.wear].label.toLowerCase()} wear`, POWER_LABEL[setup.power].toLowerCase(), `${FLOOR[setup.floor].label.toLowerCase()} floor`, `${ORDERS[setup.orders].label.toLowerCase()} orders`, KIT[setup.kit].label.toLowerCase()];
   return (
-    <div className="setup-bar" role="region" aria-label="Demo setup">
+    <div className={`setup-wrap${open ? ' is-open' : ''}`} role="region" aria-label="Demo setup">
+      <div className="setup-row">
+        <span className="chip">Demo setup</span>
+        <p className="setup-summary"><strong>{summary[0]}</strong>{summary.slice(1).map((x) => <span key={x}> · {x}</span>)}{!isDefault(setup) && <span className="setup-seed"> · fortnight {setup.seed}</span>}</p>
+        <div className="setup-actions">
+          <button type="button" className="btn setup-dice" onClick={() => setSetup({ seed: 1 + Math.floor(Math.random() * 2 ** 30) })}><Icon name="spark" />Another fortnight</button>
+          {!isDefault(setup) && <button type="button" className="btn-quiet" onClick={() => { if (setup.shed !== DEFAULT_SETUP.shed && path.startsWith('/machine/')) go(`/machine/${SHEDS[DEFAULT_SETUP.shed].hero}`, DEFAULT_SETUP); setSetup(DEFAULT_SETUP); }}>Back to the demo</button>}
+          <button type="button" className="btn primary setup-toggle" aria-expanded={open} aria-controls="setup-sheet" onClick={() => setOpen(!open)}>{open ? 'Done' : 'Change'}</button>
+        </div>
+      </div>
+      <motion.div id="setup-sheet" className="setup-sheet" initial={false} animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }} inert={!open}>
+    <div className="setup-bar">
       {sel('shed', SHED_IDS.map((s) => [s, SHEDS[s].label]), 'Shed')}
       {sel('fault', (Object.keys(FAULTS) as FaultId[]).map((f) => [f, FAULTS[f].label]), `${shed.heroName.en}'s fault`)}
       <div className="setup-field">
@@ -80,9 +95,9 @@ export function SetupBar() {
           {(Object.keys(KIT) as Kit[]).map((k) => <button key={k} type="button" aria-pressed={setup.kit === k} title={KIT[k].note} onClick={() => setSetup({ kit: k })}>{KIT[k].label}</button>)}
         </div>
       </div>
-      <button type="button" className="btn setup-dice" onClick={() => setSetup({ seed: 1 + Math.floor(Math.random() * 2 ** 30) })}><Icon name="spark" />Another fortnight</button>
-      {!isDefault(setup) && <button type="button" className="btn-quiet" onClick={() => { if (setup.shed !== DEFAULT_SETUP.shed && path.startsWith('/machine/')) go(`/machine/${SHEDS[DEFAULT_SETUP.shed].hero}`, DEFAULT_SETUP); setSetup(DEFAULT_SETUP); }}>Back to the demo</button>}
       <span className="setup-note">{shed.about}. {isDefault(setup) ? 'The original demo.' : `Fortnight ${setup.seed}.`} Every reading is synthetic and rebuilt from these choices; the maths is the same.</span>
+    </div>
+      </motion.div>
     </div>
   );
 }

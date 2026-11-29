@@ -21,6 +21,7 @@ import type { AgentId } from '@/lib/agents3d/engine';
 import { OwnerNote } from './OwnerNote';
 import { activeBearing, activeFault, activeShed, heroId, heroName } from '@/lib/model/setup';
 import { DecisionLog } from '@/components/decide/DecisionLog';
+import DecryptedText from '@/components/bits/DecryptedText';
 
 const MARK: Record<string, string> = { Sentinel: 'SE', Diagnostician: 'DI', 'Worker note': 'WN', Prognostician: 'PR', Procurement: 'PC', Planner: 'PL', Dispatcher: 'DS', Owner: 'OW' };
 const READ_MS = 420, CHUNK = 3, TICK_MS = 20, SETTLE_MS = 300;
@@ -182,7 +183,18 @@ function AgentRun() {
             onApprove={latched ? approve : undefined}
           />
           <ol className="tape" ref={tape} aria-live="polite">
-            {!started && <li className="tape-empty">The tape is blank. Each call prints here as its agent acts: what it read, and what it returned.</li>}
+            {!started && (
+              <>
+                <li className="tape-empty">The run, before it runs: each call prints here in full as its agent acts, with what it read and what it returned.</li>
+                {steps.map((s, i) => (
+                  <li key={'ghost' + s.id + i} className={`tape-line tape--${s.kind} is-ghost`} aria-hidden="true">
+                    <span className="tape-at mono">{s.at}</span>
+                    <span className="tape-mark mono">{MARK[s.agent]}</span>
+                    <div className="tape-body"><p className="tape-call"><strong>{s.agent}</strong><code>{fnOf(s.call)}</code></p></div>
+                  </li>
+                ))}
+              </>
+            )}
             {started && steps.slice(0, Math.min(cursor + 1, steps.length)).map((s, i) => {
               const card = cards[i];
               const live = i === cursor && active;
@@ -193,7 +205,7 @@ function AgentRun() {
                   <span className="tape-at mono">{s.at}</span>
                   <span className="tape-mark mono" aria-hidden="true">{MARK[s.agent]}</span>
                   <div className="tape-body">
-                    <p className="tape-call"><strong>{s.agent}</strong><code>{s.call}</code></p>
+                    <p className="tape-call"><strong>{s.agent}</strong><code>{live && !reduced ? <DecryptedText text={s.call} animateOn="view" sequential revealDirection="start" speed={18} useOriginalCharsOnly /> : s.call}</code></p>
                     {card && <p className="tape-read">Read at {card.place}: {read.length ? read.join(' · ') : 'no holes'}</p>}
                     <p className="tape-result">{live && typed === 0 ? 'Reading…' : text}{live && typed > 0 && typed < s.result.length && <span className="caret" aria-hidden="true" />}</p>
                     {s.cites && !live && <div className="cites">{s.cites.map((c) => <span key={c} className="mono">{c}</span>)}</div>}

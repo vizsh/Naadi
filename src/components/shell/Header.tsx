@@ -5,7 +5,7 @@ import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import type { Lang } from '@/lib/model/core';
 import { SHEDS } from '@/lib/model/sheds';
-import { Icon, StatusIcon } from './Icons';
+import { StatusIcon } from './Icons';
 import { stopLive, useLab, useLiveOnFloor } from '@/lib/lab/live';
 import { NetStatus } from './Offline';
 

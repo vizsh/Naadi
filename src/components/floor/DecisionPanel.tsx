@@ -9,6 +9,7 @@ import { CostWindows } from '@/components/decide/CostWindows';
 import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
 import { DecisionActions } from '@/components/decide/DecisionActions';
+import { Count } from '@/components/shell/Count';
 import { activeFault, activeShed, heroId, heroName } from '@/lib/model/setup';
 
 export function DecisionPanel({ model }: { model: NaadiModel }) {
@@ -18,7 +19,7 @@ export function DecisionPanel({ model }: { model: NaadiModel }) {
   const { cost } = model;
   const past = index < N_PAST - 1;
   const [a, b, c] = cost.best.id === 'thu' ? parts('dec').map((s) => s.replace('{hero}', heroName(lang))) : [`Repair ${heroName()}: `, cost.best.when, '.'];
-  const nums = [inr(cost.best.E), inr(cost.unplanned)];
+  const nums = [<Count key="a" value={cost.best.E} format={inr} />, <Count key="b" value={cost.unplanned} format={inr} />];
   const watch = (
     <>
       <h2 className="h-gap">{t('h.watch')}</h2>

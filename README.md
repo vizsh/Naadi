@@ -185,6 +185,7 @@ naadi/
 | [13 · Setups](docs/13-setups.md) | Three sheds, six faults, four wear rates, three power patterns, two floors and any seed; what each gives and how the evidence follows |
 | [14 · Your data](docs/14-your-data.md) | The pipeline on a real recording or a run-to-failure set: inputs, the seven steps, how well it reads, what went wrong first |
 | [15 · From prototype to pilot](docs/15-from-prototype-to-pilot.md) | What a real deployment needs, a 90-day pilot with targets, accuracy steps each with a check, more factors, machines, users and visuals, and the order of work |
+| [16 · Frontend brief](docs/16-frontend-brief.md) | The high-fidelity pass: full-screen 3D landing flown by scroll, a realistic shed with the sensor kit on every motor, physical motion, numbers that count, no empty gaps |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes

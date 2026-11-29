@@ -5,6 +5,7 @@
 // a punched card travels the link each call uses, the acting agent rises on an ink plinth, and
 // the gate stays shut until the owner approves. Matte forms, ink edges, no glow.
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export type AgentId = 'SE' | 'DI' | 'WN' | 'PR' | 'PC' | 'PL' | 'DS' | 'OW';
 export const AGENTS: { id: AgentId; name: string; pos: [number, number] }[] = [
@@ -66,16 +67,22 @@ export class AgentsEngine {
     r.toneMapping = THREE.NeutralToneMapping;
     r.setClearColor(0x000000, 0);
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(r.domElement);
     this.renderer = r;
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd6d9d0, 1.5));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+    // a neutral room for reflections on steel and glass, as in the shed
+    const pmrem = new THREE.PMREMGenerator(r);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.45;
+    pmrem.dispose();
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd6d9d0, 1.3));
+    const sun = new THREE.DirectionalLight(0xfffaf0, 2.2);
     sun.position.set(4, 9, 6);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.radius = 3;
     Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 5, bottom: -5, near: 1, far: 30 });
     sun.shadow.bias = -0.0005;
     this.scene.add(sun);
@@ -284,7 +291,8 @@ export class AgentsEngine {
     this.camera.aspect = aspect;
     // frame the row of agents, from the Sentinel to the owner, whatever the aspect
     const half = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const d = Math.max(9.5, 6.3 / (half * aspect));
+    // tight on the row, so the agents fill the stage rather than sit small on it
+    const d = Math.max(7.1, 4.9 / (half * aspect));
     const dir = new THREE.Vector3(0.08, 1.05, 1).normalize();
     this.camera.position.copy(dir.multiplyScalar(d)).add(new THREE.Vector3(0.7, 0, 0.3));
     this.camera.lookAt(0.7, 0.2, 0.3);

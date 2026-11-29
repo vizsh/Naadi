@@ -1,0 +1,29 @@
+'use client';
+// A number that arrives: counts from where it was to where it is, once when it scrolls into view
+// and again whenever the model changes it (a what-if, a replay, an approval). Formatting is the
+// caller's (rupees keep Indian grouping). Reduced motion shows the value at once. The text is
+// always the real value for assistive tech and for copy and paste.
+import { useEffect, useRef } from 'react';
+import { animate, useInView } from 'motion/react';
+import { useReducedMotion } from '@/lib/hooks';
+
+export function Count({ value, format, className, duration = 0.9 }: { value: number; format: (v: number) => string; className?: string; duration?: number }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const shown = useRef<number | null>(null);
+  const inView = useInView(el, { once: true, margin: '0px 0px -10% 0px' });
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    const node = el.current;
+    if (!node || !inView) return;
+    const from = shown.current ?? 0;
+    if (reduced || from === value) { node.textContent = format(value); shown.current = value; return; }
+    const c = animate(from, value, {
+      duration: shown.current === null ? duration : duration * 0.6,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => { node.textContent = format(v); },
+      onComplete: () => { shown.current = value; },
+    });
+    return () => { c.stop(); shown.current = value; };
+  }, [value, inView, reduced, format, duration]);
+  return <span ref={el} className={className} aria-label={format(value)}>{format(value)}</span>;
+}
