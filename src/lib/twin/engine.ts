@@ -26,6 +26,10 @@ const COL = {
 const CHAIN = 12; // cards hanging per machine (3 days)
 const SLOW = 40; // bearing motion shown 40× slower than life
 export type { CameraView } from '@/lib/model/sheds';
+/** What the shed shows on top of the card chains: nothing more, vibration ripples, or heat lines. */
+export type TwinMode = 'cards' | 'vibration' | 'heat';
+/** How often a machine's velocity and temperature channels left normal over its last twelve scored cards. */
+export interface ModeReading { vel: number; tmp: number; scored: number }
 import type { CameraView } from '@/lib/model/sheds';
 /** A card punched by the Live Lab (one every two seconds), shown on the tenth machine. */
 export interface LiveCard { holes: boolean[]; state: 'normal' | 'watch' | 'act' }
@@ -108,6 +112,8 @@ export class ShedEngine {
   private stopped = new Set<string>();
   private powerCut = false;
   private grain: THREE.CanvasTexture | null = null;
+  private mode: TwinMode = 'cards';
+  private overlays = new Map<string, { rings: THREE.Mesh[]; heat: THREE.Mesh[]; heatBase: THREE.Vector3; reading: ModeReading }>();
 
   constructor(private host: HTMLElement, private opts: EngineOptions) {
     const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -153,6 +159,7 @@ export class ShedEngine {
     this.buildMachines();
     this.buildServices();
     this.buildStock();
+    this.buildOverlays();
     this.buildLive();
     this.buildFigure();
     this.buildFloorPaint();
@@ -263,6 +270,18 @@ export class ShedEngine {
     const r = this.renderer.domElement.getBoundingClientRect();
     return { x: ((v.x + 1) / 2) * r.width, y: ((1 - v.y) / 2) * r.height };
   }
+  /** Show vibration ripples or heat lines over the shed, or neither. */
+  setMode(m: TwinMode) {
+    this.mode = m;
+    for (const [id, o] of this.overlays) {
+      for (const r of o.rings) r.visible = m === 'vibration';
+      for (const l of o.heat) l.visible = m === 'heat';
+      const rig = this.rigs.get(id);
+      if (rig) rig.group.position.set(...rig.def.pos);
+    }
+  }
+  /** What the vibration and heat views are drawn from, for a machine's tag. */
+  readingOf(id: string): ModeReading | null { return this.overlays.get(id)?.reading ?? null; }
   /** Put the camera exactly here (the landing's scroll path); no flight. */
   setCamera(pos: [number, number, number], target: [number, number, number]) {
     this.fly = null;
@@ -573,6 +592,46 @@ export class ShedEngine {
       drops.push([0.024, Y - top.y - 0.04, 0.024, top.x, (Y + top.y) / 2, top.z]);
     }
     this.scene.add(this.boxes(tray, this.mat(0x8e979b, { roughness: 0.6, metalness: 0.4 }), false), this.boxes(drops, this.mat(0x2a3034, { roughness: 0.7 }), false));
+  }
+
+  /** The vibration and heat views, drawn in ink like the rest of the drawing: three rings on the floor
+   *  around each machine that spread outwards, and four wavy lines rising from each motor. Hidden until
+   *  a view is chosen; their strength is set in paint() from the machine's own cards. */
+  private buildOverlays() {
+    const ringGeo = new THREE.RingGeometry(0.985, 1, 72);
+    ringGeo.rotateX(-Math.PI / 2);
+    // heat rises from each motor as horizontal rings that widen and fade, like haze seen from above;
+    // rings read at any distance, where a thin line would vanish
+    const heatGeo = new THREE.RingGeometry(0.72, 1, 56);
+    heatGeo.rotateX(-Math.PI / 2);
+    for (const [id, rig] of this.rigs) {
+      const rings: THREE.Mesh[] = [];
+      const size = rig.bb.getSize(new THREE.Vector3());
+      const r0 = Math.max(size.x, size.z) / 2 + 0.15;
+      for (let k = 0; k < 3; k++) {
+        const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: COL.ink, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+        m.position.set(rig.center.x, 0.012, rig.center.z);
+        m.scale.setScalar(r0);
+        m.userData.r0 = r0;
+        m.visible = false;
+        m.raycast = () => {};
+        m.renderOrder = 3;
+        this.scene.add(m);
+        rings.push(m);
+      }
+      const heat: THREE.Mesh[] = [];
+      const top = rig.motor ? rig.motor.box.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.06, 0)) : rig.center.clone().setY(rig.bb.max.y);
+      for (let k = 0; k < 4; k++) {
+        const l = new THREE.Mesh(heatGeo, new THREE.MeshBasicMaterial({ color: COL.ink, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+        l.position.copy(top);
+        l.visible = false;
+        l.raycast = () => {};
+        l.renderOrder = 3;
+        this.scene.add(l);
+        heat.push(l);
+      }
+      this.overlays.set(id, { rings, heat, heatBase: top, reading: { vel: 0, tmp: 0, scored: 0 } });
+    }
   }
 
   /** Stock and work in progress by the left wall: warp beams, cloth rolls on a pallet, crates of pirns. */
@@ -1209,6 +1268,12 @@ export class ShedEngine {
         rig.motor.led.emissiveIntensity = st === 'normal' ? 0.6 : 1.6;
       }
     }
+    // the views' strength: how often velocity (channel 0) and temperature (channel 7) left normal
+    for (const [id, o] of this.overlays) {
+      const def = this.rigs.get(id)!.def;
+      const recent = def.cards.slice(Math.max(0, this.index - 11), this.index + 1).filter((c) => !c.off);
+      o.reading = { vel: recent.filter((c) => c.holes[0]).length, tmp: recent.filter((c) => c.holes[7]).length, scored: recent.length };
+    }
     this.tubeMat.emissiveIntensity = this.powerCut ? 0 : 1.1;
     this.tubeMat.color.setHex(this.powerCut ? 0xb9bdb7 : 0xf6f8f4);
     this.hemi.intensity = this.powerCut ? 0.85 : 1.2;
@@ -1315,6 +1380,32 @@ export class ShedEngine {
       }
     }
     if (this.live?.on && !this.opts.reducedMotion) this.live.blades.rotation.z -= dt * 2 * Math.PI * 3.2;
+    // vibration: rings spread from the machine and fade, and the machine shakes, both in proportion to
+    // how often its velocity channel left normal; heat: lines rise from the motor and fade, by temperature
+    if (this.mode !== 'cards') {
+      const still = this.opts.reducedMotion;
+      for (const [id, o] of this.overlays) {
+        const rig = this.rigs.get(id)!;
+        const on = !this.stopped.has(id);
+        const f = o.reading.scored ? (this.mode === 'vibration' ? o.reading.vel : o.reading.tmp) / o.reading.scored : 0;
+        if (this.mode === 'vibration') {
+          o.rings.forEach((r, k) => {
+            const ph = still ? (k + 1) / 4 : (t * 0.7 + k / 3) % 1;
+            r.scale.setScalar(r.userData.r0 * (1 + ph * (0.5 + 1.6 * f)));
+            (r.material as THREE.MeshBasicMaterial).opacity = on ? (1 - ph) * (0.08 + 0.75 * f) : 0;
+          });
+          const amp = on && !still && !this.inspecting ? 0.014 * f : 0;
+          rig.group.position.set(rig.def.pos[0] + amp * Math.sin(t * 2 * Math.PI * 9.3), rig.def.pos[1], rig.def.pos[2] + amp * 0.6 * Math.cos(t * 2 * Math.PI * 7.1));
+        } else {
+          o.heat.forEach((l, k) => {
+            const ph = still ? (k + 1) / 5 : (t * 0.45 + k / 4) % 1;
+            l.position.y = o.heatBase.y + ph * 1.9;
+            l.scale.setScalar(0.2 + ph * (0.18 + 0.45 * f));
+            (l.material as THREE.MeshBasicMaterial).opacity = (1 - ph) * Math.min(1, ph * 4) * (f > 0 ? 0.45 + 0.55 * f : 0.04);
+          });
+        }
+      }
+    }
     // inspection: the cage turns at FTF, slowed 40×; each ball crossing the spall flashes it for two frames
     if (this.inspecting) {
       const m = this.rigs.get(this.inspecting)?.motor;

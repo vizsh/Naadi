@@ -164,8 +164,14 @@ Built (29 November 2026):
   - chart traces that draw in as they scroll into view (CSS scroll-driven, static elsewhere)
   - crosshair readouts on the *Your data* trend and envelope spectrum (the spectrum and forecast already had them)
 
+Built (30 November 2026): **vibration and heat views in the twin.** A switch on the shed (*Cards · Vibration · Heat*) draws, in ink like the rest of the drawing:
+
+- **Vibration:** ripples that spread across the floor around each machine, plus a slight shake, in proportion to how often its velocity channel left normal over its last twelve scored cards.
+- **Heat:** rings that rise and widen over each motor, in proportion to its temperature channel over the same twelve cards.
+
+The legend under the view and the machine's hover tag say exactly that ("velocity left normal on 7 of the last 8 cards") and that it is read from the cards, not a measured mm/s or °C. Machines whose card is off stand still, and nothing shakes during inspection.
+
 Not yet:
 - Blender-modelled hero pieces with baked lighting
 - the cluster map, AR, 3D audio
-- vibration and heat view modes in the twin
 - a measured frame rate on a mid-range phone

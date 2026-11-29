@@ -2,7 +2,7 @@
 // React host for the imperative twin engine: mounts once, forwards state, draws HTML overlays.
 import { useEffect, useRef, useState } from 'react';
 import type { Machine } from '@/lib/model/shed';
-import type { CameraView, PartLabel, ShedEngine } from '@/lib/twin/engine';
+import type { CameraView, ModeReading, PartLabel, ShedEngine, TwinMode } from '@/lib/twin/engine';
 import { getLabEngine, type LabCard } from '@/lib/lab/engine';
 import { useReducedMotion } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
@@ -26,11 +26,12 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const reduced = useReducedMotion();
   const { st } = useT();
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [hover, setHover] = useState<{ id: string; x: number; y: number; reading: ModeReading | null } | null>(null);
   const [cam, setCam] = useState<CameraView>('shed');
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [exploded, setExploded] = useState(false);
   const [labels, setLabels] = useState<PartLabel[]>([]);
+  const [mode, setMode] = useState<TwinMode>('cards');
   const selectRef = useRef(onSelect);
   useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
 
@@ -49,11 +50,12 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           onHover: (id) => {
             if (!id || !made) return setHover(null);
             const p = made.screenOf(id);
-            if (p) setHover({ id, ...p });
+            if (p) setHover({ id, ...p, reading: made.readingOf(id) });
           },
         });
         engine.current = made;
-        if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __naadi: unknown }).__naadi = { engine: made };
+        // development builds expose the engine for debugging; production never does
+        if (process.env.NODE_ENV !== 'production') (window as unknown as { __naadi: unknown }).__naadi = { engine: made };
         setStatus('ready');
       } catch (err) {
         console.error('3D shed unavailable:', err);
@@ -78,6 +80,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
     shownSel.current = selected;
   }, [selected, status]);
   useEffect(() => { engine.current?.setShaftHz(shaftHz); }, [shaftHz, status]);
+  useEffect(() => { engine.current?.setMode(mode); }, [mode, status]);
   // the Live Lab's fan: shown while it is on the floor, its chain fed card by card
   useEffect(() => {
     const e = engine.current;
@@ -125,6 +128,11 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
             </button>
           ))}
         </div>
+        <div className="seg" role="group" aria-label="What the shed shows">
+          {([['cards', 'Cards'], ['vibration', 'Vibration'], ['heat', 'Heat']] as [TwinMode, string][]).map(([m, label]) => (
+            <button key={m} type="button" aria-pressed={mode === m} disabled={status !== 'ready'} onClick={() => setMode(m)}>{label}</button>
+          ))}
+        </div>
         <div className="seg" role="group" aria-label="Inspect">
           <button type="button" aria-pressed={!!inspecting} disabled={!canInspect || status !== 'ready'} onClick={toggleInspect} title={canInspect ? 'X-ray the motor and show its drive-end bearing' : 'Select a machine to inspect its motor'}>
             <Icon name="eye" /> {inspecting ? 'Leave inspection' : 'Inspect motor'}
@@ -134,12 +142,16 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           </button>
         </div>
       </div>
-      <p className="shed-hint">{inspecting ? 'Balls orbit at the cage frequency, slowed 40×. The spall flashes on every pass.' : 'Drag to orbit · scroll to zoom · double-click a machine to inspect'}</p>
+      <p className="shed-hint">{inspecting ? 'Balls orbit at the cage frequency, slowed 40×. The spall flashes on every pass.'
+        : mode === 'vibration' ? 'Ripples and shake grow with how often each machine’s velocity channel left normal in its last 12 cards. Read from the cards, not a measured mm/s.'
+        : mode === 'heat' ? 'Heat lines rise with how often each motor’s temperature channel left normal in its last 12 cards. Read from the cards, not a measured °C.'
+        : 'Drag to orbit · scroll to zoom · double-click a machine to inspect'}</p>
       {hm && hc && !inspecting && (
         <div className="tag" style={{ left: hover!.x, top: hover!.y }}>
           <StatusIcon state={hc.off ? 'off' : hc.state} size={13} />
           {hm.name}
           <span>{st(hc.off ? 'off' : hc.state)} · {hc.off ? 'machine off' : `${hc.n} ${hc.n === 1 ? 'hole' : 'holes'}`}</span>
+          {mode !== 'cards' && hover?.reading && <span>{mode === 'vibration' ? 'Velocity' : 'Temperature'} left normal on {mode === 'vibration' ? hover.reading.vel : hover.reading.tmp} of the last {hover.reading.scored} cards</span>}
         </div>
       )}
       {hover && liveCards && !inspecting && (

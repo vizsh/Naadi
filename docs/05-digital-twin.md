@@ -38,6 +38,27 @@ All 108 cards are one `InstancedMesh` with per-instance colour; all 864 holes ar
 
 A ring of 0.21 m painted cells (0.04 m gaps, so the paper shows between them) surrounds every footprint when the machine is at watch or act. Selection adds ink corner marks, like registration marks on a sheet. Machine numbers are painted on the floor in front of each machine in Anek Latin (read from the page's own font).
 
+## The building and the views
+
+Since the high-fidelity pass ([docs/16](16-frontend-brief.md)) the shed is a believable building:
+- a limewashed back wall with barred windows
+- a steel frame cut away on the camera side, with a sheet roof and skylights over the back half
+- tube lights on chains and ceiling fans
+- a distribution board, cable drops to every motor, and the NAADI gateway on the wall
+- stock by the left wall
+
+Every motor has cooling fins, a readable nameplate and the NAADI kit, whose light shows the machine's state. Painted surfaces carry a fine grain, and desktop adds ambient occlusion (GTAO). In a power-cut card, the lights, fans and looms stop; machines whose card is off stand still.
+
+A switch on the shed chooses what is drawn over it, in ink like the rest of the drawing:
+
+| View | What it shows | Read from |
+|---|---|---|
+| Cards | the card chains and floor paint only | the cards |
+| Vibration | ripples spreading across the floor around each machine, and a slight shake | how often its velocity channel left normal in its last 12 scored cards |
+| Heat | rings rising and widening over each motor | how often its temperature channel left normal in the same 12 cards |
+
+Hovering a machine gives the count behind its view. The legend says these are read from the cards, not measured mm/s or °C.
+
 ## The tenth machine: the Live Lab's fan
 
 When a Live Lab session is put on the floor ([docs/10](10-live-lab.md)), a pedestal fan appears in the front aisle by Loom 01: base, pole, motor housing, a wire guard and three spinning blades, drawn in the same matte forms and ink edges as the rest. It is built once with the shed and kept hidden until needed, so showing it costs nothing:
