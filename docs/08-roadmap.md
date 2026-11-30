@@ -30,6 +30,11 @@ Status of every planned piece, kept current with the code.
 | Rulebook | ten fault rules with signature spectra, sounds, punched channels, evidence weights, actions and sources | [`/rulebook`](../src/components/rulebook/Rulebook.tsx) |
 | Sound | healthy, now, demodulated bearing sounds; a sound for every rule | [`synth.ts`](../src/lib/audio/synth.ts), [`rulebook.ts`](../src/lib/rulebook.ts) |
 | Owner decision | approve, not now, undo; drafts held until approval, everywhere the decision appears | [`DecisionActions`](../src/components/decide/DecisionActions.tsx) |
+| Paired phone and device API | pair a phone by QR; it sends its cards (holes, distance, state; never audio) to `/api/v1/ingest` with a hashed key; the floor follows over Server-Sent Events or polling; memory or Upstash storage; `/api/health`; OpenAPI; a simulator | [docs/18](18-devices-and-api.md), [`pair.ts`](../src/lib/pair/pair.ts), [`server/`](../src/lib/server) |
+| Envelope waterfall | every card's envelope spectrum stacked in 3D on the case file, following the replay, with fault cursors, hover and a flat fallback | [`Waterfall.tsx`](../src/components/case/Waterfall.tsx), [`waterfall.ts`](../src/lib/case/waterfall.ts) |
+| Watch it run | the app drives itself through floor, case file, agents and cluster with a cursor and captions; any input takes over; never approves | [`Tour.tsx`](../src/components/tour/Tour.tsx) |
+| Sealed decision log | SHA-256 chain over every decision, verified on view, downloadable; `test:ledger` | [`ledger.ts`](../src/lib/ledger.ts), [`check-ledger.ts`](../scripts/check-ledger.ts) |
+| CI | GitHub Actions on every push: types, lint, model, data, ledger, build | [`ci.yml`](../.github/workflows/ci.yml) |
 | Cluster map | 24 sheds of the chosen kind around its town, each a full NAADI run, on an OpenFreeMap map restyled to paper and ink, beside the technician's week ranked by state and rupees; *Open this shed* loads its setup; an offline drawing without signal | [`/cluster`](../src/components/cluster/Cluster.tsx), [`cluster.ts`](../src/lib/cluster.ts) |
 | Blender models | the machines' static bodies, bevelled, with ambient occlusion baked in Cycles; loaded after first paint, procedural fallback | [`naadi_machines.py`](../scripts/blender/naadi_machines.py), [docs/05](05-digital-twin.md#models-from-blender) |
 | Frame rate | a readout on the shed, light tier for phones, automatic step-down, merged static meshes; measured on a PC, not yet on a phone | [docs/05](05-digital-twin.md#frame-rate-and-quality-tiers) |
@@ -51,7 +56,7 @@ Status of every planned piece, kept current with the code.
 | Piece | Notes |
 |---|---|
 | Sync when signal returns | saved Live Lab sessions and the decision log sent to a shared store (the technician and dealer views) when the device is back online |
-| ESP32 firmware | the same feature definitions on the edge, MQTT or BLE out |
+| ESP32 firmware | the same feature definitions on the edge, posting cards to `/api/v1/ingest` (the protocol and a simulator exist, [docs/18](18-devices-and-api.md)) |
 | Technician week, routed | the ranking and the map are built on synthetic sheds (`/cluster`); still to do: real sheds from the shared store, and a route through the week's visits |
 | Dealer demand | parts × weeks heat map from summed failure probabilities |
 | Shared store | Supabase for technician and dealer views |

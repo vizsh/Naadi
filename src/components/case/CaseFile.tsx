@@ -23,6 +23,7 @@ import { ChannelChain } from './ChannelChain';
 import { WearForecast } from './WearForecast';
 import { Listen } from './Listen';
 import { AgentTrace } from './AgentTrace';
+import { Waterfall } from './Waterfall';
 
 export function CaseFile({ id }: { id: string }) {
   const model = getModel();
@@ -68,6 +69,21 @@ export function CaseFile({ id }: { id: string }) {
           <BearingRegion model={model} severity={at.severity} />
           <h3>Hear it</h3>
           <Listen />
+        </div>
+        <div className="region fall">
+          <div className="region-head">
+            <div>
+              <h2>Every card&apos;s spectrum, stacked</h2>
+              <p className="sub">One ridge per six-hour card, the first at the back and card {Math.min(index, N_PAST - 1) + 1} at the front in vermilion. Watch {FAMILY_NAME[fault.family]} rise out of the floor on its dashed cursors as the wear grows. Drag to turn the sheet; scrub the replay above to build it card by card.</p>
+            </div>
+            <ul className="legend" aria-label="Legend">
+              <li><svg className="sw-line" viewBox="0 0 18 10"><path d="M0 5h18" stroke="#17191C" strokeWidth="1.5" /></svg>A card&apos;s envelope spectrum</li>
+              <li><svg className="sw-line" viewBox="0 0 18 10"><path d="M0 5h18" stroke="var(--act)" strokeWidth="1.5" /></svg>The card being read</li>
+              <li><svg className="sw-line" viewBox="0 0 18 10"><path d="M9 0v10" stroke="var(--act)" strokeWidth="1.2" strokeDasharray="2 2" /></svg>Fault cursors, measured speed</li>
+              <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="#b8bdb5" /></svg>Machine off</li>
+            </ul>
+          </div>
+          <Waterfall m={loom} k={index} rpm={model.measuredRpm} />
         </div>
         <div className="region chain">
           <div className="region-head"><div>

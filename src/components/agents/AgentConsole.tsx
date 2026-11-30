@@ -168,7 +168,7 @@ function AgentRun() {
             <span className="run-clock mono" aria-label="Run clock">{started && current ? current.at : '--:--:--'}</span>
             {active
               ? <button type="button" className="btn-quiet" onClick={finishNow}>Finish now</button>
-              : <button type="button" className="btn primary" onClick={start}><Icon name="play" />{started ? 'Run again' : 'Run the agents'}</button>}
+              : <button type="button" className="btn primary" data-tour="run-agents" onClick={start}><Icon name="play" />{started ? 'Run again' : 'Run the agents'}</button>}
           </div>
         </div>
         {change && <p className="plan-change step-in" role="status">{change}</p>}

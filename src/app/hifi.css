@@ -224,3 +224,73 @@ main, .bar, .setup-wrap { position: relative; }
 .maplibregl-ctrl-attrib { font: 11px var(--sans); }
 @media (max-width: 1080px) { .cl-grid, .cl-head { grid-template-columns: 1fr; } .cl-list { max-height: none; } }
 @media (max-width: 720px) { .cl-stats { grid-template-columns: 1fr 1fr; } .cl-map, .cl-map-wrap { min-height: 420px; } }
+
+/* ------------------------------------------------------------- pairing a phone */
+.pair { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 0 2px; box-shadow: 0 -1px 0 var(--grid-line); font-size: 14px; }
+.pair > .ico { width: 20px; height: 20px; color: var(--ink-2); }
+.pair p { margin: 0; color: var(--ink-2); line-height: 1.45; text-wrap: pretty; }
+.pair p strong { color: var(--ink); font-weight: 650; }
+.pair .btn { min-height: 38px; padding: 8px 16px; white-space: nowrap; }
+.pair-err { color: var(--act); }
+.pair-live p { color: var(--ink); }
+.pair-open { grid-template-columns: 168px minmax(0, 1fr); align-items: start; gap: 24px; padding-top: 16px; }
+.pair-qr { width: 168px; height: 168px; padding: 12px; background: var(--paper-hi); box-shadow: inset 0 0 0 1px var(--ink); }
+.pair-qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.pair-steps { display: grid; gap: 8px; min-width: 0; }
+.pair-steps h3 { margin: 0; font-size: 16px; font-weight: 650; color: var(--ink); }
+.pair-steps ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink); }
+.pair-meta { font-size: 12.5px; }
+.pair-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pair-actions .btn-quiet { display: inline-flex; align-items: center; gap: 6px; }
+.pair-banner { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; box-shadow: inset 3px 0 0 var(--ink); }
+.pair-banner p { margin: 0; font-size: 14px; line-height: 1.45; }
+.pair-banner.is-err { box-shadow: inset 3px 0 0 var(--act); }
+@media (max-width: 720px) {
+  .pair { grid-template-columns: 20px minmax(0, 1fr); }
+  .pair > .btn, .pair > .btn-quiet { grid-column: 1 / -1; justify-self: start; }
+  .pair-open { grid-template-columns: 1fr; }
+  .pair-qr { width: 148px; height: 148px; }
+  .pair-banner { grid-template-columns: 18px minmax(0, 1fr); }
+  .pair-banner .btn-quiet { grid-column: 1 / -1; justify-self: start; }
+}
+
+/* ------------------------------------------------------------- envelope waterfall */
+.view-case .case-grid:not(.case-grid--simple) { grid-template-areas: "spec bear" "fall fall" "chain chain" "rul why" "cost why" "trace trace"; }
+.fall { grid-area: fall; display: grid; gap: 10px; }
+.fall-stage { position: relative; height: clamp(340px, 46vw, 560px); background: #f3f4ef; box-shadow: inset 0 0 0 1px var(--grid-line); overflow: hidden; touch-action: none; }
+.fall-canvas { position: absolute; inset: 0; cursor: grab; }
+.fall-canvas:active { cursor: grabbing; }
+.fall-cursor { position: absolute; transform: translate(-50%, 0); padding: 1px 5px; font: 600 11px/1.3 var(--mono); color: var(--act); background: var(--paper-hi); box-shadow: inset 0 0 0 1px var(--act); pointer-events: none; white-space: nowrap; }
+.fall-tick { position: absolute; transform: translate(-50%, -50%); font: 500 11px/1 var(--mono); color: var(--ink-2); pointer-events: none; white-space: nowrap; }
+.fall-note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--ink-2); font-size: 14px; }
+.fall-home { position: absolute; right: 10px; top: 10px; background: var(--paper-hi); }
+.fall-flat { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; background: var(--paper-hi); }
+.fall-axes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); }
+@media (max-width: 1080px) {
+  .view-case .case-grid:not(.case-grid--simple) { grid-template-areas: "spec" "bear" "fall" "chain" "why" "rul" "cost" "trace"; }
+}
+@media (max-width: 720px) { .fall-stage { height: 300px; } }
+
+/* ------------------------------------------------------------- the sealed decision log */
+.dlog li { grid-template-columns: 7.5em 5.5em minmax(0, 1fr) auto; }
+.dlog .dlog-seal { color: var(--ink-2); white-space: nowrap; cursor: help; }
+.dlog-check { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink); }
+.dlog-check .ico { flex: none; margin-top: 2px; width: 14px; height: 14px; }
+.dlog-check.is-broken { color: var(--act); font-weight: 600; }
+@media (max-width: 520px) { .dlog li { grid-template-columns: 7em minmax(0, 1fr) auto; } .dlog li > span:nth-child(3) { grid-column: 2 / -1; grid-row: 2; } }
+
+/* ------------------------------------------------------------- watch it run */
+.tour-cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 24px; height: 24px; margin: -3px 0 0 -3px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(23, 25, 28, .28)); }
+.tour-panel { position: fixed; left: 50%; bottom: 20px; z-index: 89; transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); display: grid; gap: 10px; padding: 16px 18px 14px; background: var(--paper-hi); box-shadow: inset 0 0 0 1px var(--ink), 0 14px 32px -14px rgba(23, 25, 28, .45); }
+.tour-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.tour-progress span { height: 3px; background: var(--paper-2); }
+.tour-progress span.is-done { background: var(--ink); }
+.tour-progress span.is-now { background: var(--act); }
+.tour-cap { display: grid; gap: 4px; min-height: 92px; }
+.tour-cap h2 { margin: 0; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; }
+.tour-cap p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.tour-cap .tour-step { font-size: 11px; color: var(--ink-2); }
+.tour-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.tour-actions .btn { min-height: 36px; padding: 6px 14px; }
+.tour-hint { margin-right: auto; font-size: 12.5px; color: var(--ink-2); }
+@media (max-width: 720px) { .tour-panel { bottom: 10px; padding: 12px 14px; } .tour-cap { min-height: 0; } .tour-cap h2 { font-size: 17px; } .tour-hint { display: none; } }

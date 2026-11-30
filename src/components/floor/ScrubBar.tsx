@@ -45,7 +45,7 @@ export function ScrubBar({ machines, index, onIndex, inline = false }: { machine
   return (
     <div className={`scrub${inline ? ' scrub--inline' : ''}`}>
       <div className="scrub-btns">
-        <button type="button" className="btn" onClick={() => setPlaying((p) => !p)}>
+        <button type="button" className="btn" data-tour="replay" onClick={() => setPlaying((p) => !p)}>
           <Icon name={playing ? 'pause' : 'play'} />
           {playing ? t('stop') : t('replay')}
         </button>

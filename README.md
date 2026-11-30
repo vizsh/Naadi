@@ -83,9 +83,10 @@ npm run dev        # http://localhost:3000
 
 | Route | What to try |
 |---|---|
+| [`/?tour=1`](src/components/tour/Tour.tsx) | **Watch it run**: NAADI drives itself for two minutes (floor, replay, vibration view, case file, waterfall, agents, the owner's gate, cluster) with a cursor and a caption per step. Any key or click takes over. Also on the landing page. |
 | [`/`](src/components/home/Overview.tsx) | Scroll: Loom 03's fortnight feeds through the reading head card by card, and every chapter's figure follows the card under the needles. Approve the repair at the end and the last card is punched. |
-| [`/floor`](src/app/floor/page.tsx) | Press **Replay the fortnight** and watch every chain punch itself card by card. Hover any card. Click a machine in 3D, in the record or in the *Every machine, now* tiles. Double-click a loom, then **Explode**. Switch to हिं or मरा. |
-| [`/machine/L03`](src/components/case/CaseFile.tsx) | Drag the **replay** under the case head back to card 25 and forward again: the spectrum, the spall, the forecast and the ranked causes all follow. Drag **Shaft speed** off 1,437 rpm and watch the cursors miss the peaks. Press **Now, demodulated** to hear the knock. Approve the repair. |
+| [`/floor`](src/app/floor/page.tsx) | Press **Replay the fortnight** and watch every chain punch itself card by card. Hover any card. Click a machine in 3D, in the record or in the *Every machine, now* tiles. Double-click a loom, then **Explode**. Switch to हिं or मरा. **Pair a phone**: scan the QR code with a phone, teach it a machine's normal, and its cards arrive on this floor over the server, live. |
+| [`/machine/L03`](src/components/case/CaseFile.tsx) | Drag the **replay** under the case head back to card 25 and forward again: the spectrum, the spall, the forecast, the ranked causes and the **3D envelope waterfall** (every card's spectrum stacked, the BPFO ridge rising on its cursors) all follow. Drag **Shaft speed** off 1,437 rpm and watch the cursors miss the peaks. Press **Now, demodulated** to hear the knock. Approve the repair. |
 | `/machine/P02`, `/machine/C01`, … | Every machine has an honest record from the same engine: its own channel chain, wear and recommendation, or "nothing to act on". |
 | [`/agents`](src/components/agents/AgentConsole.tsx) | **Run the agents** and watch the work travel between seven 3D agents while the tape prints each call; approve at the owner's gate. Then switch off *Thursday's power cut* or *The dealer has 6205-2RS in stock* and watch the plan move to Sunday. With a key set, **Phrase with Claude** writes the owner's note in Hindi or Marathi, numbers checked. |
 | [`/lab`](src/components/lab/LiveLab.tsx) | **Use the microphone** against a running fan (or the synthesised one), **Learn normal**, then touch the fan or **Add a bearing fault**. **Put it on the shed floor** and open the floor: it is the tenth machine. Every session is saved on the device; **Resume** one later without learning again. |
@@ -127,6 +128,9 @@ Every number on screen is computed live from these, in the browser, by [`src/lib
 | 3D twin | **three.js r187**, imperative engine in [`src/lib/twin/engine.ts`](src/lib/twin/engine.ts) wrapped by a React host | Frame-level control of instancing, x-ray materials and disposal |
 | 3D models | **Blender**, scripted headless ([`scripts/blender/naadi_machines.py`](scripts/blender/naadi_machines.py)), ambient occlusion baked in Cycles, glTF | Bevelled bodies and contact shadows at no runtime cost; reproducible from code |
 | Map | **MapLibre GL** with **OpenFreeMap** tiles, restyled | Open source and free tiles; no key |
+| Device API | Route handlers under `/api/v1`: pairing with hashed keys, validated and rate-limited ingest, Server-Sent Events, polling; memory or **Upstash Redis** over REST ([docs/18](docs/18-devices-and-api.md), [`openapi.json`](public/openapi.json)) | A second device on the floor, live, with no SDK and nothing to run but Next.js |
+| Ledger | SHA-256 hash chain over the owner's decisions, checked on every view and against Web Crypto ([`ledger.ts`](src/lib/ledger.ts)) | Approvals cannot be edited unnoticed, even offline |
+| CI | GitHub Actions: types, lint, model, data and ledger checks, build ([`ci.yml`](.github/workflows/ci.yml)) | Every push is checked |
 | Motion | **motion** (motion.dev) and two React Bits components (*DecryptedText*, *Waves*) | Physical, interruptible motion; the warp behind the page |
 | Charts | Hand-built SVG and canvas on data-aligned point paper | Analyst-grade spectra and records; no generic chart look |
 | State | **zustand** | One store for language, replay index, selection and the owner's decision |
@@ -155,6 +159,7 @@ naadi/
 │  │  ├─ model/               the model card: calibration, warning time, forecast against truth, rupees
 │  │  ├─ lab/                 the Live Lab: controls, live canvases, score history, live cards
 │  │  ├─ cluster/             the cluster map and the technician's week
+│  │  ├─ tour/                Watch it run: the app driving itself
 │  │  └─ rulebook/            the rulebook explorer with signature spectra and sounds
 │  └─ lib/
 │     ├─ model/               the physics and maths: shed, bearing, spectrum, change point, Monte Carlo, rupees, Bayes,
@@ -162,6 +167,10 @@ naadi/
 │     ├─ twin/engine.ts       the three.js shed: machines, chains, floor paint, x-ray, explode, picking
 │     ├─ lab/                 live features, Ledoit–Wolf, Mahalanobis, threshold, live cards; one engine per tab
 │     ├─ agents/              the agent run as data, with what-ifs; the owner's facts and the number check
+│     ├─ server/              the device store (memory or Upstash) and protocol: keys, validation, rate limit
+│     ├─ pair/                pairing a phone: the screen that follows, the phone that sends
+│     ├─ case/waterfall.ts    the 3D envelope waterfall
+│     ├─ ledger.ts            the sealed decision log (SHA-256 chain)
 │     ├─ rulebook.ts          ten fault rules with evidence, actions, sources, spectra and sounds
 │     ├─ audio/synth.ts       bearing sound synthesis and playback
 │     ├─ i18n.ts, store.ts    English / हिंदी / मराठी, app state
@@ -192,6 +201,8 @@ naadi/
 | [14 · Your data](docs/14-your-data.md) | The pipeline on a real recording or a run-to-failure set: inputs, the seven steps, how well it reads, what went wrong first |
 | [15 · From prototype to pilot](docs/15-from-prototype-to-pilot.md) | What a real deployment needs, a 90-day pilot with targets, accuracy steps each with a check, more factors, machines, users and visuals, and the order of work |
 | [16 · Frontend brief](docs/16-frontend-brief.md) | The high-fidelity pass: full-screen 3D landing flown by scroll, a realistic shed with the sensor kit on every motor, physical motion, numbers that count, no empty gaps |
+| [17 · Build brief: what a judge would find](docs/17-build-brief-judged.md) | The gaps a judge and an automated reviewer would find, what was taken from KarKhana AI, and the brief that closed them |
+| [18 · Devices and the API](docs/18-devices-and-api.md) | Pairing a phone, what a card carries, limits, storage, the simulator, trying it on a phone |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes
@@ -201,5 +212,7 @@ naadi/
 - The forecast is calibrated on **simulated** run-to-failure bearings from the demo's own model ([docs/11](docs/11-model-card.md)); it has not yet been scored on public recordings (NASA IMS, CWRU, MIMII), and it is late when wear accelerates. The model card shows both.
 - The narrator only phrases computed facts and is refused if it adds a number; it was built and checked without a key, and has not been run live in this build.
 - *Your data* reads real recordings, but it has been checked only on synthetic runs built from the physics; public datasets are next ([docs/14](docs/14-your-data.md)).
+- A paired phone's cards are real measurements from that phone's microphone, scored against the normal it was taught; the simulator's cards (`npm run sim`) are synthetic and say so. Without Upstash configured, paired devices live in one server's memory, so on serverless hosting a phone and a screen may not meet ([docs/18](docs/18-devices-and-api.md)).
+- The decision log's seal shows the log was not edited after it was written; it is not a signature and does not prove who approved.
 - The cluster's 24 sheds, their positions and readings are synthetic. Frame rates have been measured on a PC only, not yet on a phone.
 - No field pilots, customers or measured results exist yet. Nothing in this repository claims otherwise.

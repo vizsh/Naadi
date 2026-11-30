@@ -76,7 +76,7 @@ export function AgentStage({ active, from, done, call, runKey, gateShut, onAppro
       <div ref={gate} className="agent-gate">
         <span className="agent-gate-in">
           {gateShut
-            ? <>{onApprove && <button type="button" className="btn primary" onClick={onApprove}>Approve repair</button>}<em>Owner&apos;s gate · 2 drafts held</em></>
+            ? <>{onApprove && <button type="button" className="btn primary" data-tour="approve" onClick={onApprove}>Approve repair</button>}<em>Owner&apos;s gate · 2 drafts held</em></>
             : <em>Owner&apos;s gate · open</em>}
         </span>
       </div>

@@ -6,7 +6,8 @@ import { useT } from '@/lib/i18n';
 import type { Lang } from '@/lib/model/core';
 import { SHEDS } from '@/lib/model/sheds';
 import { StatusIcon } from './Icons';
-import { stopLive, useLab, useLiveOnFloor } from '@/lib/lab/live';
+import { stopLive, useLab, useFeedKind, useFeedCards } from '@/lib/lab/live';
+import { getFollower } from '@/lib/pair/pair';
 import { NetStatus } from './Offline';
 
 // `ready` lists only routes that exist in this build, so the nav never points at a 404.
@@ -28,10 +29,18 @@ const LANGS: { id: Lang; label: string }[] = [
 
 /** While the Live Lab's machine is on the floor, the header says so and offers to stop it. */
 function LiveChip({ onLab }: { onLab: boolean }) {
-  const live = useLiveOnFloor();
-  const state = useLab((s) => s.cards[s.cards.length - 1]?.state ?? 'normal', 'normal');
+  const live = useFeedKind();
+  const cards = useFeedCards(live);
+  const state = cards[cards.length - 1]?.state ?? 'normal';
   const source = useLab((s) => s.source, null);
   if (!live) return null;
+  if (live === 'phone') return (
+    <span className="live-chip">
+      <StatusIcon state={state} size={13} />
+      <Link href="/floor">Live · paired phone</Link>
+      <button type="button" onClick={() => getFollower().stop()} aria-label="Stop following the paired phone">Stop</button>
+    </span>
+  );
   return (
     <span className="live-chip">
       <StatusIcon state={state} size={13} />

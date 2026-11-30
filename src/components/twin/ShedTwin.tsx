@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Machine } from '@/lib/model/shed';
 import type { CameraView, ModeReading, PartLabel, ShedEngine, TwinMode, TwinStats } from '@/lib/twin/engine';
-import { getLabEngine, type LabCard } from '@/lib/lab/engine';
+import { feedCardsNow, watchFeed, type FeedKind } from '@/lib/lab/live';
 import { useReducedMotion } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
@@ -15,12 +15,12 @@ interface Props {
   selected: string;
   shaftHz: number;
   onSelect: (id: string) => void;
-  /** the Live Lab's machine is on the floor */
-  live?: boolean;
+  /** the live machine on the floor, and what feeds it: this device's Live Lab or a paired phone */
+  live?: FeedKind | null;
   children?: React.ReactNode;
 }
 
-export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = false, children }: Props) {
+export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = null, children }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<ShedEngine | null>(null);
   const reduced = useReducedMotion();
@@ -95,13 +95,9 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   useEffect(() => {
     const e = engine.current;
     if (status !== 'ready' || !e) return;
-    e.setLive(live);
+    e.setLive(!!live);
     if (!live) return;
-    const lab = getLabEngine();
-    let last: LabCard[] | null = null;
-    const push = () => { if (lab.snap.cards !== last) { last = lab.snap.cards; e.setLiveCards(last); } };
-    push();
-    return lab.subscribe(push);
+    return watchFeed(live, (cards) => e.setLiveCards(cards));
   }, [live, status]);
 
   // keep part labels pinned to the moving parts while inspecting
@@ -123,7 +119,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const goCam = (v: CameraView) => { engine.current?.view(v); setCam(v); setInspecting(null); setExploded(false); };
   const hm = hover ? machines.find((m) => m.id === hover.id) : null;
   const hc = hm ? hm.cards[index] : null;
-  const liveCards = live && hover?.id === 'LAB' ? getLabEngine().snap.cards : null;
+  const liveCards = live && hover?.id === 'LAB' ? feedCardsNow(live) : null;
   const lc = liveCards ? liveCards[liveCards.length - 1] : null;
 
   return (
@@ -140,7 +136,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
         </div>
         <div className="seg" role="group" aria-label="What the shed shows">
           {([['cards', 'Cards'], ['vibration', 'Vibration'], ['heat', 'Heat']] as [TwinMode, string][]).map(([m, label]) => (
-            <button key={m} type="button" aria-pressed={mode === m} disabled={status !== 'ready'} onClick={() => setMode(m)}>{label}</button>
+            <button key={m} type="button" data-tour={`mode-${m}`} aria-pressed={mode === m} disabled={status !== 'ready'} onClick={() => setMode(m)}>{label}</button>
           ))}
         </div>
         <div className="seg" role="group" aria-label="Inspect">
@@ -167,7 +163,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
       {hover && liveCards && !inspecting && (
         <div className="tag" style={{ left: hover.x, top: hover.y }}>
           <StatusIcon state={lc?.state ?? 'normal'} size={13} />
-          Live machine
+          {live === 'phone' ? 'Paired phone' : 'Live machine'}
           <span>{lc ? `${st(lc.state)} · ${lc.holes.filter(Boolean).length} holes · card every 2 s` : 'waiting for its first card'}</span>
         </div>
       )}

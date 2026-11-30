@@ -9,7 +9,8 @@ import { CardRecord } from '@/components/record/CardRecord';
 import { ShedTwin } from '@/components/twin/ShedTwin';
 import { Readout } from './Readout';
 import { LiveBand, LiveReadout } from './LiveBand';
-import { useLiveOnFloor } from '@/lib/lab/live';
+import { useFeedKind } from '@/lib/lab/live';
+import { PairPhone } from './PairPhone';
 import { ScrubBar } from './ScrubBar';
 import { DecisionPanel } from './DecisionPanel';
 import { MachineGrid } from './MachineGrid';
@@ -19,7 +20,7 @@ export function FloorView() {
   const { index, selected, decision, rpm, setIndex, select } = useNaadi();
   const { t, st } = useT();
   const [table, setTable] = useState(false);
-  const live = useLiveOnFloor();
+  const live = useFeedKind();
   const m = model.byId[selected] ?? model.loom;
   return (
     <section className="view-floor" aria-labelledby="h-cards">
@@ -40,7 +41,8 @@ export function FloorView() {
           <button type="button" className="btn-quiet" aria-expanded={table} onClick={() => setTable(!table)}><Icon name="table" />Table</button>
         </div>
         <CardRecord machines={model.machines} index={index} selected={selected} approved={decision === 'approved'} rul={model.loom.rul} onSelect={select} />
-        {live && <LiveBand selected={selected === 'LAB'} onSelect={() => select('LAB')} />}
+        {live && <LiveBand kind={live} selected={selected === 'LAB'} onSelect={() => select('LAB')} />}
+        <PairPhone />
         {table && (
           <div className="table-wrap">
             <table>
@@ -63,7 +65,7 @@ export function FloorView() {
       </div>
       <div className="floor-main">
         <ShedTwin machines={model.machines} index={index} selected={selected} shaftHz={(rpm ?? model.measuredRpm) / 60} onSelect={select} live={live}>
-          {live && selected === 'LAB' ? <LiveReadout /> : <Readout m={m} index={index} />}
+          {live && selected === 'LAB' ? <LiveReadout kind={live} /> : <Readout m={m} index={index} />}
           <ScrubBar machines={model.machines} index={index} onIndex={setIndex} />
         </ShedTwin>
         <MachineGrid machines={model.machines} index={index} selected={selected} onSelect={select} />

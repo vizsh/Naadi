@@ -12,6 +12,8 @@
     "test:model": "tsx scripts/check-model.ts",
     "test:setups": "node scripts/check-setups.mjs",
     "test:analyse": "tsx scripts/check-analyse.ts",
+    "test:ledger": "tsx scripts/check-ledger.ts",
+    "sim": "node scripts/device-sim.mjs",
     "preview:static": "node design/serve.mjs",
     "shots": "node scripts/screenshots.mjs",
     "postinstall": "node scripts/copy-map-worker.mjs"

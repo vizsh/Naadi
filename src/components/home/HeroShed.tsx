@@ -3,6 +3,7 @@
 // Wide over the floor → down the aisle to the hero machine → its motor → x-ray at the drive-end
 // bearing. Four captions ride with it, each written from the model's own numbers. The headline is
 // the one authored entrance on the page. Reduced motion: the camera cuts between the four views.
+import { WatchItRun } from '@/components/tour/Tour';
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll } from 'motion/react';
@@ -120,6 +121,7 @@ export function HeroShed() {
                 <div className="actions">
                   <Link className="btn primary" href="/floor">Open the shed floor<Icon name="right" /></Link>
                   <Link className="btn" href="/agents"><Icon name="play" />See the agents work</Link>
+                  <WatchItRun />
                 </div>
               </motion.div>
             ) : (

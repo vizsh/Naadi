@@ -5,6 +5,7 @@ import { CHANNELS, getLabEngine, type Snapshot } from '@/lib/lab/engine';
 import { stopLive } from '@/lib/lab/live';
 import { wireAutosave } from '@/lib/lab/sessions';
 import { SavedSessions } from './SavedSessions';
+import { PairBanner } from './PairBanner';
 import { useMounted, useWidth } from '@/lib/hooks';
 import { useNaadi } from '@/lib/store';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
@@ -47,6 +48,7 @@ export function LiveLab() {
 
   return (
     <section className="view-lab" aria-labelledby="lab-title">
+      <PairBanner />
       <div className="region lab-head">
         <div>
           <h1 id="lab-title">Live Lab: your phone is the sensor</h1>

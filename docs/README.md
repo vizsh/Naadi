@@ -20,6 +20,8 @@ This folder is the engineering and design record of NAADI. Read it in order the 
 | 14 | [Your data](14-your-data.md) | NAADI's pipeline on a real recording or a run-to-failure set, and how well it reads |
 | 15 | [From prototype to pilot](15-from-prototype-to-pilot.md) | what deploying it tomorrow would take, and what to build in what order |
 | 16 | [Frontend brief](16-frontend-brief.md) | the high-fidelity pass: what the audit found, the direction, type, layout, motion, components, charts and the realistic 3D shed, with how to check it |
+| 17 | [Build brief: what a judge would find](17-build-brief-judged.md) | the gaps a judge and an automated reviewer would find, what was taken from KarKhana AI, and the brief for the device path, waterfall, tour and ledger |
+| 18 | [Devices and the API](18-devices-and-api.md) | pairing a phone, what a card carries, limits, storage modes, the simulator and how to try it on a phone |
 | — | [Ideation](IDEATION.md) | the research and ideation the project started from |
 
 Conventions used throughout:

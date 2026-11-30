@@ -6,6 +6,7 @@ import { Sprite } from '@/components/shell/Icons';
 import { Persistence } from '@/components/shell/Offline';
 import { SetupBar, SetupScope } from '@/components/shell/Setup';
 import { Backdrop } from '@/components/shell/Backdrop';
+import { Tour } from '@/components/tour/Tour';
 import './globals.css';
 import './surfaces.css';
 import './hifi.css';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SetupBar />
         <main id="main"><SetupScope>{children}</SetupScope></main>
         <TipLayer />
+        <Tour />
       </body>
     </html>
   );
