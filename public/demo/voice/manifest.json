@@ -1,0 +1,108 @@
+{
+ "engine": "Kokoro-82M",
+ "voice": "af_heart",
+ "speed": 1.0,
+ "rate": 24000,
+ "lines": {
+  "open": {
+   "file": "/demo/voice/open.mp3",
+   "duration": 15.75,
+   "hash": "7401a5b6d078"
+  },
+  "home": {
+   "file": "/demo/voice/home.mp3",
+   "duration": 15.05,
+   "hash": "97172331efc2"
+  },
+  "ch1": {
+   "file": "/demo/voice/ch1.mp3",
+   "duration": 2.4,
+   "hash": "1fffffc3bc29"
+  },
+  "floor": {
+   "file": "/demo/voice/floor.mp3",
+   "duration": 13.025,
+   "hash": "f65127eeb274"
+  },
+  "ch2": {
+   "file": "/demo/voice/ch2.mp3",
+   "duration": 2.45,
+   "hash": "33a3fc0f42e8"
+  },
+  "replay": {
+   "file": "/demo/voice/replay.mp3",
+   "duration": 12.525,
+   "hash": "bebc40736517"
+  },
+  "vibration": {
+   "file": "/demo/voice/vibration.mp3",
+   "duration": 12.65,
+   "hash": "944dabad70b0"
+  },
+  "ch3": {
+   "file": "/demo/voice/ch3.mp3",
+   "duration": 2.625,
+   "hash": "32bd6d064ce9"
+  },
+  "spectrum": {
+   "file": "/demo/voice/spectrum.mp3",
+   "duration": 19.5,
+   "hash": "18fc36e49d0b"
+  },
+  "waterfall": {
+   "file": "/demo/voice/waterfall.mp3",
+   "duration": 10.625,
+   "hash": "0822df09932e"
+  },
+  "ch4": {
+   "file": "/demo/voice/ch4.mp3",
+   "duration": 2.625,
+   "hash": "febae2f5e5d7"
+  },
+  "agents": {
+   "file": "/demo/voice/agents.mp3",
+   "duration": 16.25,
+   "hash": "b8cb36b904d6"
+  },
+  "gate": {
+   "file": "/demo/voice/gate.mp3",
+   "duration": 12.15,
+   "hash": "ac0656974c4f"
+  },
+  "ch5": {
+   "file": "/demo/voice/ch5.mp3",
+   "duration": 2.625,
+   "hash": "03cbaaa2cf1c"
+  },
+  "repair": {
+   "file": "/demo/voice/repair.mp3",
+   "duration": 16.5,
+   "hash": "700a89715074"
+  },
+  "simulate": {
+   "file": "/demo/voice/simulate.mp3",
+   "duration": 8.4,
+   "hash": "ed8491810257"
+  },
+  "ch6": {
+   "file": "/demo/voice/ch6.mp3",
+   "duration": 2.925,
+   "hash": "b0cd970c4540"
+  },
+  "cluster": {
+   "file": "/demo/voice/cluster.mp3",
+   "duration": 11.175,
+   "hash": "54e7b61910fe"
+  },
+  "pair": {
+   "file": "/demo/voice/pair.mp3",
+   "duration": 8.075,
+   "hash": "470a8a849654"
+  },
+  "finale": {
+   "file": "/demo/voice/finale.mp3",
+   "duration": 23.6,
+   "hash": "45d14d25e6a8"
+  }
+ }
+}

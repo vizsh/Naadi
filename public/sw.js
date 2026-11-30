@@ -1,10 +1,10 @@
 // NAADI's service worker: every page and its assets, kept on the device so the shed works
 // without signal. Pages are network-first (fresh when online, cached when not); Next's hashed
 // assets are cache-first. The narrator API is never cached.
-const VERSION = 'naadi-v4';
+const VERSION = 'naadi-v5';
 // every page, and every machine of every kind of shed the setup bar offers
 const MACHINES = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08'];
-const PAGES = ['/', '/floor', '/agents', '/lab', '/analyse', '/cluster', '/repair', '/rulebook', '/model', ...MACHINES.map((m) => '/machine/' + m)];
+const PAGES = ['/', '/floor', '/agents', '/lab', '/analyse', '/cluster', '/repair', '/simulate', '/story', '/rulebook', '/model', ...MACHINES.map((m) => '/machine/' + m)];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

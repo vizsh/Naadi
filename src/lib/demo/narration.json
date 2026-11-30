@@ -1,0 +1,114 @@
+{
+ "setup": {
+  "shed": "powerloom",
+  "fault": "or",
+  "wear": "typical",
+  "power": "scheduled",
+  "floor": "quiet",
+  "orders": "normal",
+  "kit": "kit",
+  "seed": 20261117
+ },
+ "lines": [
+  {
+   "id": "open",
+   "caption": "A powerloom shed in Ichalkaranji. Nine machines, one owner, no maintenance team. Loom 03 is about 6.6 days from a breakdown that would cost ₹21,308, and nobody on the floor can hear it yet.",
+   "speak": "A powerloom shed in Ichalkaranji. Nine machines, one owner, and no maintenance team. Loom 03 is about six point six days from a breakdown that would cost twenty-one thousand three hundred eight rupees. And nobody on the floor can hear it yet."
+  },
+  {
+   "id": "home",
+   "caption": "NAADI listens to every machine with a ₹1,500 clip-on kit, or just a phone. It learns each machine’s own normal, explains what is wrong with physics, and prices every repair window in rupees. The owner decides.",
+   "speak": "NAADI listens to every machine with a fifteen hundred rupee clip-on kit, or just a phone. It learns each machine’s own normal, explains what is wrong with physics, and prices every repair window in rupees. The owner decides."
+  },
+  {
+   "id": "ch1",
+   "caption": "Chapter one. The shed.",
+   "speak": "Chapter one. The shed."
+  },
+  {
+   "id": "floor",
+   "caption": "This is the shed floor. Every machine punches a card every six hours. A hole means one of eight signals left that machine’s own normal. Grey is fine, amber is watch, vermilion is act.",
+   "speak": "This is the shed floor. Every machine punches a card every six hours. A hole means one of eight signals left that machine’s own normal. Grey is fine, amber is watch, vermilion is act."
+  },
+  {
+   "id": "ch2",
+   "caption": "Chapter two. The warning.",
+   "speak": "Chapter two. The warning."
+  },
+  {
+   "id": "replay",
+   "caption": "Press replay, and fourteen days run in seconds. Watch Loom 03: its chain starts to darken at card 24, while the others stay clean. That is the warning, about 15 days ahead.",
+   "speak": "Press replay, and fourteen days run in seconds. Watch Loom 03. Its chain starts to darken at card twenty-four, while the others stay clean. That is the warning, about fifteen days ahead."
+  },
+  {
+   "id": "vibration",
+   "caption": "The 3D twin reads the same cards. In vibration view, Loom 03 shakes and ripples, because its velocity channel keeps leaving normal. Nothing here is guessed; it is drawn from the cards.",
+   "speak": "The 3D twin reads the same cards. In vibration view, Loom 03 shakes and ripples, because its velocity channel keeps leaving normal. Nothing here is guessed; it is drawn from the cards."
+  },
+  {
+   "id": "ch3",
+   "caption": "Chapter three. The evidence.",
+   "speak": "Chapter three. The evidence."
+  },
+  {
+   "id": "spectrum",
+   "caption": "Open the case file. The envelope spectrum shows peaks at 85.9 hertz and its harmonics: the ball-pass frequency of the outer race, computed from the bearing number on the motor plate. The physics names the fault: bearing outer-race defect, 88.6% likely.",
+   "speak": "Open the case file. The envelope spectrum shows peaks at eighty-five point nine hertz, and its harmonics. That is the ball pass frequency of the outer race, computed from the bearing number on the motor plate. The physics names the fault: bearing outer-race defect, eighty-eight point six percent likely."
+  },
+  {
+   "id": "waterfall",
+   "caption": "Here are all fifty-six cards, stacked in 3D. As the replay runs, the fault’s ridge rises out of the noise, card by card, exactly on its cursors.",
+   "speak": "Here are all fifty-six cards, stacked in 3D. As the replay runs, the fault’s ridge rises out of the noise, card by card, exactly on its cursors."
+  },
+  {
+   "id": "ch4",
+   "caption": "Chapter four. The decision.",
+   "speak": "Chapter four. The decision."
+  },
+  {
+   "id": "agents",
+   "caption": "Now the agents. Seven of them call deterministic tools in turn: they score the card, rank the causes, forecast the failure, check the dealer’s stock, and find the cheapest window: Thu 19 Nov, during the scheduled power cut.",
+   "speak": "Now the agents. Seven of them call deterministic tools in turn. They score the card, rank the causes, forecast the failure, check the dealer’s stock, and find the cheapest window: Thursday, the nineteenth of November, during the scheduled power cut."
+  },
+  {
+   "id": "gate",
+   "caption": "Then they stop at the owner’s gate. The dealer’s message and the technician’s slot are drafted, but nothing is sent until the owner approves. Every decision is sealed on a tamper-evident log.",
+   "speak": "Then they stop at the owner’s gate. The dealer’s message and the technician’s slot are drafted, but nothing is sent until the owner approves. Every decision is sealed on a tamper-evident log."
+  },
+  {
+   "id": "ch5",
+   "caption": "Chapter five. The repair.",
+   "speak": "Chapter five. The repair."
+  },
+  {
+   "id": "repair",
+   "caption": "After approval, the mechanic gets the job on a 3D bench: what to do, which tools, and how long, one step at a time, in Hindi or Marathi too. At the inspection step, they record what the old bearing really shows, and NAADI learns whether it was right.",
+   "speak": "After approval, the mechanic gets the job on a 3D bench: what to do, which tools, and how long, one step at a time, in Hindi or Marathi too. At the inspection step, they record what the old bearing really shows, and NAADI learns whether it was right."
+  },
+  {
+   "id": "simulate",
+   "caption": "And anyone can test the physics. In the fault simulator, inject a fault, drag its severity, and watch and hear NAADI catch it.",
+   "speak": "And anyone can test the physics. In the fault simulator, inject a fault, drag its severity, and watch and hear NAADI catch it."
+  },
+  {
+   "id": "ch6",
+   "caption": "Chapter six. Beyond one shed.",
+   "speak": "Chapter six. Beyond one shed."
+  },
+  {
+   "id": "cluster",
+   "caption": "Across Ichalkaranji, twenty-four sheds are ranked into one technician’s week by what waiting would cost: ₹2,85,412 at stake.",
+   "speak": "Across Ichalkaranji, twenty-four sheds are ranked into one technician’s week, by what waiting would cost. Two lakh eighty-five thousand four hundred twelve rupees at stake."
+  },
+  {
+   "id": "pair",
+   "caption": "And it works with a real machine today. Pair a phone from this code, hold it to a running motor, and its cards arrive here, live.",
+   "speak": "And it works with a real machine today. Pair a phone from this code, hold it to a running motor, and its cards arrive here, live."
+  },
+  {
+   "id": "finale",
+   "caption": "The same fortnight, twice. Without NAADI, the bearing seizes: ₹21,308 and 16 hours of loom time. With NAADI, it is replaced on Thu 19 Nov for about ₹1,280, with 15 days of warning. Saved on one machine: ₹20,028. NAADI: hear the machine before it breaks.",
+   "speak": "The same fortnight, twice. Without NAADI, the bearing seizes. Twenty-one thousand three hundred eight rupees, and sixteen hours of loom time. With NAADI, it is replaced on Thursday, the nineteenth of November, for about one thousand two hundred eighty rupees, with fifteen days of warning. Saved on one machine: twenty thousand twenty-eight rupees. NAADI. Hear the machine, before it breaks."
+  }
+ ]
+}

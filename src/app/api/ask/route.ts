@@ -14,6 +14,7 @@ import SAVED from '@/data/lyzr/answers.json';
 import type { Lang } from '@/lib/model/core';
 
 export const maxDuration = 30;
+import { limited } from '@/lib/server/ratelimit';
 
 interface Answer { text: string; source: 'saved' | 'lyzr' | 'offline'; passages: { title: string; source: string }[]; numbers?: number; reason?: string }
 
@@ -22,6 +23,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (limited(req, 'ask', 12)) return Response.json({ error: 'Too many requests; try again in a minute.' }, { status: 429, headers: { 'retry-after': '30' } });
   const body = (await req.json().catch(() => null)) as { question?: unknown; lang?: unknown; setup?: unknown } | null;
   const question = typeof body?.question === 'string' ? body.question.trim().slice(0, 300) : '';
   if (question.length < 3) return Response.json({ error: 'Ask a question of at least a few words.' }, { status: 400 });

@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Anek_Devanagari, Anek_Latin, Martian_Mono } from 'next/font/google';
-import { Header } from '@/components/shell/Header';
 import { TipLayer } from '@/components/shell/TipLayer';
 import { Sprite } from '@/components/shell/Icons';
 import { Persistence } from '@/components/shell/Offline';
-import { SetupBar, SetupScope } from '@/components/shell/Setup';
+import { SetupScope } from '@/components/shell/Setup';
 import { Backdrop } from '@/components/shell/Backdrop';
 import { Tour } from '@/components/tour/Tour';
 import './globals.css';
@@ -32,9 +31,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Sprite />
         <Persistence />
         <a className="skip" href="#main">Skip to content</a>
-        <Header />
-        <SetupBar />
-        <main id="main"><SetupScope>{children}</SetupScope></main>
+        {/* the landing page (/) and the app (/floor and the rest) each bring their own shell */}
+        <SetupScope>{children}</SetupScope>
         <TipLayer />
         <Tour />
       </body>

@@ -119,9 +119,8 @@ export function HeroShed() {
                 <Headline text={model.quiet ? `Your ${shed.noun} is fine, and NAADI says so.` : `Your ${shed.noun} has been telling you for weeks.`} reduced={reduced} />
                 <p className="flight-lead">NAADI listens to every machine in a small factory, learns each one&apos;s own normal, and punches a card every six hours. When the cards darken it says what is wrong, how long is left and what each repair window costs. The owner decides.</p>
                 <div className="actions">
-                  <Link className="btn primary" href="/floor">Open the shed floor<Icon name="right" /></Link>
-                  <Link className="btn" href="/agents"><Icon name="play" />See the agents work</Link>
-                  <WatchItRun />
+                  <WatchItRun primary />
+                  <Link className="btn" href="/floor">Open the app<Icon name="right" /></Link>
                 </div>
               </motion.div>
             ) : (

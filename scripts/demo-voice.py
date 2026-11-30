@@ -1,0 +1,81 @@
+"""Renders the demo's narration to audio with Kokoro (open-source neural TTS, Apache-2.0).
+
+Reads src/lib/demo/narration.json (written by `npm run demo:script`), speaks each line's
+`speak` text, and writes public/demo/voice/<id>.mp3 plus manifest.json with each clip's exact
+duration, which the player uses to keep picture and sound in step. Unchanged lines are skipped.
+
+    python -m venv .tts-venv && .tts-venv/Scripts/pip install "kokoro>=0.9.4" soundfile
+    .tts-venv/Scripts/python scripts/demo-voice.py            # or: --voice bf_emma --speed 0.98
+"""
+import argparse, hashlib, json, re, sys
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from kokoro import KPipeline
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "src" / "lib" / "demo" / "narration.json"
+OUT = ROOT / "public" / "demo" / "voice"
+RATE = 24000
+
+# words the voice would otherwise spell out or guess at, as Kokoro phoneme hints
+PRONOUNCE = [
+    (r"\bNAADI\b", "[Naadi](/nˈɑːdi/)"),
+    (r"\bIchalkaranji\b", "[Ichalkaranji](/ɪʧəlkəɹˈʌnʤi/)"),
+    (r"\bLoom 0?(\d)\b", r"Loom \1"),
+    (r"\b3D\b", "three-D"),
+    (r"\bWhatsApp\b", "WhatsApp"),
+]
+
+
+def spoken(text: str) -> str:
+    for pat, rep in PRONOUNCE:
+        text = re.sub(pat, rep, text)
+    return text
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--voice", default="af_heart", help="Kokoro voice, e.g. af_heart, af_bella, bf_emma")
+    ap.add_argument("--speed", type=float, default=1.0)
+    ap.add_argument("--force", action="store_true", help="render every line again")
+    a = ap.parse_args()
+
+    data = json.loads(SRC.read_text(encoding="utf-8"))
+    OUT.mkdir(parents=True, exist_ok=True)
+    man_path = OUT / "manifest.json"
+    manifest = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
+    old = manifest.get("lines", {})
+    lang = "b" if a.voice.startswith("b") else "a"
+    pipe = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
+
+    lines = {}
+    for line in data["lines"]:
+        text = spoken(line["speak"])
+        h = hashlib.sha1(f"{a.voice}|{a.speed}|{text}".encode()).hexdigest()[:12]
+        f = OUT / f"{line['id']}.mp3"
+        if not a.force and old.get(line["id"], {}).get("hash") == h and f.exists():
+            lines[line["id"]] = old[line["id"]]
+            continue
+        chunks = [np.asarray(audio, dtype=np.float32) for _, _, audio in pipe(text, voice=a.voice, speed=a.speed) if audio is not None]
+        if not chunks:
+            print(f"  no audio for {line['id']}", file=sys.stderr)
+            continue
+        # a breath between sentences Kokoro split, and a short tail so a clip never ends clipped
+        gap = np.zeros(int(RATE * 0.12), dtype=np.float32)
+        audio = np.concatenate([x for c in chunks for x in (c, gap)] + [np.zeros(int(RATE * 0.18), dtype=np.float32)])
+        peak = float(np.max(np.abs(audio))) or 1.0
+        audio = (audio / peak * 0.89).astype(np.float32)  # about -1 dBFS
+        sf.write(f, audio, RATE, format="MP3")
+        lines[line["id"]] = {"file": f"/demo/voice/{f.name}", "duration": round(len(audio) / RATE, 3), "hash": h}
+        print(f"  {line['id']}: {lines[line['id']]['duration']:.2f} s")
+
+    manifest = {"engine": "Kokoro-82M", "voice": a.voice, "speed": a.speed, "rate": RATE, "lines": lines}
+    man_path.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    total = sum(v["duration"] for v in lines.values())
+    print(f"{len(lines)} clips, {total:.1f} s of narration -> public/demo/voice/")
+
+
+if __name__ == "__main__":
+    main()

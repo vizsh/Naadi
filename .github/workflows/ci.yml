@@ -22,4 +22,5 @@ jobs:
       - run: npm run test:model
       - run: npm run test:analyse
       - run: npm run test:ledger
+      - run: npm run test:ai
       - run: npm run build

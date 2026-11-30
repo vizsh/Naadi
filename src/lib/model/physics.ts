@@ -31,8 +31,9 @@ const lin = (db: number) => Math.pow(10, db / 10);
 /** Envelope spectrum (0–400 Hz) of the drive-end accelerometer: a card vs the healthy first week.
  *  `severity` places the card on the wear path: 0 is this loom's own normal, 1 is card 56.
  *  Fault tones grow in power with severity² (amplitude ∝ severity), so card 56 is unchanged. */
-export function envelopeSpectrum(seed = 3, severity = 1, family: Family = 'bpfo'): Spectrum {
-  const fr = trueRpm() / 60;
+export function envelopeSpectrum(seed = 3, severity = 1, family: Family = 'bpfo', rpm: number = trueRpm()): Spectrum {
+  // `rpm` lets the fault simulator turn the shaft at any speed; everything else uses the shed's own
+  const fr = rpm / 60;
   const F = defectFactors();
   const df = 0.25, fmax = 400, n = Math.round(fmax / df) + 1;
   const f = new Float64Array(n), now = new Float64Array(n), base = new Float64Array(n);

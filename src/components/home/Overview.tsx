@@ -18,7 +18,6 @@ import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { RecordColumn } from './RecordColumn';
-import { HeroShed } from './HeroShed';
 import { ChannelChain } from '@/components/case/ChannelChain';
 import { WearForecast } from '@/components/case/WearForecast';
 import { Spectrum } from '@/components/case/Spectrum';
@@ -80,7 +79,6 @@ export function Overview() {
 
   return (
     <>
-    <HeroShed />
     <div className="story" ref={story}>
       <div className="story-reader">
         <RecordColumn m={loom} k={k} approved={decision === 'approved'} />

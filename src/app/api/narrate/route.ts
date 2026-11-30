@@ -13,6 +13,7 @@ import { cacheKey, cached, remember } from '@/lib/ai/grounding';
 import { activeSetup, setupKey } from '@/lib/model/setup';
 
 export const maxDuration = 30;
+import { limited } from '@/lib/server/ratelimit';
 
 const CLAUDE = 'claude-opus-5-5';
 const claudeReady = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
@@ -47,6 +48,7 @@ async function viaClaude(lang: Parameters<typeof noteMessage>[0], facts: Paramet
 }
 
 export async function POST(request: Request) {
+  if (limited(request, 'narrate', 10)) return Response.json({ error: 'Too many requests; try again in a minute.' }, { status: 429, headers: { 'retry-after': '30' } });
   const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const input = parseNarrateInput(raw);
   if (!input) return Response.json({ error: 'Expected { lang, scenario: { powerCut, partInStock }, useNote, decision }' }, { status: 400 });

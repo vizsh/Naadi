@@ -20,7 +20,7 @@
   Built for the <b>GAVS Hackathon</b>: <i>small factories lose production to breakdowns they cannot see coming.</i>
 </p>
 
-<p align="center"><b>▶ Watch it present itself:</b> open the app with <code>/?film=1</code>. A three-minute film drives the real app, chapter by chapter, and ends on the same fortnight with and without NAADI. Add <code>&amp;loop=1</code> for a kiosk.</p>
+<p align="center"><b>▶ Watch the demo:</b> press <i>Watch the demo</i> on the landing page (or open <code>/?demo=1</code>). A narrated, four-minute walkthrough drives the real app, chapter by chapter, in a natural voice kept in step with the picture, and ends on the same fortnight with and without NAADI. Add <code>&amp;loop=1</code> for a kiosk.</p>
 
 <table>
   <tr>
@@ -96,7 +96,9 @@ npm run dev        # http://localhost:3000
 
 | Route | What to try |
 |---|---|
-| [`/?film=1`](src/components/tour/Tour.tsx) | **The film**: NAADI presents itself in six chapters (the shed, the warning, the evidence, the decision, the repair, beyond one shed), driving the real app between letterbox bars, and ends on the same fortnight with and without NAADI in numbers. `&loop=1` plays it on a loop for a kiosk. Any key or click takes over. Also on the landing page. |
+| [`/`](src/components/landing/Landing.tsx) | The landing page, separate from the app: fly into the shed, then the problem, how it works, what is inside and the before-and-after. **Open the app** goes to the floor. |
+| [`/simulate`](src/components/sim/Simulator.tsx) | **Fault simulator**: pick a fault, drag its severity and the shaft speed, and watch the 3D bearing, the live envelope spectrum and NAADI's signature match respond; hear it against healthy. |
+| [`/?demo=1`](src/components/tour/Tour.tsx) | **Watch the demo**: narrated (Kokoro voice, pre-rendered), every scene timed to its clip and captions lit with the voice; pause, skip, sound and stop. Previously *The film*: NAADI presents itself in six chapters (the shed, the warning, the evidence, the decision, the repair, beyond one shed), driving the real app between letterbox bars, and ends on the same fortnight with and without NAADI in numbers. `&loop=1` plays it on a loop for a kiosk. Any key or click takes over. Also on the landing page. |
 | [`/`](src/components/home/Overview.tsx) | Scroll: Loom 03's fortnight feeds through the reading head card by card, and every chapter's figure follows the card under the needles. Approve the repair at the end and the last card is punched. |
 | [`/floor`](src/app/floor/page.tsx) | Press **Replay the fortnight** and watch every chain punch itself card by card. Hover any card. Click a machine in 3D, in the record or in the *Every machine, now* tiles. Double-click a loom, then **Explode**. Switch to हिं or मरा. **Pair a phone**: scan the QR code with a phone, teach it a machine's normal, and its cards arrive on this floor over the server, live. |
 | [`/machine/L03`](src/components/case/CaseFile.tsx) | Drag the **replay** under the case head back to card 25 and forward again: the spectrum, the spall, the forecast, the ranked causes and the **3D envelope waterfall** (every card's spectrum stacked, the BPFO ridge rising on its cursors) all follow. Drag **Shaft speed** off 1,437 rpm and watch the cursors miss the peaks. Press **Now, demodulated** to hear the knock. Approve the repair. |
@@ -174,7 +176,9 @@ naadi/
 │  │  ├─ model/               the model card: calibration, warning time, forecast against truth, rupees
 │  │  ├─ lab/                 the Live Lab: controls, live canvases, score history, live cards
 │  │  ├─ cluster/             the cluster map and the technician's week
-│  │  ├─ tour/                Watch it run: the app driving itself
+│  │  ├─ landing/             the landing page, its own shell
+│  │  ├─ sim/                 the fault simulator
+│  │  ├─ tour/                Watch the demo: the narrated, self-driving walkthrough
 │  │  ├─ repair/              the repair, step by step: bench, steps, inspection, sealed records
 │  │  └─ rulebook/            the rulebook explorer with signature spectra and sounds
 │  └─ lib/
@@ -187,6 +191,9 @@ naadi/
 │     ├─ pair/                pairing a phone: the screen that follows, the phone that sends
 │     ├─ case/waterfall.ts    the 3D envelope waterfall
 │     ├─ repair/              the bench (a motor that comes apart, poses, tweening) and the procedures
+│     ├─ ai/                  Lyzr client, prompts, grounding, retrieval, translations
+│     ├─ demo/                the narration (from the model) and the narrator that keeps sync
+│     ├─ sim/bearing.ts       the simulator's 3D bearing
 │     ├─ ledger.ts            the sealed decision log (SHA-256 chain)
 │     ├─ rulebook.ts          ten fault rules with evidence, actions, sources, spectra and sounds
 │     ├─ audio/synth.ts       bearing sound synthesis and playback
@@ -223,6 +230,7 @@ naadi/
 | [19 · The repair, step by step](docs/19-guided-repair-brief.md) | Market research, the gap after the work order, and the brief for the 3D guided repair that learns from what it found |
 | [20 · The prototype that presents itself](docs/20-self-selling-film-brief.md) | The film: chapters, the before-and-after ending, kiosk mode |
 | [21 · Lyzr in NAADI](docs/21-lyzr-integration-plan.md) | The owner's note, Ask NAADI and the repair steps in Hindi and Marathi on Lyzr agents, on as few credits as possible |
+| [22 · Landing, demo, simulator, AI layer](docs/22-landing-demo-simulator.md) | The separate landing page, the narrated demo and its sync, the fault simulator, and the hardened Lyzr layer with its checks |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes
@@ -234,6 +242,7 @@ naadi/
 - *Your data* reads real recordings, but it has been checked only on synthetic runs built from the physics; public datasets are next ([docs/14](docs/14-your-data.md)).
 - A paired phone's cards are real measurements from that phone's microphone, scored against the normal it was taught; the simulator's cards (`npm run sim`) are synthetic and say so. Without Upstash configured, paired devices live in one server's memory, so on serverless hosting a phone and a screen may not meet ([docs/18](docs/18-devices-and-api.md)).
 - The repair procedures are generic workshop practice (no torque figures; the motor's own manual comes first). *What NAADI learns* from repair records is computed and shown, not yet applied to the diagnosis. No repair has been recorded in the field.
+- The demo's voice is synthetic (Kokoro-82M, Apache-2.0), rendered once from a script whose numbers come from the model.
 - The decision log's seal shows the log was not edited after it was written; it is not a signature and does not prove who approved.
 - The cluster's 24 sheds, their positions and readings are synthetic. Frame rates have been measured on a PC only, not yet on a phone.
 - No field pilots, customers or measured results exist yet. Nothing in this repository claims otherwise.

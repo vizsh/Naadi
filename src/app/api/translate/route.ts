@@ -8,6 +8,7 @@ import { cached, checkAgainst, remember } from '@/lib/ai/grounding';
 import { allProcedureStrings, sid } from '@/lib/ai/strings';
 
 export const maxDuration = 30;
+import { limited } from '@/lib/server/ratelimit';
 let known: Set<string> | null = null;
 
 /** The JSON object in a reply, even if it came wrapped in a code fence or a sentence. */
@@ -20,6 +21,7 @@ function jsonIn(text: string): Record<string, unknown> | null {
 export async function GET() { return Response.json({ live: lyzrReady('translate') }); }
 
 export async function POST(req: Request) {
+  if (limited(req, 'translate', 20)) return Response.json({ error: 'Too many requests; try again in a minute.' }, { status: 429, headers: { 'retry-after': '30' } });
   const body = (await req.json().catch(() => null)) as { lang?: unknown; strings?: unknown } | null;
   const lang = body?.lang === 'hi' || body?.lang === 'mr' ? body.lang : null;
   if (!lang || !Array.isArray(body?.strings)) return Response.json({ error: 'Expected { lang: "hi" | "mr", strings: [...] }' }, { status: 400 });
