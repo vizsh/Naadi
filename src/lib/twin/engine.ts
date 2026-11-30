@@ -427,6 +427,7 @@ export class ShedEngine {
       const loader = new GLTFLoader();
       const get = (n: string) => loader.loadAsync(`/models/${n}.glb`).then((g) => g.scene).catch(() => null);
       const kinds = [...new Set([...this.rigs.values()].map((r) => r.def.kind))];
+      void this.loadPeople(loader);
       const [motor, ...bodies] = await Promise.all([get('motor'), ...kinds.map((k) => get(k))]);
       if (this.disposed) return;
       const scenes = new Map(kinds.map((k, i) => [k, bodies[i]]));
@@ -1208,6 +1209,47 @@ export class ShedEngine {
     fig.position.set(3.9, 0, 2.45);
     fig.rotation.y = -0.5;
     this.scene.add(fig);
+    this.figure = fig;
+  }
+  private figure: THREE.Group | null = null;
+  /** the people modelled in Blender, with a slow breath and sway so the floor feels occupied */
+  private people: { obj: THREE.Object3D; phase: number; baseY: number; rotY: number }[] = [];
+
+  /** The weaver and the mechanic (scripts/blender/naadi_people.py), in place of the stand-in figure. */
+  private async loadPeople(loader: { loadAsync: (u: string) => Promise<{ scene: THREE.Group }> }) {
+    const [weaver, mechanic] = await Promise.all(['worker_weaver', 'worker_mechanic'].map((n) => loader.loadAsync(`/models/${n}.glb`).then((g) => g.scene).catch(() => null)));
+    if (this.disposed || (!weaver && !mechanic)) return;
+    const prep = (o: THREE.Object3D) => {
+      o.traverse((c) => {
+        const m = c as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.raycast = () => {};
+        const mat = m.material as THREE.MeshStandardMaterial;
+        if (mat) { mat.envMapIntensity = 0.7; mat.needsUpdate = true; }
+      });
+      return o;
+    };
+    if (weaver && this.figure) {
+      const w = prep(weaver);
+      w.position.copy(this.figure.position);
+      w.rotation.y = this.figure.rotation.y + Math.PI;
+      this.scene.add(w);
+      this.figure.visible = false;
+      this.people.push({ obj: w, phase: 0.3, baseY: w.position.y, rotY: w.rotation.y });
+    }
+    // the mechanic stands at the hero machine's drive end, the motor NAADI is listening to
+    const target = this.focusOf(heroId());
+    if (mechanic && target) {
+      const mc = prep(mechanic);
+      const [x, , z] = target.de;
+      mc.position.set(x + 0.55, 0, z + 0.75);
+      mc.lookAt(x, 0, z);
+      mc.rotateY(Math.PI);
+      this.scene.add(mc);
+      this.people.push({ obj: mc, phase: 1.7, baseY: 0, rotY: mc.rotation.y });
+    }
   }
 
   private buildFloorPaint() {
@@ -1507,6 +1549,10 @@ export class ShedEngine {
     const dt = Math.min(0.05, Math.max(0, (time - this.lastFrame) / 1000));
     this.lastFrame = time;
     if (!this.opts.reducedMotion) {
+      for (const p of this.people) {
+        p.obj.scale.y = 1 + 0.006 * Math.sin(t * 1.6 + p.phase);
+        p.obj.rotation.y = p.rotY + 0.035 * Math.sin(t * 0.4 + p.phase);
+      }
       for (const f of this.fans) if (!this.powerCut) (f.userData.blades as THREE.Group).rotation.y -= dt * 2 * Math.PI * 0.55;
       for (const rig of this.rigs.values()) {
         if (this.stopped.has(rig.def.id)) continue;

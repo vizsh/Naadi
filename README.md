@@ -242,7 +242,8 @@ naadi/
 - *Your data* reads real recordings, but it has been checked only on synthetic runs built from the physics; public datasets are next ([docs/14](docs/14-your-data.md)).
 - A paired phone's cards are real measurements from that phone's microphone, scored against the normal it was taught; the simulator's cards (`npm run sim`) are synthetic and say so. Without Upstash configured, paired devices live in one server's memory, so on serverless hosting a phone and a screen may not meet ([docs/18](docs/18-devices-and-api.md)).
 - The repair procedures are generic workshop practice (no torque figures; the motor's own manual comes first). *What NAADI learns* from repair records is computed and shown, not yet applied to the diagnosis. No repair has been recorded in the field.
-- The demo's voice is synthetic (Kokoro-82M, Apache-2.0), rendered once from a script whose numbers come from the model.
+- The demo's voice is synthetic (Kokoro-82M, Apache-2.0; English and Hindi voices), rendered once from a script whose numbers come from the model. Hindi and Marathi interface text and repair steps are machine-drafted and need native review.
+- The weaver and mechanic in the shed are stylised Blender models built from code, not scans of real people.
 - The decision log's seal shows the log was not edited after it was written; it is not a signature and does not prove who approved.
 - The cluster's 24 sheds, their positions and readings are synthetic. Frame rates have been measured on a PC only, not yet on a phone.
 - No field pilots, customers or measured results exist yet. Nothing in this repository claims otherwise.

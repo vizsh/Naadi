@@ -18,18 +18,26 @@ export interface Clip {
 class Narrator {
   private manifest: Manifest | null = null;
   private loading: Promise<void> | null = null;
+  private loadedFor: string | null = null;
   private audio = new Map<string, HTMLAudioElement>();
   private current: { el: HTMLAudioElement | null; dur: number; startedAt: number; pausedAt: number | null; pausedFor: number; resolve: () => void; timer: number } | null = null;
   muted = false;
+  /** playback speed: the clip plays faster or slower, pitch kept, and the scene's clock follows */
+  rate = 1;
   /** true once a clip has really played aloud; false when the browser blocked sound */
   audible: boolean | null = null;
 
-  /** Fetch the manifest and start loading every clip, so no line waits on the network. */
-  load() {
-    if (this.loading) return this.loading;
+  /** Fetch the manifest for a voice ('en', or 'hi' for the Hindi narration) and start loading
+   *  every clip, so no line waits on the network. */
+  load(voice: 'en' | 'hi' = 'en') {
+    if (this.loading && this.loadedFor === voice) return this.loading;
+    this.stop();
+    this.loadedFor = voice;
+    this.manifest = null;
+    this.audio.clear();
     this.loading = (async () => {
       try {
-        const r = await fetch('/demo/voice/manifest.json', { cache: 'no-cache' });
+        const r = await fetch(voice === 'hi' ? '/demo/voice/hi/manifest.json' : '/demo/voice/manifest.json', { cache: 'no-cache' });
         if (!r.ok) return;
         this.manifest = (await r.json()) as Manifest;
         for (const [id, l] of Object.entries(this.manifest.lines)) {
@@ -51,7 +59,7 @@ class Narrator {
 
   play(id: string, text: string): Clip {
     this.stop();
-    const dur = this.duration(id, text);
+    const dur = this.duration(id, text) / this.rate;
     const el = this.muted ? null : this.audio.get(id) ?? null;
     let resolve!: () => void;
     const done = new Promise<void>((r) => { resolve = r; });
@@ -63,6 +71,8 @@ class Narrator {
     arm(dur * 1000 + 600);
     if (el) {
       el.currentTime = 0;
+      el.playbackRate = this.rate;
+      el.preservesPitch = true;
       el.onended = finish;
       el.play().then(() => { this.audible = true; }).catch(() => { this.audible = false; cur.el = null; });
     }
@@ -96,6 +106,20 @@ class Narrator {
   skip() { const c = this.current; if (!c) return; c.el?.pause(); window.clearTimeout(c.timer); this.current = null; c.resolve(); }
 
   stop() { const c = this.current; if (!c) return; c.el?.pause(); window.clearTimeout(c.timer); this.current = null; c.resolve(); }
+
+  /** Change speed mid-line: the clip and the silent clock both follow. */
+  setRate(r: number) {
+    const c = this.current;
+    if (c) {
+      const done = (performance.now() - c.startedAt - c.pausedFor) / (c.dur * 1000);
+      const leftAt = (1 - Math.min(1, done)) * c.dur * this.rate / r;
+      c.dur = c.dur * this.rate / r;
+      c.startedAt = performance.now() - done * c.dur * 1000 - c.pausedFor;
+      if (c.el) c.el.playbackRate = r;
+      if (c.pausedAt === null) { window.clearTimeout(c.timer); const cc = c; c.timer = window.setTimeout(() => { if (this.current === cc) this.current = null; cc.resolve(); }, leftAt * 1000 + 600); }
+    }
+    this.rate = r;
+  }
 
   setMuted(m: boolean) {
     this.muted = m;

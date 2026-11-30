@@ -15,6 +15,11 @@ import { HeroShed } from '@/components/home/HeroShed';
 import { WatchItRun } from '@/components/tour/Tour';
 import { Count } from '@/components/shell/Count';
 import { Icon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
+import { useNaadi } from '@/lib/store';
+import type { Lang } from '@/lib/model/core';
+
+const LANGS: [Lang, string][] = [['en', 'EN'], ['hi', 'हिं'], ['mr', 'मरा']];
 
 const PROBLEM = [
   { n: '41–51%', t: 'of electric-motor failures start in a bearing', src: 'EPRI and IEEE surveys', href: 'https://reliamag.com/topics/guides/electric-motor-failure-statistics' },
@@ -46,53 +51,61 @@ const rise = (i: number, reduced: boolean) => ({
 export function Landing() {
   const m = getModel();
   const reduced = useReducedMotion();
+  const L = useUi().landing;
+  const lang = useNaadi((x) => x.lang);
+  const setLang = useNaadi((x) => x.setLang);
   const r = m.loom.rul, alarm = m.loom.ph?.alarm ?? null;
   const warn = r && alarm !== null ? Math.round((N_PAST - 1 - alarm) / 4 + r.p50) : null;
   return (
-    <div className="landing">
+    <div className="landing" lang={lang}>
       <header className="ld-bar">
         <Link href="/" className="ld-brand" aria-label="NAADI home"><span className="deva">नाडी</span> NAADI</Link>
         <nav className="ld-nav" aria-label="On this page">
-          <a href="#how">How it works</a><a href="#features">Inside</a><a href="#results">Results</a>
+          <a href="#how">{L.how}</a><a href="#features">{L.inside}</a><a href="#results">{L.results}</a>
         </nav>
-        <div className="ld-cta"><WatchItRun /><Link className="btn primary" href="/floor">Open the app<Icon name="right" /></Link></div>
+        <div className="ld-cta">
+          <div className="seg lang ld-lang" role="group" aria-label="Language">
+            {LANGS.map(([id, label]) => <button key={id} type="button" lang={id} aria-pressed={lang === id} onClick={() => setLang(id)}>{label}</button>)}
+          </div>
+          <WatchItRun label={L.watch} /><Link className="btn primary" href="/floor">{L.open}<Icon name="right" /></Link>
+        </div>
       </header>
 
       <main id="main">
         <HeroShed />
 
         <section className="ld-sec ld-problem" aria-labelledby="ld-problem">
-          <motion.h2 id="ld-problem" {...rise(0, reduced)}>Small factories lose days to breakdowns nobody hears coming.</motion.h2>
+          <motion.h2 id="ld-problem" {...rise(0, reduced)}>{L.problemH}</motion.h2>
           <div className="ld-stats">
             {PROBLEM.map((s, i) => (
               <motion.a key={s.n} className="ld-stat" href={s.href} target="_blank" rel="noreferrer" {...rise(i + 1, reduced)}>
-                <strong>{s.n}</strong><span>{s.t}</span><em>{s.src}</em>
+                <strong>{s.n}</strong><span>{L.problem[i]}</span><em>{s.src}</em>
               </motion.a>
             ))}
           </div>
         </section>
 
         <section className="ld-sec" id="how" aria-labelledby="ld-how">
-          <motion.h2 id="ld-how" {...rise(0, reduced)}>How it works</motion.h2>
+          <motion.h2 id="ld-how" {...rise(0, reduced)}>{L.howH}</motion.h2>
           <ol className="ld-steps">
             {STEPS.map((s, i) => (
               <motion.li key={s.h} {...rise(i + 1, reduced)}>
                 <span className="ld-step-n mono">{String(i + 1).padStart(2, '0')}</span>
                 <Icon name={s.icon} size={22} />
-                <h3>{s.h}</h3><p>{s.p}</p>
+                <h3>{L.steps[i][0]}</h3><p>{L.steps[i][1]}</p>
               </motion.li>
             ))}
           </ol>
         </section>
 
         <section className="ld-sec" id="features" aria-labelledby="ld-features">
-          <motion.h2 id="ld-features" {...rise(0, reduced)}>Step inside</motion.h2>
+          <motion.h2 id="ld-features" {...rise(0, reduced)}>{L.insideH}</motion.h2>
           <div className="ld-cards">
             {FEATURES.map((f, i) => (
               <motion.div key={f.h3} {...rise(i % 3, reduced)}>
                 <Link className="ld-card" href={f.href}>
                   <span className="ld-card-img"><Image src={f.img} alt="" width={f.w} height={f.h} sizes="(max-width: 720px) 100vw, (max-width: 1200px) 50vw, 33vw" /></span>
-                  <span className="ld-card-txt"><strong>{f.h3}</strong><span>{f.p}</span></span>
+                  <span className="ld-card-txt"><strong>{L.features[i][0]}</strong><span>{L.features[i][1]}</span></span>
                   <Icon name="right" className="ld-card-go" />
                 </Link>
               </motion.div>
@@ -102,30 +115,30 @@ export function Landing() {
 
         {!m.quiet && r && (
           <section className="ld-sec ld-results" id="results" aria-labelledby="ld-results">
-            <motion.h2 id="ld-results" {...rise(0, reduced)}>The same fortnight, twice</motion.h2>
-            <motion.p className="ld-sub" {...rise(1, reduced)}>{heroName()}’s bearing in a {activeShed().label.toLowerCase()}, computed by NAADI’s model on synthetic data.</motion.p>
+            <motion.h2 id="ld-results" {...rise(0, reduced)}>{L.resultsH}</motion.h2>
+            <motion.p className="ld-sub" {...rise(1, reduced)}>{L.resultsSub(heroName(), activeShed().label.toLowerCase())}</motion.p>
             <div className="ld-compare">
               {[
-                ['What it costs', <Count key="a" value={m.cost.unplanned} format={inr} />, <Count key="b" value={m.cost.best.E} format={inr} />],
-                ['Output lost', `${COST.downtimeH} h`, m.cost.best.lostH ? `${m.cost.best.lostH} h` : '0 h'],
-                ['Warning', 'none', warn ? `${warn} days` : 'days'],
+                [L.rows[0], <Count key="a" value={m.cost.unplanned} format={inr} />, <Count key="b" value={m.cost.best.E} format={inr} />],
+                [L.rows[1], `${COST.downtimeH} h`, m.cost.best.lostH ? `${m.cost.best.lostH} h` : '0 h'],
+                [L.rows[2], L.none, warn ? L.days(warn) : '—'],
               ].map(([k, a, b], i) => (
                 <motion.div key={k as string} className="ld-cmp" {...rise(i + 2, reduced)}>
                   <span className="ld-cmp-k">{k}</span>
-                  <span className="ld-cmp-a"><em>without</em>{a}</span>
-                  <span className="ld-cmp-b"><em>with NAADI</em>{b}</span>
+                  <span className="ld-cmp-a"><em>{L.without}</em>{a}</span>
+                  <span className="ld-cmp-b"><em>{L.with}</em>{b}</span>
                 </motion.div>
               ))}
             </div>
-            <motion.p className="ld-saved" {...rise(5, reduced)}>Saved on one machine: <strong><Count value={m.cost.saving} format={inr} /></strong></motion.p>
+            <motion.p className="ld-saved" {...rise(5, reduced)}><span>{L.saved}</span><strong><Count value={m.cost.saving} format={inr} /></strong></motion.p>
           </section>
         )}
 
         <section className="ld-end" aria-labelledby="ld-end">
-          <h2 id="ld-end">Watch it run itself, then try it.</h2>
-          <p>The demo drives the real app for you, narrated, in about four minutes. Everything you see is computed live in this browser.</p>
-          <div className="ld-end-cta"><WatchItRun primary /><Link className="btn" href="/floor">Open the app<Icon name="right" /></Link><Link className="link" href="/story">Read the fortnight, card by card<Icon name="right" /></Link></div>
-          <p className="fine">Synthetic demo data, labelled as such. No field results are claimed. <a href="https://github.com/vizsh/Naadi" target="_blank" rel="noreferrer">Source on GitHub</a>.</p>
+          <h2 id="ld-end">{L.endH}</h2>
+          <p>{L.endP}</p>
+          <div className="ld-end-cta"><WatchItRun primary label={L.watch} /><Link className="btn" href="/floor">{L.open}<Icon name="right" /></Link><Link className="link" href="/story">{L.story}<Icon name="right" /></Link></div>
+          <p className="fine">{L.fine} <a href="https://github.com/vizsh/Naadi" target="_blank" rel="noreferrer">{L.source}</a>.</p>
         </section>
       </main>
     </div>

@@ -13,102 +13,242 @@
   {
    "id": "open",
    "caption": "A powerloom shed in Ichalkaranji. Nine machines, one owner, no maintenance team. Loom 03 is about 6.6 days from a breakdown that would cost ₹21,308, and nobody on the floor can hear it yet.",
-   "speak": "A powerloom shed in Ichalkaranji. Nine machines, one owner, and no maintenance team. Loom 03 is about six point six days from a breakdown that would cost twenty-one thousand three hundred eight rupees. And nobody on the floor can hear it yet."
+   "speak": "A powerloom shed in Ichalkaranji. Nine machines, one owner, and no maintenance team. Loom 03 is about six point six days from a breakdown that would cost twenty-one thousand three hundred eight rupees. And nobody on the floor can hear it yet.",
+   "hi": {
+    "caption": "इचलकरंजी का एक पावरलूम शेड। नौ मशीनें, एक मालिक, और कोई मेंटेनेंस टीम नहीं। Loom 03 की बेयरिंग लगभग 6.6 दिन में टूट सकती है, और तब ₹21,308 का ख़र्च आएगा। शेड में अभी किसी को इसकी आवाज़ सुनाई नहीं देती।",
+    "speak": "इचलकरंजी का एक पावरलूम शेड। नौ मशीनें, एक मालिक, और कोई मेंटेनेंस टीम नहीं। Loom 03 की बेयरिंग लगभग 6.6 दिन में टूट सकती है, और तब 21308 रुपये का ख़र्च आएगा। शेड में अभी किसी को इसकी आवाज़ सुनाई नहीं देती।"
+   },
+   "mr": {
+    "caption": "इचलकरंजीतील एक पॉवरलूम शेड. नऊ मशीन, एक मालक, आणि देखभाल टीम नाही. Loom 03 ची बेअरिंग सुमारे 6.6 दिवसांत बिघडू शकते, आणि तेव्हा ₹21,308 खर्च येईल. शेडमध्ये अजून कोणालाही ते ऐकू येत नाही."
+   }
   },
   {
    "id": "home",
    "caption": "NAADI listens to every machine with a ₹1,500 clip-on kit, or just a phone. It learns each machine’s own normal, explains what is wrong with physics, and prices every repair window in rupees. The owner decides.",
-   "speak": "NAADI listens to every machine with a fifteen hundred rupee clip-on kit, or just a phone. It learns each machine’s own normal, explains what is wrong with physics, and prices every repair window in rupees. The owner decides."
+   "speak": "NAADI listens to every machine with a fifteen hundred rupee clip-on kit, or just a phone. It learns each machine’s own normal, explains what is wrong with physics, and prices every repair window in rupees. The owner decides.",
+   "hi": {
+    "caption": "नाडी हर मशीन को पंद्रह सौ रुपये की क्लिप-ऑन किट से, या सिर्फ़ एक फ़ोन से सुनता है। यह हर मशीन का अपना सामान्य सीखता है, भौतिकी से बताता है कि क्या ख़राब है, और हर मरम्मत के समय की क़ीमत रुपयों में बताता है। फ़ैसला मालिक का होता है।",
+    "speak": "नाड़ी हर मशीन को पंद्रह सौ रुपये की क्लिप-ऑन किट से, या सिर्फ़ एक फ़ोन से सुनता है। यह हर मशीन का अपना सामान्य सीखता है, भौतिकी से बताता है कि क्या ख़राब है, और हर मरम्मत के समय की क़ीमत रुपयों में बताता है। फ़ैसला मालिक का होता है।"
+   },
+   "mr": {
+    "caption": "नाडी प्रत्येक मशीन ₹1,500 च्या क्लिप-ऑन किटने किंवा फक्त फोनने ऐकते. ती प्रत्येक मशीनचे स्वतःचे सामान्य शिकते, भौतिकशास्त्राने काय बिघडले ते सांगते, आणि प्रत्येक दुरुस्तीच्या वेळेची किंमत रुपयांत सांगते. निर्णय मालकाचा."
+   }
   },
   {
    "id": "ch1",
    "caption": "Chapter one. The shed.",
-   "speak": "Chapter one. The shed."
+   "speak": "Chapter one. The shed.",
+   "hi": {
+    "caption": "पहला अध्याय। शेड।",
+    "speak": "पहला अध्याय। शेड।"
+   },
+   "mr": {
+    "caption": "पहिला अध्याय. शेड."
+   }
   },
   {
    "id": "floor",
    "caption": "This is the shed floor. Every machine punches a card every six hours. A hole means one of eight signals left that machine’s own normal. Grey is fine, amber is watch, vermilion is act.",
-   "speak": "This is the shed floor. Every machine punches a card every six hours. A hole means one of eight signals left that machine’s own normal. Grey is fine, amber is watch, vermilion is act."
+   "speak": "This is the shed floor. Every machine punches a card every six hours. A hole means one of eight signals left that machine’s own normal. Grey is fine, amber is watch, vermilion is act.",
+   "hi": {
+    "caption": "यह शेड का फ़्लोर है। हर मशीन हर छह घंटे में एक कार्ड पंच करती है। छेद का मतलब है कि आठ में से कोई सिग्नल उस मशीन के अपने सामान्य से बाहर गया। स्लेटी ठीक है, पीला नज़र रखने के लिए, और लाल तुरंत कार्रवाई के लिए।",
+    "speak": "यह शेड का फ़्लोर है। हर मशीन हर छह घंटे में एक कार्ड पंच करती है। छेद का मतलब है कि आठ में से कोई सिग्नल उस मशीन के अपने सामान्य से बाहर गया। स्लेटी ठीक है, पीला नज़र रखने के लिए, और लाल तुरंत कार्रवाई के लिए।"
+   },
+   "mr": {
+    "caption": "हा शेडचा फ्लोर आहे. प्रत्येक मशीन दर सहा तासांनी एक कार्ड पंच करते. छिद्र म्हणजे आठपैकी एखादा सिग्नल त्या मशीनच्या सामान्याबाहेर गेला. राखाडी ठीक, पिवळा लक्ष ठेवा, लाल त्वरित कारवाई."
+   }
   },
   {
    "id": "ch2",
    "caption": "Chapter two. The warning.",
-   "speak": "Chapter two. The warning."
+   "speak": "Chapter two. The warning.",
+   "hi": {
+    "caption": "दूसरा अध्याय। चेतावनी।",
+    "speak": "दूसरा अध्याय। चेतावनी।"
+   },
+   "mr": {
+    "caption": "दुसरा अध्याय. इशारा."
+   }
   },
   {
    "id": "replay",
    "caption": "Press replay, and fourteen days run in seconds. Watch Loom 03: its chain starts to darken at card 24, while the others stay clean. That is the warning, about 15 days ahead.",
-   "speak": "Press replay, and fourteen days run in seconds. Watch Loom 03. Its chain starts to darken at card twenty-four, while the others stay clean. That is the warning, about fifteen days ahead."
+   "speak": "Press replay, and fourteen days run in seconds. Watch Loom 03. Its chain starts to darken at card twenty-four, while the others stay clean. That is the warning, about fifteen days ahead.",
+   "hi": {
+    "caption": "रिप्ले दबाइए, और चौदह दिन कुछ सेकंड में चल जाते हैं। Loom 03 को देखिए: कार्ड 24 से इसकी चेन गहरी होने लगती है, जबकि बाक़ी साफ़ रहती हैं। यही चेतावनी है, लगभग 15 दिन पहले।",
+    "speak": "रिप्ले दबाइए, और चौदह दिन कुछ सेकंड में चल जाते हैं। Loom 03 को देखिए: कार्ड 24 से इसकी चेन गहरी होने लगती है, जबकि बाक़ी साफ़ रहती हैं। यही चेतावनी है, लगभग 15 दिन पहले।"
+   },
+   "mr": {
+    "caption": "रिप्ले दाबा, आणि चौदा दिवस काही सेकंदांत चालतात. Loom 03 पाहा: कार्ड 24 पासून त्याची साखळी गडद होऊ लागते, बाकी स्वच्छ राहतात. हाच इशारा, सुमारे 15 दिवस आधी."
+   }
   },
   {
    "id": "vibration",
    "caption": "The 3D twin reads the same cards. In vibration view, Loom 03 shakes and ripples, because its velocity channel keeps leaving normal. Nothing here is guessed; it is drawn from the cards.",
-   "speak": "The 3D twin reads the same cards. In vibration view, Loom 03 shakes and ripples, because its velocity channel keeps leaving normal. Nothing here is guessed; it is drawn from the cards."
+   "speak": "The 3D twin reads the same cards. In vibration view, Loom 03 shakes and ripples, because its velocity channel keeps leaving normal. Nothing here is guessed; it is drawn from the cards.",
+   "hi": {
+    "caption": "थ्री-डी ट्विन वही कार्ड पढ़ता है। वाइब्रेशन व्यू में Loom 03 हिलता है और लहरें बनाता है, क्योंकि उसका वेलोसिटी चैनल बार-बार सामान्य से बाहर जाता है। यहाँ कुछ भी अंदाज़ा नहीं है; सब कार्डों से बना है।",
+    "speak": "थ्री-डी ट्विन वही कार्ड पढ़ता है। वाइब्रेशन व्यू में Loom 03 हिलता है और लहरें बनाता है, क्योंकि उसका वेलोसिटी चैनल बार-बार सामान्य से बाहर जाता है। यहाँ कुछ भी अंदाज़ा नहीं है; सब कार्डों से बना है।"
+   },
+   "mr": {
+    "caption": "थ्री-डी ट्विन तीच कार्डे वाचते. व्हायब्रेशन व्ह्यूमध्ये Loom 03 हलते, कारण त्याचा वेलॉसिटी चॅनेल वारंवार सामान्याबाहेर जातो. काहीही अंदाजाने नाही; सर्व कार्डांवरून."
+   }
   },
   {
    "id": "ch3",
    "caption": "Chapter three. The evidence.",
-   "speak": "Chapter three. The evidence."
+   "speak": "Chapter three. The evidence.",
+   "hi": {
+    "caption": "तीसरा अध्याय। सबूत।",
+    "speak": "तीसरा अध्याय। सबूत।"
+   },
+   "mr": {
+    "caption": "तिसरा अध्याय. पुरावा."
+   }
   },
   {
    "id": "spectrum",
    "caption": "Open the case file. The envelope spectrum shows peaks at 85.9 hertz and its harmonics: the ball-pass frequency of the outer race, computed from the bearing number on the motor plate. The physics names the fault: bearing outer-race defect, 88.6% likely.",
-   "speak": "Open the case file. The envelope spectrum shows peaks at eighty-five point nine hertz, and its harmonics. That is the ball pass frequency of the outer race, computed from the bearing number on the motor plate. The physics names the fault: bearing outer-race defect, eighty-eight point six percent likely."
+   "speak": "Open the case file. The envelope spectrum shows peaks at eighty-five point nine hertz, and its harmonics. That is the ball pass frequency of the outer race, computed from the bearing number on the motor plate. The physics names the fault: bearing outer-race defect, eighty-eight point six percent likely.",
+   "hi": {
+    "caption": "केस फ़ाइल खोलिए। एनवेलप स्पेक्ट्रम में 85.9 हर्ट्ज़ और उसके हार्मोनिक्स पर चोटियाँ हैं: यह आउटर रेस की बॉल पास फ़्रीक्वेंसी है, जो मोटर की प्लेट पर लिखे बेयरिंग नंबर से निकलती है। भौतिकी ख़राबी का नाम बताती है: आउटर रेस में ख़राबी, 88.6 प्रतिशत संभावना।",
+    "speak": "केस फ़ाइल खोलिए। एनवेलप स्पेक्ट्रम में 85.9 हर्ट्ज़ और उसके हार्मोनिक्स पर चोटियाँ हैं: यह आउटर रेस की बॉल पास फ़्रीक्वेंसी है, जो मोटर की प्लेट पर लिखे बेयरिंग नंबर से निकलती है। भौतिकी ख़राबी का नाम बताती है: आउटर रेस में ख़राबी, 88.6 प्रतिशत संभावना।"
+   },
+   "mr": {
+    "caption": "केस फाइल उघडा. एन्व्हलप स्पेक्ट्रममध्ये 85.9 हर्ट्झ आणि त्याच्या हार्मोनिक्सवर शिखरे आहेत: आउटर रेसची बॉल पास फ्रिक्वेन्सी, मोटरच्या प्लेटवरील बेअरिंग नंबरवरून. भौतिकशास्त्र बिघाडाचे नाव सांगते: आउटर रेस बिघाड, 88.6% शक्यता."
+   }
   },
   {
    "id": "waterfall",
    "caption": "Here are all fifty-six cards, stacked in 3D. As the replay runs, the fault’s ridge rises out of the noise, card by card, exactly on its cursors.",
-   "speak": "Here are all fifty-six cards, stacked in 3D. As the replay runs, the fault’s ridge rises out of the noise, card by card, exactly on its cursors."
+   "speak": "Here are all fifty-six cards, stacked in 3D. As the replay runs, the fault’s ridge rises out of the noise, card by card, exactly on its cursors.",
+   "hi": {
+    "caption": "यहाँ छप्पन कार्ड थ्री-डी में एक के ऊपर एक रखे हैं। रिप्ले के साथ ख़राबी की लकीर शोर से ऊपर उठती है, कार्ड-दर-कार्ड, ठीक अपने कर्सर पर।",
+    "speak": "यहाँ छप्पन कार्ड थ्री-डी में एक के ऊपर एक रखे हैं। रिप्ले के साथ ख़राबी की लकीर शोर से ऊपर उठती है, कार्ड-दर-कार्ड, ठीक अपने कर्सर पर।"
+   },
+   "mr": {
+    "caption": "येथे छप्पन कार्डे थ्री-डीमध्ये रचलेली आहेत. रिप्लेसोबत बिघाडाची रेषा आवाजातून वर येते, कार्ड-दर-कार्ड, अगदी तिच्या कर्सरवर."
+   }
   },
   {
    "id": "ch4",
    "caption": "Chapter four. The decision.",
-   "speak": "Chapter four. The decision."
+   "speak": "Chapter four. The decision.",
+   "hi": {
+    "caption": "चौथा अध्याय। फ़ैसला।",
+    "speak": "चौथा अध्याय। फ़ैसला।"
+   },
+   "mr": {
+    "caption": "चौथा अध्याय. निर्णय."
+   }
   },
   {
    "id": "agents",
    "caption": "Now the agents. Seven of them call deterministic tools in turn: they score the card, rank the causes, forecast the failure, check the dealer’s stock, and find the cheapest window: Thu 19 Nov, during the scheduled power cut.",
-   "speak": "Now the agents. Seven of them call deterministic tools in turn. They score the card, rank the causes, forecast the failure, check the dealer’s stock, and find the cheapest window: Thursday, the nineteenth of November, during the scheduled power cut."
+   "speak": "Now the agents. Seven of them call deterministic tools in turn. They score the card, rank the causes, forecast the failure, check the dealer’s stock, and find the cheapest window: Thursday, the nineteenth of November, during the scheduled power cut.",
+   "hi": {
+    "caption": "अब एजेंट। सात एजेंट बारी-बारी से तय टूल चलाते हैं: कार्ड को अंक देते हैं, कारणों को क्रम में रखते हैं, ख़राबी का अनुमान लगाते हैं, डीलर का स्टॉक देखते हैं, और सबसे सस्ता समय चुनते हैं: गुरुवार, उन्नीस नवंबर, तय बिजली कटौती के दौरान।",
+    "speak": "अब एजेंट। सात एजेंट बारी-बारी से तय टूल चलाते हैं: कार्ड को अंक देते हैं, कारणों को क्रम में रखते हैं, ख़राबी का अनुमान लगाते हैं, डीलर का स्टॉक देखते हैं, और सबसे सस्ता समय चुनते हैं: गुरुवार, उन्नीस नवंबर, तय बिजली कटौती के दौरान।"
+   },
+   "mr": {
+    "caption": "आता एजंट. सात एजंट क्रमाने ठरलेली साधने चालवतात: कार्डला गुण, कारणांचा क्रम, बिघाडाचा अंदाज, डीलरचा स्टॉक, आणि सर्वात स्वस्त वेळ: गुरुवार, 19 नोव्हेंबर, नियोजित वीजकपातीत."
+   }
   },
   {
    "id": "gate",
    "caption": "Then they stop at the owner’s gate. The dealer’s message and the technician’s slot are drafted, but nothing is sent until the owner approves. Every decision is sealed on a tamper-evident log.",
-   "speak": "Then they stop at the owner’s gate. The dealer’s message and the technician’s slot are drafted, but nothing is sent until the owner approves. Every decision is sealed on a tamper-evident log."
+   "speak": "Then they stop at the owner’s gate. The dealer’s message and the technician’s slot are drafted, but nothing is sent until the owner approves. Every decision is sealed on a tamper-evident log.",
+   "hi": {
+    "caption": "फिर वे मालिक के गेट पर रुक जाते हैं। डीलर का संदेश और मिस्त्री का समय तैयार है, पर मालिक की मंज़ूरी के बिना कुछ नहीं भेजा जाता। हर फ़ैसला एक ऐसे लॉग पर दर्ज होता है जिसे बदला नहीं जा सकता।",
+    "speak": "फिर वे मालिक के गेट पर रुक जाते हैं। डीलर का संदेश और मिस्त्री का समय तैयार है, पर मालिक की मंज़ूरी के बिना कुछ नहीं भेजा जाता। हर फ़ैसला एक ऐसे लॉग पर दर्ज होता है जिसे बदला नहीं जा सकता।"
+   },
+   "mr": {
+    "caption": "मग ते मालकाच्या दारावर थांबतात. डीलरचा संदेश आणि मिस्त्रीची वेळ तयार आहे, पण मालकाच्या मंजुरीशिवाय काहीच पाठवले जात नाही. प्रत्येक निर्णय न बदलता येणाऱ्या लॉगवर नोंदवला जातो."
+   }
   },
   {
    "id": "ch5",
    "caption": "Chapter five. The repair.",
-   "speak": "Chapter five. The repair."
+   "speak": "Chapter five. The repair.",
+   "hi": {
+    "caption": "पाँचवाँ अध्याय। मरम्मत।",
+    "speak": "पाँचवाँ अध्याय। मरम्मत।"
+   },
+   "mr": {
+    "caption": "पाचवा अध्याय. दुरुस्ती."
+   }
   },
   {
    "id": "repair",
    "caption": "After approval, the mechanic gets the job on a 3D bench: what to do, which tools, and how long, one step at a time, in Hindi or Marathi too. At the inspection step, they record what the old bearing really shows, and NAADI learns whether it was right.",
-   "speak": "After approval, the mechanic gets the job on a 3D bench: what to do, which tools, and how long, one step at a time, in Hindi or Marathi too. At the inspection step, they record what the old bearing really shows, and NAADI learns whether it was right."
+   "speak": "After approval, the mechanic gets the job on a 3D bench: what to do, which tools, and how long, one step at a time, in Hindi or Marathi too. At the inspection step, they record what the old bearing really shows, and NAADI learns whether it was right.",
+   "hi": {
+    "caption": "मंज़ूरी के बाद मिस्त्री को थ्री-डी बेंच पर काम मिलता है: क्या करना है, कौन से औज़ार, और कितना समय, एक-एक कदम, हिंदी या मराठी में भी। जाँच के कदम पर वे दर्ज करते हैं कि पुरानी बेयरिंग में असल में क्या दिखा, और नाडी सीखता है कि वह सही था या नहीं।",
+    "speak": "मंज़ूरी के बाद मिस्त्री को थ्री-डी बेंच पर काम मिलता है: क्या करना है, कौन से औज़ार, और कितना समय, एक-एक कदम, हिंदी या मराठी में भी। जाँच के कदम पर वे दर्ज करते हैं कि पुरानी बेयरिंग में असल में क्या दिखा, और नाड़ी सीखता है कि वह सही था या नहीं।"
+   },
+   "mr": {
+    "caption": "मंजुरीनंतर मिस्त्रीला थ्री-डी बेंचवर काम मिळते: काय करायचे, कोणती साधने, किती वेळ, एकेक पायरी, हिंदी किंवा मराठीतही. तपासणीच्या पायरीवर जुन्या बेअरिंगमध्ये खरोखर काय दिसले ते नोंदवतात, आणि नाडी शिकते की ती बरोबर होती का."
+   }
   },
   {
    "id": "simulate",
    "caption": "And anyone can test the physics. In the fault simulator, inject a fault, drag its severity, and watch and hear NAADI catch it.",
-   "speak": "And anyone can test the physics. In the fault simulator, inject a fault, drag its severity, and watch and hear NAADI catch it."
+   "speak": "And anyone can test the physics. In the fault simulator, inject a fault, drag its severity, and watch and hear NAADI catch it.",
+   "hi": {
+    "caption": "और कोई भी भौतिकी को परख सकता है। फ़ॉल्ट सिम्युलेटर में ख़राबी डालिए, उसकी गंभीरता बढ़ाइए, और देखिए और सुनिए कि नाडी उसे कैसे पकड़ता है।",
+    "speak": "और कोई भी भौतिकी को परख सकता है। फ़ॉल्ट सिम्युलेटर में ख़राबी डालिए, उसकी गंभीरता बढ़ाइए, और देखिए और सुनिए कि नाड़ी उसे कैसे पकड़ता है।"
+   },
+   "mr": {
+    "caption": "आणि कोणीही भौतिकशास्त्र तपासू शकतो. फॉल्ट सिम्युलेटरमध्ये बिघाड टाका, त्याची तीव्रता वाढवा, आणि नाडी तो कसा पकडते ते पाहा आणि ऐका."
+   }
   },
   {
    "id": "ch6",
    "caption": "Chapter six. Beyond one shed.",
-   "speak": "Chapter six. Beyond one shed."
+   "speak": "Chapter six. Beyond one shed.",
+   "hi": {
+    "caption": "छठा अध्याय। एक शेड से आगे।",
+    "speak": "छठा अध्याय। एक शेड से आगे।"
+   },
+   "mr": {
+    "caption": "सहावा अध्याय. एका शेडपलीकडे."
+   }
   },
   {
    "id": "cluster",
    "caption": "Across Ichalkaranji, twenty-four sheds are ranked into one technician’s week by what waiting would cost: ₹2,85,412 at stake.",
-   "speak": "Across Ichalkaranji, twenty-four sheds are ranked into one technician’s week, by what waiting would cost. Two lakh eighty-five thousand four hundred twelve rupees at stake."
+   "speak": "Across Ichalkaranji, twenty-four sheds are ranked into one technician’s week, by what waiting would cost. Two lakh eighty-five thousand four hundred twelve rupees at stake.",
+   "hi": {
+    "caption": "पूरे इचलकरंजी में चौबीस शेड एक मिस्त्री के हफ़्ते में इस क्रम में रखे जाते हैं कि इंतज़ार कितना महँगा पड़ेगा: ₹2,85,412 दाँव पर।",
+    "speak": "पूरे इचलकरंजी में चौबीस शेड एक मिस्त्री के हफ़्ते में इस क्रम में रखे जाते हैं कि इंतज़ार कितना महँगा पड़ेगा: 285412 रुपये दाँव पर।"
+   },
+   "mr": {
+    "caption": "संपूर्ण इचलकरंजीत चोवीस शेड एका मिस्त्रीच्या आठवड्यात, थांबणे किती महाग पडेल त्या क्रमाने: ₹2,85,412 पणाला."
+   }
   },
   {
    "id": "pair",
    "caption": "And it works with a real machine today. Pair a phone from this code, hold it to a running motor, and its cards arrive here, live.",
-   "speak": "And it works with a real machine today. Pair a phone from this code, hold it to a running motor, and its cards arrive here, live."
+   "speak": "And it works with a real machine today. Pair a phone from this code, hold it to a running motor, and its cards arrive here, live.",
+   "hi": {
+    "caption": "और यह आज ही एक असली मशीन के साथ काम करता है। इस कोड से फ़ोन जोड़िए, उसे चलती मोटर से लगाइए, और उसके कार्ड यहाँ लाइव आते हैं।",
+    "speak": "और यह आज ही एक असली मशीन के साथ काम करता है। इस कोड से फ़ोन जोड़िए, उसे चलती मोटर से लगाइए, और उसके कार्ड यहाँ लाइव आते हैं।"
+   },
+   "mr": {
+    "caption": "आणि हे आजच खऱ्या मशीनसोबत चालते. या कोडने फोन जोडा, चालू मोटरला लावा, आणि त्याची कार्डे येथे लाइव्ह येतात."
+   }
   },
   {
    "id": "finale",
    "caption": "The same fortnight, twice. Without NAADI, the bearing seizes: ₹21,308 and 16 hours of loom time. With NAADI, it is replaced on Thu 19 Nov for about ₹1,280, with 15 days of warning. Saved on one machine: ₹20,028. NAADI: hear the machine before it breaks.",
-   "speak": "The same fortnight, twice. Without NAADI, the bearing seizes. Twenty-one thousand three hundred eight rupees, and sixteen hours of loom time. With NAADI, it is replaced on Thursday, the nineteenth of November, for about one thousand two hundred eighty rupees, with fifteen days of warning. Saved on one machine: twenty thousand twenty-eight rupees. NAADI. Hear the machine, before it breaks."
+   "speak": "The same fortnight, twice. Without NAADI, the bearing seizes. Twenty-one thousand three hundred eight rupees, and sixteen hours of loom time. With NAADI, it is replaced on Thursday, the nineteenth of November, for about one thousand two hundred eighty rupees, with fifteen days of warning. Saved on one machine: twenty thousand twenty-eight rupees. NAADI. Hear the machine, before it breaks.",
+   "hi": {
+    "caption": "वही पखवाड़ा, दो बार। नाडी के बिना बेयरिंग जाम हो जाती है: ₹21,308 और 16 घंटे का लूम का समय। नाडी के साथ इसे गुरुवार, उन्नीस नवंबर को लगभग ₹1,280 में बदला जाता है, 15 दिन की चेतावनी के साथ। एक मशीन पर बचत: ₹20,028। नाडी: मशीन को टूटने से पहले सुनिए।",
+    "speak": "वही पखवाड़ा, दो बार। नाड़ी के बिना बेयरिंग जाम हो जाती है: 21308 रुपये और 16 घंटे का लूम का समय। नाड़ी के साथ इसे गुरुवार, उन्नीस नवंबर को लगभग 1280 रुपये में बदला जाता है, 15 दिन की चेतावनी के साथ। एक मशीन पर बचत: 20028 रुपये। नाड़ी: मशीन को टूटने से पहले सुनिए।"
+   },
+   "mr": {
+    "caption": "तोच पंधरवडा, दोनदा. नाडीशिवाय बेअरिंग अडकते: ₹21,308 आणि 16 तास लूमचा वेळ. नाडीसोबत ती गुरुवार, 19 नोव्हेंबरला सुमारे ₹1,280 मध्ये बदलली जाते, 15 दिवसांच्या इशाऱ्यासह. एका मशीनवर बचत: ₹20,028. नाडी: मशीन बिघडण्याआधी ऐका."
+   }
   }
  ]
 }

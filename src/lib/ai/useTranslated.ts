@@ -5,10 +5,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Lang } from '@/lib/model/core';
 import SAVED from '@/data/lyzr/procedures.json';
+import BUNDLED from '@/lib/i18n-steps.json';
 import { sid } from './strings';
 
 type Table = Record<string, string>;
-const saved = SAVED as Partial<Record<Lang, Table>>;
+// the translations that ship with the app come first, then any a Lyzr agent saved
+const bundled = BUNDLED as Partial<Record<Lang, Table>>;
+const lyzr = SAVED as Partial<Record<Lang, Table>>;
+const saved: Partial<Record<Lang, Table>> = { hi: { ...lyzr.hi, ...bundled.hi }, mr: { ...lyzr.mr, ...bundled.mr } };
 const LS = (lang: Lang) => `naadi-tr-${lang}`;
 const read = (lang: Lang): Table => { try { return JSON.parse(localStorage.getItem(LS(lang)) ?? '{}'); } catch { return {}; } };
 

@@ -4,6 +4,8 @@
 // bearing. Four captions ride with it, each written from the model's own numbers. The headline is
 // the one authored entrance on the page. Reduced motion: the camera cuts between the four views.
 import { WatchItRun } from '@/components/tour/Tour';
+import { useUi } from '@/lib/ui-text';
+import { useNaadi } from '@/lib/store';
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll } from 'motion/react';
@@ -93,7 +95,23 @@ export function HeroShed() {
 
   const L = model.loom, r = L.rul, cost = model.cost;
   const bpfo = (defectFactors().BPFO * model.measuredRpm) / 60;
-  const captions = model.quiet
+  const U = useUi().landing;
+  const lang = useNaadi((s) => s.lang);
+  const n = shed.machines.length, hero = heroName(), k = (L.ph?.alarm ?? 0) + 1;
+  const whenTxt = cost.best.when.toLowerCase().startsWith('today') ? null : cost.best.when;
+  // the captions in Hindi and Marathi, with the same numbers from the model
+  const local = lang === 'hi' ? (model.quiet ? null : [
+      null,
+      { h: `${n} मशीनें, हर छह घंटे में एक कार्ड`, p: `छेद का मतलब: कोई सिग्नल उस मशीन के अपने सामान्य से बाहर गया। ${hero} की चेन कार्ड ${k} से गहरी हो रही है।` },
+      { h: `${hero} · मोटर की ड्राइव-एंड बेयरिंग`, p: `एनवेलप ${bpfo.toFixed(1)} Hz (BPFO) पर बजता है, जो मोटर की प्लेट के बेयरिंग नंबर से निकलता है।` },
+      { h: r ? `लगभग ${r.p50.toFixed(1)} दिन बचे` : 'सामान्य से बदला', p: `मरम्मत ${whenTxt ?? 'आज'}: लगभग ${inr(cost.best.E)}, ख़राब होने तक चलाने पर ${inr(cost.unplanned)}। मालिक की मंज़ूरी के बिना कुछ नहीं भेजा जाता।` },
+    ]) : lang === 'mr' ? (model.quiet ? null : [
+      null,
+      { h: `${n} मशीन, दर सहा तासांनी एक कार्ड`, p: `छिद्र म्हणजे एखादा सिग्नल त्या मशीनच्या सामान्याबाहेर गेला. ${hero} ची साखळी कार्ड ${k} पासून गडद होत आहे.` },
+      { h: `${hero} · मोटरची ड्राइव्ह-एंड बेअरिंग`, p: `एन्व्हलप ${bpfo.toFixed(1)} Hz (BPFO) वर वाजतो, मोटरच्या प्लेटवरील बेअरिंग नंबरवरून.` },
+      { h: r ? `सुमारे ${r.p50.toFixed(1)} दिवस उरले` : 'सामान्यापासून बदलले', p: `दुरुस्ती ${whenTxt ?? 'आज'}: सुमारे ${inr(cost.best.E)}, बंद पडेपर्यंत चालवल्यास ${inr(cost.unplanned)}. मालकाच्या मंजुरीशिवाय काहीच पाठवले जात नाही.` },
+    ]) : null;
+  const captions = local ?? (model.quiet
     ? [
         null,
         { h: `${shed.machines.length} machines, a card every six hours`, p: `A hole marks a channel that left that machine's own normal. ${heroName()} has punched only stray holes this fortnight.` },
@@ -105,7 +123,7 @@ export function HeroShed() {
         { h: `${shed.machines.length} machines, a card every six hours`, p: `A hole marks a channel that left that machine's own normal. ${heroName()}'s chain has darkened since card ${(L.ph?.alarm ?? 0) + 1}.` },
         { h: `${heroName()} · ${fault.where}`, p: fault.bearing ? `${fault.label}: the envelope rings at BPFO, ${bpfo.toFixed(1)} Hz on this motor, computed from the bearing number on its plate.` : fault.why },
         { h: r ? `About ${r.p50.toFixed(1)} days left` : 'Changed from normal', p: `Repair ${cost.best.when.toLowerCase().startsWith('today') ? 'today' : `on ${cost.best.when}`}: about ${inr(cost.best.E)}, instead of ${inr(cost.unplanned)} if it runs to failure. Nothing is sent until the owner approves.` },
-      ];
+      ]);
   const cap = captions[stage];
 
   return (
@@ -116,11 +134,11 @@ export function HeroShed() {
           <AnimatePresence mode="wait" initial={false}>
             {stage === 0 || !cap ? (
               <motion.div key="intro" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}>
-                <Headline text={model.quiet ? `Your ${shed.noun} is fine, and NAADI says so.` : `Your ${shed.noun} has been telling you for weeks.`} reduced={reduced} />
-                <p className="flight-lead">NAADI listens to every machine in a small factory, learns each one&apos;s own normal, and punches a card every six hours. When the cards darken it says what is wrong, how long is left and what each repair window costs. The owner decides.</p>
+                <Headline key={lang} text={U.heroH(shed.noun, model.quiet)} reduced={reduced} />
+                <p className="flight-lead" lang={lang}>{U.heroP}</p>
                 <div className="actions">
-                  <WatchItRun primary />
-                  <Link className="btn" href="/floor">Open the app<Icon name="right" /></Link>
+                  <WatchItRun primary label={U.watch} />
+                  <Link className="btn" href="/floor">{U.open}<Icon name="right" /></Link>
                 </div>
               </motion.div>
             ) : (
@@ -134,7 +152,7 @@ export function HeroShed() {
         <ol className="flight-chain" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => <li key={i} className={i <= stage ? 'is-on' : ''}><i /><i /><i /></li>)}
         </ol>
-        <p className={`flight-hint${stage > 0 ? ' is-gone' : ''}`}><Icon name="right" />Scroll to fly in</p>
+        <p className={`flight-hint${stage > 0 ? ' is-gone' : ''}`}><Icon name="right" />{U.scroll}</p>
       </div>
     </section>
   );

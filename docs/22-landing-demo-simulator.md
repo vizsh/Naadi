@@ -76,3 +76,24 @@ The old scroll story is still there, at `/story`.
 | `npm run lyzr:check` | One tiny call per configured agent. Prints the reply, the time and the reply's fields, which confirms the format before any spending. |
 | `npm run test:ai` | 23 offline checks with the API mocked: reply parsing, configuration problems, the request shape, retries, auth, rate limits, timeouts, empty replies, the cap, the number check (Devanagari digits included), retrieval and string ids. Runs in CI. |
 | `/api/health` | Lyzr's readiness per agent, today's calls against the cap, and any configuration problems |
+
+## Round two (1 December 2026)
+
+- **Landing formatting:**
+  - The before-and-after table has clean borders; each label sits above its number.
+  - The saving is a dark band joined to the table.
+  - The landing page is one continuous sheet, with no warp showing in the gaps between sections.
+- **Demo controls:**
+  - Restart, Back, Pause or Resume, and Next.
+  - Speed at 0.75×, 1×, 1.25× or 1.5×: the voice keeps its pitch, and actions and captions follow.
+  - Sound and Stop.
+  - A timeline with one segment per scene and chapters marked; click any segment to jump there.
+  - Every scene declares its page, so a jump lands in the right place. The gate scene starts the agents' run if it was skipped.
+- **People.** `scripts/blender/naadi_people.py` models a weaver (kurta, at the loom) and a mechanic (work shirt, at the hero motor). Each body is built from skin-modifier skeletons with subdivision, real proportions, separate garments and a modelled head.
+  - Files: `public/models/worker_{weaver,mechanic}.glb`, about 140 KB each.
+  - The shed loads them in place of the capsule stand-in, with a slow breath and sway.
+- **Multilingual:**
+  - [`ui-text.ts`](../src/lib/ui-text.ts) holds one typed dictionary for English, Hindi and Marathi. It covers the landing page (with its own language switch), the hero and its captions, the demo controls and ending, the repair bench, the simulator and Ask NAADI.
+  - All 125 repair-step strings ship translated into Hindi and Marathi ([`i18n-steps.json`](../src/lib/i18n-steps.json), keyed by string id), ahead of any Lyzr translation.
+  - The demo is narrated in Hindi with a Kokoro Hindi voice (`hf_alpha`, `npm run demo:voice -- --lang hi`, 20 clips, 245 s). Marathi gets Marathi subtitles over the English voice, because Kokoro has no Marathi voice.
+  - All Hindi and Marathi text is machine-drafted and needs a native speaker's review.

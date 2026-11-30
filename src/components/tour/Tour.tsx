@@ -20,6 +20,7 @@ import { getNarrator, type Clip } from '@/lib/demo/voice';
 import NARRATION from '@/lib/demo/narration.json';
 import { Icon } from '@/components/shell/Icons';
 import { FilmFinale } from './FilmFinale';
+import { useUi } from '@/lib/ui-text';
 
 const START = 'naadi:tour';
 if (typeof window !== 'undefined') {
@@ -32,10 +33,17 @@ if (typeof window !== 'undefined') {
 
 /** The button that starts the demo, on the landing page and in the app. */
 export function WatchItRun({ primary = false, label = 'Watch the demo' }: { primary?: boolean; label?: string }) {
-  return <button type="button" className={`btn${primary ? ' primary' : ''}`} onClick={() => { void getNarrator().load(); window.dispatchEvent(new Event(START)); }}><Icon name="play" />{label}</button>;
+  return <button type="button" className={`btn${primary ? ' primary' : ''}`} onClick={() => { void getNarrator().load(useNaadi.getState().lang === 'hi' ? 'hi' : 'en'); window.dispatchEvent(new Event(START)); }}><Icon name="play" />{label}</button>;
 }
 
-const LINES = Object.fromEntries((NARRATION as { lines: { id: string; caption: string }[] }).lines.map((l) => [l.id, l.caption]));
+type NLine = { id: string; caption: string; hi?: { caption: string }; mr?: { caption: string } };
+/** The narration in the visitor's language: Hindi is spoken in Hindi; Marathi is subtitled over the English voice. */
+const linesFor = (lang: string) => Object.fromEntries((NARRATION as { lines: NLine[] }).lines.map((l) => [l.id, lang === 'hi' ? l.hi?.caption ?? l.caption : lang === 'mr' ? l.mr?.caption ?? l.caption : l.caption]));
+const CHAPTER_TITLES: Record<string, string[]> = {
+  en: ['A powerloom shed, a fortnight', 'The shed', 'The warning', 'The evidence', 'The decision', 'The repair', 'Beyond one shed'],
+  hi: ['एक पावरलूम शेड, एक पखवाड़ा', 'शेड', 'चेतावनी', 'सबूत', 'फ़ैसला', 'मरम्मत', 'एक शेड से आगे'],
+  mr: ['एक पॉवरलूम शेड, एक पंधरवडा', 'शेड', 'इशारा', 'पुरावा', 'निर्णय', 'दुरुस्ती', 'एका शेडपलीकडे'],
+};
 
 class Stopped extends Error {}
 interface Ctx {
@@ -46,49 +54,50 @@ interface Ctx {
   scroll: (el: Element | number, offset?: number) => Promise<void>;
   wait: (ms: number) => Promise<void>;
 }
-interface Scene { id: string; chapter?: [number, string]; run?: (c: Ctx) => Promise<void>; finale?: true }
+/** `path`: the page a scene plays on, so the demo can jump straight to it */
+interface Scene { id: string; path?: string; chapter?: [number, string]; run?: (c: Ctx) => Promise<void>; finale?: true }
 
 const SCENES = (): Scene[] => {
   const id = heroId();
   return [
     { id: 'open', chapter: [0, 'A powerloom shed, a fortnight'] },
-    { id: 'home', run: async (c) => { await c.go('/'); await c.scroll(0); await c.wait(1800); await c.scroll(window.innerHeight * 0.9, 0); } },
+    { id: 'home', path: '/', run: async (c) => { await c.go('/'); await c.scroll(0); await c.wait(1800); await c.scroll(window.innerHeight * 0.9, 0); } },
     { id: 'ch1', chapter: [1, 'The shed'] },
-    { id: 'floor', run: async (c) => { await c.go('/floor'); const rec = await c.find('.view-floor .cards'); await c.scroll(rec, 70); await c.point(rec, -0.25, -0.1); await c.wait(2600); const l = document.querySelector('.view-floor .legend'); if (l) await c.point(l, 0.1, 0); } },
+    { id: 'floor', path: '/floor', run: async (c) => { await c.go('/floor'); const rec = await c.find('.view-floor .cards'); await c.scroll(rec, 70); await c.point(rec, -0.25, -0.1); await c.wait(2600); const l = document.querySelector('.view-floor .legend'); if (l) await c.point(l, 0.1, 0); } },
     { id: 'ch2', chapter: [2, 'The warning'] },
-    { id: 'replay', run: async (c) => { const btn = await c.find('[data-tour="replay"]'); await c.point(btn); await c.press(btn); } },
-    { id: 'vibration', run: async (c) => {
+    { id: 'replay', path: '/floor', run: async (c) => { const btn = await c.find('[data-tour="replay"]'); await c.point(btn); await c.press(btn); } },
+    { id: 'vibration', path: '/floor', run: async (c) => {
       const shed = await c.find('.shed-wrap'); await c.scroll(shed, 60);
       const vib = await c.find('[data-tour="mode-vibration"]'); await c.point(vib); await c.press(vib);
       await c.wait(5200);
       document.querySelector<HTMLElement>('[data-tour="mode-cards"]')?.click();
     } },
     { id: 'ch3', chapter: [3, 'The evidence'] },
-    { id: 'spectrum', run: async (c) => { await c.go(`/machine/${id}`); const spec = await c.find('.view-case .spec'); await c.scroll(spec, 70); await c.point(spec, 0, -0.05); } },
-    { id: 'waterfall', run: async (c) => {
+    { id: 'spectrum', path: `/machine/${id}`, run: async (c) => { await c.go(`/machine/${id}`); const spec = await c.find('.view-case .spec'); await c.scroll(spec, 70); await c.point(spec, 0, -0.05); } },
+    { id: 'waterfall', path: `/machine/${id}`, run: async (c) => {
       const fall = await c.find('.view-case .fall'); await c.scroll(fall, 30);
       const set = useNaadi.getState().setIndex;
       for (let k = 8; k < N_PAST; k += 2) { set(k); await c.wait(190); }
       set(N_PAST - 1);
     } },
     { id: 'ch4', chapter: [4, 'The decision'] },
-    { id: 'agents', run: async (c) => { await c.go('/agents'); const run = await c.find('[data-tour="run-agents"]'); await c.scroll(run, 140); await c.point(run); await c.press(run); } },
-    { id: 'gate', run: async (c) => { const gate = await c.find('[data-tour="approve"]', 14000).catch((e) => { if (e instanceof Stopped) throw e; return null; }); if (gate) await c.point(gate); } },
+    { id: 'agents', path: '/agents', run: async (c) => { await c.go('/agents'); const run = await c.find('[data-tour="run-agents"]'); await c.scroll(run, 140); await c.point(run); await c.press(run); } },
+    { id: 'gate', path: '/agents', run: async (c) => { if (!document.querySelector('[data-tour="approve"]')) { const run = document.querySelector<HTMLElement>('[data-tour="run-agents"]'); if (run) { await c.point(run); await c.press(run); } } const gate = await c.find('[data-tour="approve"]', 14000).catch((e) => { if (e instanceof Stopped) throw e; return null; }); if (gate) await c.point(gate); } },
     { id: 'ch5', chapter: [5, 'The repair'] },
-    { id: 'repair', run: async (c) => {
+    { id: 'repair', path: '/repair', run: async (c) => {
       await c.go('/repair'); const grid = await c.find('.rp-grid'); await c.scroll(grid, 90);
       for (let j = 0; j < 3; j++) { const next = document.querySelector<HTMLElement>('.rp-nav .btn.primary'); if (!next) break; await c.point(next); await c.press(next); await c.wait(1700); }
       const inspect = [...document.querySelectorAll<HTMLElement>('.rp-rail button')].find((b) => /inside the old bearing/i.test(b.textContent ?? ''));
       if (inspect) { await c.point(inspect); await c.press(inspect); }
     } },
-    { id: 'simulate', run: async (c) => {
+    { id: 'simulate', path: '/simulate', run: async (c) => {
       await c.go('/simulate'); const stage = await c.find('.sim-grid'); await c.scroll(stage, 90);
       const sev = document.querySelector<HTMLInputElement>('[data-tour="sim-severity"]');
       if (sev) { await c.point(sev, 0.1, 0); for (let v = 10; v <= 90; v += 8) { setRange(sev, v); await c.wait(160); } }
     } },
     { id: 'ch6', chapter: [6, 'Beyond one shed'] },
-    { id: 'cluster', run: async (c) => { await c.go('/cluster'); const map = await c.find('.cl-grid'); await c.scroll(map, 70); await c.point(map, 0.1, 0); } },
-    { id: 'pair', run: async (c) => { await c.go('/floor'); const pair = await c.find('.pair'); await c.scroll(pair, 220); await c.point(pair, 0.35, 0); } },
+    { id: 'cluster', path: '/cluster', run: async (c) => { await c.go('/cluster'); const map = await c.find('.cl-grid'); await c.scroll(map, 70); await c.point(map, 0.1, 0); } },
+    { id: 'pair', path: '/floor', run: async (c) => { await c.go('/floor'); const pair = await c.find('.pair'); await c.scroll(pair, 220); await c.point(pair, 0.35, 0); } },
     { id: 'finale', finale: true },
   ];
 };
@@ -116,6 +125,13 @@ export function Tour() {
   const [muted, setMuted] = useState(false);
   const [loop, setLoop] = useState(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [rate, setRate] = useState(1);
+  const D = useUi().demo;
+  const [LINES, setLines] = useState(() => linesFor('en'));
+  const linesRef = useRef(LINES);
+  useEffect(() => { linesRef.current = LINES; }, [LINES]);
+  const rateRef = useRef(1);
+  const jumpRef = useRef<number | null>(null);
   const abort = useRef<AbortController | null>(null);
   const pausedRef = useRef(false);
   const clipRef = useRef<Clip | null>(null);
@@ -146,7 +162,9 @@ export function Tour() {
     abort.current = ac;
     const sig = ac.signal;
     const narrator = getNarrator();
-    await narrator.load();
+    const lang = useNaadi.getState().lang;
+    setLines(linesFor(lang));
+    await narrator.load(lang === 'hi' ? 'hi' : 'en');
     // the demo plays the default fortnight, so every number said is the one on screen
     const st = useNaadi.getState();
     restore.current ??= st.setup;
@@ -161,7 +179,7 @@ export function Tour() {
         if (skipRef.current) return;
         const step = Math.min(left, 50);
         await new Promise((r) => window.setTimeout(r, step));
-        if (!pausedRef.current) left -= step;
+        if (!pausedRef.current) left -= step * rateRef.current;
       }
     };
     const ctx: Ctx = {
@@ -206,21 +224,26 @@ export function Tour() {
     };
     const scenes = SCENES();
     try {
-      for (let i = 0; i < scenes.length; i++) {
+      for (let i = jumpRef.current ?? 0; i < scenes.length;) {
+        jumpRef.current = null;
         live();
         const s = scenes[i];
         skipRef.current = false;
         setScene({ i, total: scenes.length, id: s.id });
-        if (s.chapter) { setCur(null); setCard({ n: s.chapter[0], title: s.chapter[1] }); } else setCard(null);
-        if (s.finale) { setCur(null); setFinale(true); window.scrollTo({ top: 0 }); }
+        setFinale(!!s.finale);
+        // a scene opens on its own page, so the demo can start, skip or go back to any of them
+        if (s.path && !s.chapter) { setCard(null); await ctx.go(s.path); }
+        if (s.chapter) { setCur(null); setCard({ n: s.chapter[0], title: (CHAPTER_TITLES[lang] ?? CHAPTER_TITLES.en)[s.chapter[0]] ?? s.chapter[1] }); } else setCard(null);
+        if (s.finale) { setCur(null); window.scrollTo({ top: 0 }); }
         // the line and the actions start together; the scene ends when both are done
-        const clip = narrator.play(s.id, LINES[s.id] ?? '');
+        const clip = narrator.play(s.id, linesRef.current[s.id] ?? linesFor(lang)[s.id] ?? '');
         clipRef.current = clip;
         const acts = s.run ? s.run(ctx).catch((e) => { if (e instanceof Stopped) throw e; /* a scene that cannot act here just narrates */ }) : Promise.resolve();
         window.setTimeout(() => { if (narrator.audible === false && !narrator.muted) setSoundBlocked(true); }, 400);
         await Promise.all([clip.done, acts]);
         live();
-        if (s.chapter && !reduced) { setCard(null); await wait(300); }
+        if (s.chapter && !reduced && jumpRef.current === null) { setCard(null); await wait(300); }
+        i = jumpRef.current ?? i + 1;
       }
       clipRef.current = null;
       setCur(null);
@@ -270,22 +293,42 @@ export function Tour() {
 
   if (!on) return null;
   const caption = scene ? LINES[scene.id] ?? '' : '';
+  const jump = (k: number) => {
+    if (!scene) return;
+    jumpRef.current = Math.max(0, Math.min(scene.total - 1, k));
+    if (pausedRef.current) pause(false);
+    skipRef.current = true;
+    getNarrator().skip();
+  };
+  const speed = (r: number) => { rateRef.current = r; setRate(r); getNarrator().setRate(r); };
+  const list = SCENES();
   const controls = (
     <div className="demo-controls">
-      <button type="button" className="btn" onClick={() => pause(!paused)} aria-pressed={paused}><Icon name={paused ? 'play' : 'pause'} />{paused ? 'Resume' : 'Pause'}</button>
-      <button type="button" className="btn" onClick={() => { skipRef.current = true; getNarrator().skip(); }}>Skip<Icon name="right" /></button>
-      <button type="button" className="btn" aria-pressed={muted} onClick={() => { getNarrator().setMuted(!muted); setMuted(!muted); }}><Icon name="speaker" />{muted ? 'Sound off' : 'Sound on'}</button>
-      <button type="button" className="btn" onClick={stop}><Icon name="stop" />Stop</button>
+      <button type="button" className="btn" onClick={() => jump(0)} title={D.restart} aria-label={D.restart}><Icon name="left" /><Icon name="left" /></button>
+      <button type="button" className="btn" onClick={() => jump((scene?.i ?? 0) - 1)} aria-label="Previous scene"><Icon name="left" />{D.back}</button>
+      <button type="button" className="btn is-main" onClick={() => pause(!paused)} aria-pressed={paused}><Icon name={paused ? 'play' : 'pause'} />{paused ? D.resume : D.pause}</button>
+      <button type="button" className="btn" onClick={() => jump((scene?.i ?? 0) + 1)} aria-label="Next scene">{D.next}<Icon name="right" /></button>
+      <span className="demo-speed" role="group" aria-label={D.speed} title={D.speed}>
+        {[0.75, 1, 1.25, 1.5].map((r) => <button type="button" key={r} aria-pressed={rate === r} onClick={() => speed(r)}>{r}×</button>)}
+      </span>
+      <button type="button" className="btn" aria-pressed={muted} onClick={() => { getNarrator().setMuted(!muted); setMuted(!muted); }}><Icon name="speaker" />{muted ? D.muted : D.sound}</button>
+      <button type="button" className="btn" onClick={stop}><Icon name="stop" />{D.stop}</button>
     </div>
   );
+  // the timeline: one segment per scene, chapters marked; click any to go there
   const progress = scene ? (
-    <div className="tour-progress" aria-hidden="true">{Array.from({ length: scene.total }, (_, k) => <span key={k} className={k < scene.i ? 'is-done' : k === scene.i ? 'is-now' : ''} />)}</div>
+    <div className="demo-timeline" role="group" aria-label="Scenes">
+      {list.map((sc, k) => (
+        <button type="button" key={sc.id} className={`${k < scene.i ? 'is-done' : k === scene.i ? 'is-now' : ''}${sc.chapter ? ' is-chapter' : ''}`} onClick={() => jump(k)}
+          title={sc.chapter ? `${sc.chapter[0] ? `Chapter ${sc.chapter[0]}: ` : ''}${sc.chapter[1]}` : sc.finale ? 'The ending' : sc.id} aria-label={sc.chapter ? sc.chapter[1] : sc.finale ? 'The ending' : `Scene: ${sc.id}`} />
+      ))}
+    </div>
   ) : null;
 
   if (finale) return (
     <div className="film-frame is-done">
       <FilmFinale reduced={reduced} onAgain={() => void start()} onClose={stop} />
-      {!ended && <div className="demo-finale-bar" ref={panel}><p className="demo-caption is-dark" ref={capRef}>{caption.split(' ').map((w, k) => <span key={k}>{w} </span>)}</p>{controls}</div>}
+      {!ended && <div className="demo-finale-bar" ref={panel}>{progress}<p className="demo-caption is-dark" ref={capRef}>{caption.split(' ').map((w, k) => <span key={k}>{w} </span>)}</p>{controls}</div>}
     </div>
   );
 
@@ -295,7 +338,7 @@ export function Tour() {
       <AnimatePresence>
         {card && (
           <motion.div key={card.title} className="film-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.45 }}>
-            {card.n > 0 && <motion.p className="mono" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.15 }}>Chapter {card.n}</motion.p>}
+            {card.n > 0 && <motion.p className="mono" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.15 }}>{D.chapter} {card.n}</motion.p>}
             <motion.h2 initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.25, duration: reduced ? 0 : 0.6, ease: [0.2, 0, 0, 1] }}>{card.title}</motion.h2>
             {card.n === 0 && <motion.p className="film-card-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : 0.6, duration: reduced ? 0 : 0.6 }}>{caption}</motion.p>}
           </motion.div>
@@ -309,8 +352,8 @@ export function Tour() {
       <div className={`tour-panel is-film demo-panel${card && card.n > 0 ? ' is-card' : ''}`} ref={panel} role="region" aria-label="NAADI demo" aria-live="off">
         {progress}
         {!card || card.n > 0 ? <p className="demo-caption" ref={capRef}>{(card ? '' : caption).split(' ').filter(Boolean).map((w, k) => <span key={k}>{w} </span>)}</p> : <p className="demo-caption" ref={capRef} />}
-        {soundBlocked && !muted && <button type="button" className="demo-sound" onClick={() => { setSoundBlocked(false); getNarrator().setMuted(false); }}>Sound is blocked by the browser · click anywhere in this panel to allow it</button>}
-        {paused && <p className="demo-paused">Paused · you have control. Resume to continue, or explore and stop.</p>}
+        {soundBlocked && !muted && <button type="button" className="demo-sound" onClick={() => { setSoundBlocked(false); getNarrator().setMuted(false); }}>{D.blocked}</button>}
+        {paused && <p className="demo-paused">{D.paused}</p>}
         {controls}
       </div>
     </>

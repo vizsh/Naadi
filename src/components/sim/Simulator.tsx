@@ -13,6 +13,7 @@ import { useReducedMotion } from '@/lib/hooks';
 import { Spectrum } from '@/components/case/Spectrum';
 import { Icon } from '@/components/shell/Icons';
 import type { SimBearing } from '@/lib/sim/bearing';
+import { useUi } from '@/lib/ui-text';
 
 const KINDS: FaultId[] = ['or', 'ir', 'lub', 'unb', 'aln', 'lsn'];
 
@@ -24,6 +25,7 @@ function rise(spec: Spec, rpm: number, fam: (typeof FAULTS)[FaultId]['family']) 
 
 export function Simulator() {
   const shed = activeShed(), bearing = activeBearing();
+  const U = useUi(), S = U.sim;
   const [kind, setKind] = useState<FaultId>('or');
   const [sev, setSev] = useState(55);
   const [rpm, setRpm] = useState(trueRpm());
@@ -65,52 +67,52 @@ export function Simulator() {
     <section className="view-sim" aria-labelledby="sim-title">
       <div className="region sim-head">
         <div>
-          <h1 id="sim-title">Fault simulator</h1>
-          <p className="sub">Inject a fault into {shed.label.toLowerCase()} motor’s {bearing.name} bearing and watch NAADI catch it. The spectrum is recomputed from the same physics NAADI reads on every card; the bars show which fault family’s tones rose over this machine’s healthy baseline.</p>
+          <h1 id="sim-title">{S.title}</h1>
+          <p className="sub">{S.sub(shed.label.toLowerCase(), bearing.name)}</p>
         </div>
       </div>
       <div className="sim-grid">
         <div className="region sim-controls">
           <fieldset className="sim-faults">
-            <legend>Fault</legend>
+            <legend>{S.fault}</legend>
             {KINDS.map((k) => (
               <button type="button" key={k} aria-pressed={kind === k} onClick={() => { setKind(k); stopSound(); setSound(null); }}>
-                <strong>{FAULTS[k].label}</strong><span>{FAULTS[k].rule}</span>
+                <strong>{U.faults[k]}</strong><span>{FAULTS[k].rule}</span>
               </button>
             ))}
           </fieldset>
           <label className="sim-range">
-            <span>Severity <b className="mono">{sev}%</b></span>
+            <span>{S.severity} <b className="mono">{sev}%</b></span>
             <input data-tour="sim-severity" type="range" min={0} max={100} step={1} value={sev} onChange={(e) => setSev(Number(e.target.value))} />
-            <span className="sim-scale"><em>healthy</em><em>wearing</em><em>failing</em></span>
+            <span className="sim-scale">{S.scale.map((x) => <em key={x}>{x}</em>)}</span>
           </label>
           <label className="sim-range">
-            <span>Shaft speed <b className="mono">{rpm.toLocaleString('en-IN')} rpm</b></span>
+            <span>{S.speed} <b className="mono">{rpm.toLocaleString('en-IN')} rpm</b></span>
             <input type="range" min={Math.round(trueRpm() * 0.7)} max={Math.round(trueRpm() * 1.25)} step={1} value={rpm} onChange={(e) => setRpm(Number(e.target.value))} />
-            <span className="sim-scale"><em>slower</em><em>{trueRpm().toLocaleString('en-IN')} on the plate</em><em>faster</em></span>
+            <span className="sim-scale"><em>{S.slower}</em><em>{S.onPlate(trueRpm().toLocaleString('en-IN'))}</em><em>{S.faster}</em></span>
           </label>
           <div className="sim-hear">
-            <button type="button" className="btn" aria-pressed={sound === 'now'} onClick={() => void hear('now')}><Icon name="speaker" />{sound === 'now' ? 'Stop' : 'Hear the fault'}</button>
-            <button type="button" className="btn-quiet" aria-pressed={sound === 'base'} onClick={() => void hear('base')}>{sound === 'base' ? 'Stop' : 'Hear it healthy'}</button>
+            <button type="button" className="btn" aria-pressed={sound === 'now'} onClick={() => void hear('now')}><Icon name="speaker" />{sound === 'now' ? S.stop : S.hear}</button>
+            <button type="button" className="btn-quiet" aria-pressed={sound === 'base'} onClick={() => void hear('base')}>{sound === 'base' ? S.stop : S.hearHealthy}</button>
           </div>
           <div className={`sim-verdict is-${state}`} role="status" aria-live="polite">
-            <p className="mono">NAADI reads</p>
-            <h2>{state === 'normal' ? 'Inside its normal' : top.label}</h2>
-            <p>{state === 'normal' ? 'No fault family’s tones stand above the healthy baseline yet. NAADI stays quiet.' : `${FAMILY_NAME[FAULTS[top.k].family]} stands ${top.db.toFixed(1)} dB over the baseline (rule ${top.rule}). ${state === 'act' ? 'Repair in the next window.' : 'Watch it.'}`}</p>
+            <p className="mono">{S.reads}</p>
+            <h2>{state === 'normal' ? S.normal : U.faults[top.k]}</h2>
+            <p>{state === 'normal' ? S.normalP : `${S.stands(FAMILY_NAME[FAULTS[top.k].family], top.db.toFixed(1), top.rule)} ${state === 'act' ? S.act : S.watch}`}</p>
           </div>
         </div>
         <div className="region sim-stage-wrap">
           <div className="sim-stage">
             <div ref={host} className="sim-canvas" role="img" aria-label={`3D bearing ${bearing.name} with ${fault.label.toLowerCase()} at ${sev}% severity, turning 40 times slower than life`} />
-            <p className="sim-chip mono">{bearing.name} · {tone} · shown 40× slower</p>
-            {(fault.family === 'bpfo' || fault.family === 'bpfi') && <p className="sim-hint">The spall flashes each time a ball crosses it.</p>}
+            <p className="sim-chip mono">{bearing.name} · {tone} · {S.slow}</p>
+            {(fault.family === 'bpfo' || fault.family === 'bpfi') && <p className="sim-hint">{S.flash}</p>}
           </div>
           <div className="sim-match">
-            <h3>Signature match</h3>
+            <h3>{S.match}</h3>
             <ul>
               {ranks.map((r) => (
                 <li key={r.k} className={r.k === top.k && state !== 'normal' ? 'is-top' : ''}>
-                  <span>{r.label}</span>
+                  <span>{U.faults[r.k]}</span>
                   <span className="sim-bar"><i style={{ width: `${Math.max(0, Math.min(100, (r.db / 18) * 100))}%` }} /></span>
                   <b className="mono">{r.db > 0 ? '+' : ''}{r.db.toFixed(1)} dB</b>
                 </li>
@@ -121,11 +123,11 @@ export function Simulator() {
       </div>
       <div className="region sim-spec">
         <div className="region-head"><div>
-          <h2>Envelope spectrum, live</h2>
-          <p className="sub">What the drive-end accelerometer would hear after demodulation, against this machine’s healthy first week. The cursors sit where the physics puts the fault’s tones at this speed.</p>
+          <h2>{S.specH}</h2>
+          <p className="sub">{S.specP}</p>
         </div></div>
         <Spectrum spec={spec} rpm={rpm} callout={top.db >= 3} />
-        <p className="fine">Synthetic signal from NAADI’s physics model. See the real case on the <Link className="link" href="/machine/L03">case file<Icon name="right" /></Link></p>
+        <p className="fine">{S.synthetic} <Link className="link" href="/machine/L03">{S.caseFile}<Icon name="right" /></Link></p>
       </div>
     </section>
   );

@@ -35,26 +35,34 @@ def spoken(text: str) -> str:
     return text
 
 
+def spoken_hi(text: str) -> str:
+    return re.sub(r"\bLoom 0?(\d)\b", r"लूम \1", text)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default="af_heart", help="Kokoro voice, e.g. af_heart, af_bella, bf_emma")
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--force", action="store_true", help="render every line again")
+    ap.add_argument("--lang", default="en", choices=["en", "hi"], help="hi: the Hindi narration, with a Hindi voice")
     a = ap.parse_args()
 
     data = json.loads(SRC.read_text(encoding="utf-8"))
-    OUT.mkdir(parents=True, exist_ok=True)
-    man_path = OUT / "manifest.json"
+    out = OUT / "hi" if a.lang == "hi" else OUT
+    if a.lang == "hi" and a.voice == "af_heart":
+        a.voice = "hf_alpha"
+    out.mkdir(parents=True, exist_ok=True)
+    man_path = out / "manifest.json"
     manifest = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
     old = manifest.get("lines", {})
-    lang = "b" if a.voice.startswith("b") else "a"
+    lang = "h" if a.lang == "hi" else "b" if a.voice.startswith("b") else "a"
     pipe = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
 
     lines = {}
     for line in data["lines"]:
-        text = spoken(line["speak"])
+        text = spoken_hi(line["hi"]["speak"]) if a.lang == "hi" else spoken(line["speak"])
         h = hashlib.sha1(f"{a.voice}|{a.speed}|{text}".encode()).hexdigest()[:12]
-        f = OUT / f"{line['id']}.mp3"
+        f = out / f"{line['id']}.mp3"
         if not a.force and old.get(line["id"], {}).get("hash") == h and f.exists():
             lines[line["id"]] = old[line["id"]]
             continue
@@ -68,13 +76,13 @@ def main() -> None:
         peak = float(np.max(np.abs(audio))) or 1.0
         audio = (audio / peak * 0.89).astype(np.float32)  # about -1 dBFS
         sf.write(f, audio, RATE, format="MP3")
-        lines[line["id"]] = {"file": f"/demo/voice/{f.name}", "duration": round(len(audio) / RATE, 3), "hash": h}
+        lines[line["id"]] = {"file": f"/demo/voice/{'hi/' if a.lang == 'hi' else ''}{f.name}", "duration": round(len(audio) / RATE, 3), "hash": h}
         print(f"  {line['id']}: {lines[line['id']]['duration']:.2f} s")
 
     manifest = {"engine": "Kokoro-82M", "voice": a.voice, "speed": a.speed, "rate": RATE, "lines": lines}
     man_path.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     total = sum(v["duration"] for v in lines.values())
-    print(f"{len(lines)} clips, {total:.1f} s of narration -> public/demo/voice/")
+    print(f"{len(lines)} clips, {total:.1f} s of narration -> {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

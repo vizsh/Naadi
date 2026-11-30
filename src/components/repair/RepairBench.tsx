@@ -18,6 +18,7 @@ import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { AskNaadi } from '@/components/ask/AskNaadi';
 import { useTranslated } from '@/lib/ai/useTranslated';
 import { stepStrings } from '@/lib/ai/strings';
+import { useUi } from '@/lib/ui-text';
 
 const fmt = (min: number) => (min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')} min`);
 const clock = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -35,6 +36,7 @@ export function RepairBench() {
   const clearRepairs = useNaadi((s) => s.clearRepairs);
   const reduced = useReducedMotion();
   const lang = useNaadi((s) => s.lang);
+  const U = useUi(), R = U.repair;
 
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -155,7 +157,7 @@ export function RepairBench() {
     <section className="view-repair" aria-labelledby="rp-title">
       <div className="region rp-head">
         <div>
-          <Link className="link back" href={`/machine/${model.loom.id}`}><Icon name="left" />Case file</Link>
+          <Link className="link back" href={`/machine/${model.loom.id}`}><Icon name="left" />{R.caseFile}</Link>
           <h1 id="rp-title">{proc.title}</h1>
           <p className="status-line">
             <StatusIcon state="act" /><strong>{heroName()}</strong>
@@ -163,14 +165,14 @@ export function RepairBench() {
           </p>
           <p className={`rp-approval${approved ? ' is-ok' : ''}`}>
             {approved
-              ? <><Icon name="check" /><span>Approved by the owner, for {model.cost.best.when}: about {inr(model.cost.best.E)} expected.</span></>
-              : <><Icon name="eye" /><span>A rehearsal: the owner has not approved this repair yet. <Link className="link" href="/agents">The owner&apos;s gate<Icon name="right" /></Link></span></>}
+              ? <><Icon name="check" /><span>{R.approved(model.cost.best.when, inr(model.cost.best.E))}</span></>
+              : <><Icon name="eye" /><span>{R.rehearsal} <Link className="link" href="/agents">{R.gate}<Icon name="right" /></Link></span></>}
           </p>
         </div>
         <dl className="rp-stats">
-          <div><dt>steps</dt><dd className="num-xl">{steps.length}</dd></div>
-          <div><dt>estimate</dt><dd className="num-xl">{fmt(planned)}</dd></div>
-          <div><dt>of a {windowH}-hour window</dt><dd className="num-xl">{Math.round((planned / (windowH * 60)) * 100)}%</dd></div>
+          <div><dt>{R.steps}</dt><dd className="num-xl">{steps.length}</dd></div>
+          <div><dt>{R.estimate}</dt><dd className="num-xl">{fmt(planned)}</dd></div>
+          <div><dt>{R.ofWindow(windowH)}</dt><dd className="num-xl">{Math.round((planned / (windowH * 60)) * 100)}%</dd></div>
         </dl>
       </div>
 
@@ -182,8 +184,8 @@ export function RepairBench() {
             {status === 'loading' && <p className="rp-note" role="status">Setting out the bench…</p>}
             {status === 'failed' && <p className="rp-note">3D is not available on this device. Every step is written out beside the bench.</p>}
             {tag && hover && <div className="tag rp-tag" style={{ left: hover.x, top: hover.y }}><strong>{tag.name}</strong><span>{tag.detail}</span></div>}
-            <p className="rp-chip mono">Step {i + 1} of {steps.length}</p>
-            <p className="rp-hint">Outlined in vermilion: what this step works on · drag to turn · scroll to zoom</p>
+            <p className="rp-chip mono">{R.stepOf(i + 1, steps.length)}</p>
+            <p className="rp-hint">{R.hint}</p>
           </div>
           <ol className="rp-rail" aria-label="All steps">
             {steps.map((s, j) => (
@@ -197,46 +199,44 @@ export function RepairBench() {
         </div>
 
         <aside className="region rp-panel" ref={panel} aria-live="polite">
-          <p className="rp-step mono">Step {i + 1} of {steps.length} · estimate {s(step.minutes)} · on this step {clock(elapsedStep)}</p>
+          <p className="rp-step mono">{R.stepOf(i + 1, steps.length)} · {R.est(step.minutes)} · {R.onStep} {clock(elapsedStep)}</p>
           <div lang={complete ? lang : 'en'} className="rp-text">
             <h2>{tr(step.title)}</h2>
             <ol className="rp-do">{step.do.map((d) => <li key={d}>{tr(d)}</li>)}</ol>
             <ul className="rp-tools" aria-label="Tools">{step.tools.map((t) => <li key={t}>{tr(t)}</li>)}</ul>
-            {step.safety && <p className="rp-safety"><strong>Safety.</strong> {tr(step.safety)}</p>}
-            {step.why && <p className="rp-why"><strong>Why.</strong> {tr(step.why)}</p>}
+            {step.safety && <p className="rp-safety"><strong>{R.safety}</strong> {tr(step.safety)}</p>}
+            {step.why && <p className="rp-why"><strong>{R.why}</strong> {tr(step.why)}</p>}
           </div>
           {lang !== 'en' && (
             <p className="rp-lang fine">
-              {complete ? <><Icon name="spark" />Machine-translated by a Lyzr agent; numbers kept as in English. Check with a native speaker.</>
-                : trStatus === 'loading' ? 'Translating this step…'
-                : 'Shown in English: no translation of this step yet (a Lyzr translator on the server makes one).'}
+              {complete ? <><Icon name="spark" />{R.translated}</> : trStatus === 'loading' ? R.translating : R.english}
             </p>
           )}
 
           {step.inspect && (
             <fieldset className="rp-found">
-              <legend>What did you find?</legend>
+              <legend>{R.found}</legend>
               <p className="fine">NAADI expects {predicted === 'outer' ? 'a pit or flaking on the outer race, in the load zone at the bottom' : predicted === 'inner' ? 'a pit or flaking on the inner race' : 'a dry, dark race with no grease film'}. Record what is there, not what was expected.</p>
               {FINDINGS.map((f) => (
-                <label key={f.id} className="rp-radio"><input type="radio" name="found" value={f.id} checked={found === f.id} onChange={() => setFound(f.id)} />{f.label}</label>
+                <label key={f.id} className="rp-radio"><input type="radio" name="found" value={f.id} checked={found === f.id} onChange={() => setFound(f.id)} />{R.findings[f.id] ?? f.label}</label>
               ))}
               {(found === 'outer' || found === 'inner') && (
                 <div className="rp-size" role="group" aria-label="Rough size">
-                  {SIZES.map((z) => <button type="button" key={z.id} className="btn-quiet" aria-pressed={size === z.id} onClick={() => setSize(z.id)}>{z.label}</button>)}
+                  {SIZES.map((z) => <button type="button" key={z.id} className="btn-quiet" aria-pressed={size === z.id} onClick={() => setSize(z.id)}>{R.sizes[z.id] ?? z.label}</button>)}
                 </div>
               )}
-              {found && <p className={`rp-compare${found === predicted ? ' is-match' : ''}`}>{found === predicted ? 'Found what NAADI predicted.' : found === 'nothing' ? 'Nothing visible: NAADI may have been early, or the damage is under the surface. Record it all the same.' : 'Found something other than NAADI predicted: this is exactly the record that corrects it.'}</p>}
+              {found && <p className={`rp-compare${found === predicted ? ' is-match' : ''}`}>{found === predicted ? R.match : found === 'nothing' ? R.nothingFound : R.other}</p>}
             </fieldset>
           )}
 
           <div className="rp-nav">
-            <button type="button" className="btn" disabled={i === 0} onClick={() => goTo(i - 1)}><Icon name="left" />Back</button>
+            <button type="button" className="btn" disabled={i === 0} onClick={() => goTo(i - 1)}><Icon name="left" />{R.back}</button>
             {i < steps.length - 1
-              ? <button type="button" className="btn primary" onClick={() => goTo(i + 1)}>Done, next<Icon name="right" /></button>
-              : <button type="button" className="btn primary" disabled={!!closed} onClick={close}><Icon name="check" />{closed ? 'Job closed' : predicted && !found ? 'Record the finding first' : 'Close the job'}</button>}
-            <button type="button" className="btn-quiet" aria-pressed={speak} onClick={() => setSpeak(!speak)}><Icon name="speaker" />{speak ? 'Reading aloud' : 'Read aloud'}</button>
+              ? <button type="button" className="btn primary" onClick={() => goTo(i + 1)}>{R.next}<Icon name="right" /></button>
+              : <button type="button" className="btn primary" disabled={!!closed} onClick={close}><Icon name="check" />{closed ? R.closed : predicted && !found ? R.recordFirst : R.close}</button>}
+            <button type="button" className="btn-quiet" aria-pressed={speak} onClick={() => setSpeak(!speak)}><Icon name="speaker" />{speak ? R.reading : R.read}</button>
           </div>
-          <p className="fine">Arrow keys move between steps. Generic workshop practice; the motor&apos;s own manual comes first.</p>
+          <p className="fine">{R.arrows}</p>
         </aside>
       </div>
 
@@ -246,8 +246,6 @@ export function RepairBench() {
     </section>
   );
 }
-
-const s = (m: number) => `${m} min`;
 
 /** The closed job: predicted against found, the seal, and what NAADI would learn. */
 function Closed({ rec, repairs }: { rec: RepairRecord; repairs: RepairRecord[] }) {

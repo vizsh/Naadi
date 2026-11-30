@@ -10,10 +10,10 @@ import { heroName, setupToQuery } from '@/lib/model/setup';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon } from '@/components/shell/Icons';
 import { SUGGESTED } from '@/lib/ai/prompts';
+import { useUi } from '@/lib/ui-text';
 
 interface Turn { q: string; text?: string; source?: 'saved' | 'lyzr' | 'offline'; passages?: { title: string; source: string }[]; reason?: string; error?: string }
 
-const BY = { saved: 'Answered by a Lyzr agent, saved with the app', lyzr: 'Answered just now by a Lyzr agent', offline: 'From NAADI’s documents (no model)' } as const;
 const WHY: Record<string, string> = { 'not-configured': 'no Lyzr agent is set up on the server', cap: 'today’s call budget is used up', 'unchecked-number': 'the model’s answer used a number not in NAADI’s documents', auth: 'the Lyzr key was rejected', 'rate-limit': 'rate limited', network: 'could not reach Lyzr' };
 
 export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: string }) {
@@ -22,6 +22,7 @@ export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: strin
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const lang = useNaadi((s) => s.lang);
+  const A = useUi().ask;
   const setup = useNaadi((s) => s.setup);
   const reduced = useReducedMotion();
   const list = useRef<HTMLDivElement>(null);
@@ -57,15 +58,15 @@ export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: strin
   return (
     <>
       <button type="button" className="ask-fab" aria-expanded={open} aria-controls="ask-sheet" onClick={() => setOpen(!open)}>
-        <Icon name="message" />Ask NAADI
+        <Icon name="message" />{A.button}
       </button>
       <AnimatePresence>
         {open && (
           <motion.aside id="ask-sheet" className="ask-sheet" role="dialog" aria-label="Ask NAADI"
             initial={{ opacity: 0, x: reduced ? 0 : 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduced ? 0 : 24 }} transition={{ duration: reduced ? 0 : 0.24, ease: [0.2, 0, 0, 1] }}>
             <header className="ask-head">
-              <div><h2>Ask NAADI</h2><p>Answers only from NAADI&apos;s rulebook, procedures and this machine&apos;s facts.</p></div>
-              <button type="button" className="btn-quiet" onClick={() => setOpen(false)} aria-label="Close Ask NAADI">Close</button>
+              <div><h2>{A.title}</h2><p>{A.sub}</p></div>
+              <button type="button" className="btn-quiet" onClick={() => setOpen(false)} aria-label="Close Ask NAADI">{A.close}</button>
             </header>
             <div className="ask-list" ref={list} aria-live="polite">
               {!turns.length && (
@@ -77,13 +78,13 @@ export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: strin
                 <div key={i} className="ask-turn">
                   <p className="ask-q">{t.q}</p>
                   {t.error ? <p className="ask-a is-err">{t.error}</p>
-                    : !t.text ? <p className="ask-a is-busy">Reading NAADI&apos;s documents…</p>
+                    : !t.text ? <p className="ask-a is-busy">{A.reading}</p>
                     : (
                       <div className="ask-a" lang={t.source === 'offline' ? 'en' : lang}>
                         <p>{t.text}</p>
-                        <p className={`ask-by${t.source !== 'offline' ? ' is-model' : ''}`}>{t.source !== 'offline' && <Icon name="spark" />}{BY[t.source!]}{t.reason && t.source === 'offline' ? ` · ${WHY[t.reason] ?? t.reason}` : ''}{t.source !== 'offline' ? ' · numbers checked' : ''}</p>
+                        <p className={`ask-by${t.source !== 'offline' ? ' is-model' : ''}`}>{t.source !== 'offline' && <Icon name="spark" />}{A[t.source!]}{t.reason && t.source === 'offline' ? ` · ${WHY[t.reason] ?? t.reason}` : ''}{t.source !== 'offline' ? ` · ${A.checked}` : ''}</p>
                         {!!t.passages?.length && (
-                          <details className="ask-src"><summary>From {t.passages.length} {t.passages.length === 1 ? 'passage' : 'passages'}</summary>
+                          <details className="ask-src"><summary>{A.from(t.passages.length)}</summary>
                             <ul>{t.passages.map((p) => <li key={p.title}><b>{p.source}</b> · {p.title}</li>)}</ul>
                           </details>
                         )}
@@ -97,7 +98,7 @@ export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: strin
             </div>
             <form className="ask-form" onSubmit={(e) => { e.preventDefault(); void ask(q); }}>
               <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} placeholder={lang === 'en' ? 'Ask about this machine or repair' : lang === 'hi' ? 'इस मशीन या मरम्मत के बारे में पूछें' : 'या मशीन किंवा दुरुस्तीबद्दल विचारा'} aria-label="Your question" />
-              <button type="submit" className="btn primary" disabled={busy || q.trim().length < 3}>Ask</button>
+              <button type="submit" className="btn primary" disabled={busy || q.trim().length < 3}>{A.ask}</button>
             </form>
           </motion.aside>
         )}
