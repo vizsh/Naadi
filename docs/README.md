@@ -22,6 +22,7 @@ This folder is the engineering and design record of NAADI. Read it in order the 
 | 16 | [Frontend brief](16-frontend-brief.md) | the high-fidelity pass: what the audit found, the direction, type, layout, motion, components, charts and the realistic 3D shed, with how to check it |
 | 17 | [Build brief: what a judge would find](17-build-brief-judged.md) | the gaps a judge and an automated reviewer would find, what was taken from KarKhana AI, and the brief for the device path, waterfall, tour and ledger |
 | 18 | [Devices and the API](18-devices-and-api.md) | pairing a phone, what a card carries, limits, storage modes, the simulator and how to try it on a phone |
+| 19 | [Brief: the repair, step by step](19-guided-repair-brief.md) | market research, the gap after the work order, and the prompt for the 3D guided repair that records what it found |
 | — | [Ideation](IDEATION.md) | the research and ideation the project started from |
 
 Conventions used throughout:

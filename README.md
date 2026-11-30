@@ -92,6 +92,7 @@ npm run dev        # http://localhost:3000
 | [`/lab`](src/components/lab/LiveLab.tsx) | **Use the microphone** against a running fan (or the synthesised one), **Learn normal**, then touch the fan or **Add a bearing fault**. **Put it on the shed floor** and open the floor: it is the tenth machine. Every session is saved on the device; **Resume** one later without learning again. |
 | [`/model`](src/components/model/ModelCard.tsx) | Read how far to trust the forecast, then switch on **Wear accelerates** to see where it breaks, or **The first version's forecast** to see what the study fixed. |
 | [`/cluster`](src/components/cluster/Cluster.tsx) | Twenty-four synthetic sheds of the chosen kind around its town, each run through NAADI, on a map. The list beside it is the technician's week. Pick one and press **Open this shed** to see it on the floor. |
+| [`/repair`](src/components/repair/RepairBench.tsx) | **The repair, step by step**: the hero motor taken apart on a 3D bench, one step at a time (isolate and tag, pull the pulley, draw the rotor, pull the bearing, look inside it, heat and fit the new one, align, run), with the tools, the time against the repair window and *Read aloud*. At the inspection step, record what the old bearing shows; closing the job seals the record and shows how each cause's prior would move. Change the fault in the setup row for the drive-train jobs. |
 | [`/rulebook`](src/components/rulebook/Rulebook.tsx) | Pick any of ten faults to see its spectrum, the channels it punches and its evidence weights; press **Hear it**. |
 
 **Choose the shed and the fortnight.** The bar under the header sets the kind of shed (a powerloom shed, a flour mill or a pump house, each with its own machines, motor, bearing and costs), how full the order book is, whether a clip-on kit or only a phone is listening, what its hero machine develops (or a healthy fortnight where NAADI should say nothing) (outer or inner race, unbalance, misalignment, starved grease, looseness), how fast it wears, how the power behaves and how noisy the floor is; *Another fortnight* draws a new seed. Every page rebuilds from it, and the address bar keeps it, so `/machine/L03?fault=unb&wear=fast` or `/floor?shed=pumphouse` is a link anyone can open. *Back to the demo* restores the default story. See [docs/13](docs/13-setups.md).
@@ -160,6 +161,7 @@ naadi/
 │  │  ├─ lab/                 the Live Lab: controls, live canvases, score history, live cards
 │  │  ├─ cluster/             the cluster map and the technician's week
 │  │  ├─ tour/                Watch it run: the app driving itself
+│  │  ├─ repair/              the repair, step by step: bench, steps, inspection, sealed records
 │  │  └─ rulebook/            the rulebook explorer with signature spectra and sounds
 │  └─ lib/
 │     ├─ model/               the physics and maths: shed, bearing, spectrum, change point, Monte Carlo, rupees, Bayes,
@@ -170,6 +172,7 @@ naadi/
 │     ├─ server/              the device store (memory or Upstash) and protocol: keys, validation, rate limit
 │     ├─ pair/                pairing a phone: the screen that follows, the phone that sends
 │     ├─ case/waterfall.ts    the 3D envelope waterfall
+│     ├─ repair/              the bench (a motor that comes apart, poses, tweening) and the procedures
 │     ├─ ledger.ts            the sealed decision log (SHA-256 chain)
 │     ├─ rulebook.ts          ten fault rules with evidence, actions, sources, spectra and sounds
 │     ├─ audio/synth.ts       bearing sound synthesis and playback
@@ -203,6 +206,7 @@ naadi/
 | [16 · Frontend brief](docs/16-frontend-brief.md) | The high-fidelity pass: full-screen 3D landing flown by scroll, a realistic shed with the sensor kit on every motor, physical motion, numbers that count, no empty gaps |
 | [17 · Build brief: what a judge would find](docs/17-build-brief-judged.md) | The gaps a judge and an automated reviewer would find, what was taken from KarKhana AI, and the brief that closed them |
 | [18 · Devices and the API](docs/18-devices-and-api.md) | Pairing a phone, what a card carries, limits, storage, the simulator, trying it on a phone |
+| [19 · The repair, step by step](docs/19-guided-repair-brief.md) | Market research, the gap after the work order, and the brief for the 3D guided repair that learns from what it found |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes
@@ -213,6 +217,7 @@ naadi/
 - The narrator only phrases computed facts and is refused if it adds a number; it was built and checked without a key, and has not been run live in this build.
 - *Your data* reads real recordings, but it has been checked only on synthetic runs built from the physics; public datasets are next ([docs/14](docs/14-your-data.md)).
 - A paired phone's cards are real measurements from that phone's microphone, scored against the normal it was taught; the simulator's cards (`npm run sim`) are synthetic and say so. Without Upstash configured, paired devices live in one server's memory, so on serverless hosting a phone and a screen may not meet ([docs/18](docs/18-devices-and-api.md)).
+- The repair procedures are generic workshop practice (no torque figures; the motor's own manual comes first). *What NAADI learns* from repair records is computed and shown, not yet applied to the diagnosis. No repair has been recorded in the field.
 - The decision log's seal shows the log was not edited after it was written; it is not a signature and does not prove who approved.
 - The cluster's 24 sheds, their positions and readings are synthetic. Frame rates have been measured on a PC only, not yet on a phone.
 - No field pilots, customers or measured results exist yet. Nothing in this repository claims otherwise.

@@ -55,7 +55,7 @@ export function CaseFile({ id }: { id: string }) {
             <span>{post[0].name}, {(post[0].p * 100).toFixed(1)}% · fails within 7 days: {pct(r.cdf(7))} · repairing Thursday saves {inr(cost.saving)}</span>
           </p>
         </div>
-        <div className="case-actions"><DecisionActions cost={cost} showFine={false} /></div>
+        <div className="case-actions"><DecisionActions cost={cost} showFine={false} /><Link className="link" href="/repair">Walk through the repair, step by step<Icon name="right" /></Link></div>
       </div>
       <div className="region case-replay" aria-label="Replay this case card by card">
         <ScrubBar machines={[loom]} index={index} onIndex={setIndex} inline />

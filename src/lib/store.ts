@@ -3,7 +3,7 @@
 // the case file's speed control and the what-if scenario the agents plan against.
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { GENESIS, seal } from './ledger';
+import { GENESIS, seal, sealRecord } from './ledger';
 import { N_PAST, inr, type Lang } from './model/core';
 import { BASE_SCENARIO, costs, type Scenario } from './model/decide';
 import { getModel } from './model';
@@ -11,6 +11,14 @@ import { DEFAULT_SETUP, setupFromQuery, type Setup } from './model/setup';
 import { SHEDS } from './model/sheds';
 
 export type Decision = 'open' | 'approved' | 'snoozed';
+/** A closed repair job: what NAADI predicted, what the mistri found, sealed onto its own chain. */
+export interface RepairRecord {
+  at: string; shed: string; machine: string; machineName: string; fault: string; rule: string; job: string;
+  found: string; foundRule: string | null; size: string | null; matched: boolean;
+  minutes: number; planned: number; approved: boolean;
+  prev?: string; hash?: string;
+}
+
 /** One entry in the owner's decision log, kept on this device. */
 export interface LogEntry {
   at: string; decision: Decision; window: string; expected: string; scenario: Scenario;
@@ -32,6 +40,9 @@ interface NaadiState {
   /** every approve, not now and undo, newest last, kept on this device */
   log: LogEntry[];
   clearLog: () => void;
+  repairs: RepairRecord[];
+  addRepair: (r: Omit<RepairRecord, 'prev' | 'hash'>) => void;
+  clearRepairs: () => void;
   /** the demo's setup: fault, wear, power, floor and seed (setup.ts) */
   setup: Setup;
   setSetup: (s: Partial<Setup>) => void;
@@ -57,6 +68,7 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   useNote: true,
   labOnFloor: false,
   log: [],
+  repairs: [],
   setup: DEFAULT_SETUP,
   // a new setup is a new shed: start its story fresh
   setSetup: (p) => set((st) => ({ setup: { ...st.setup, ...p }, decision: 'open', index: N_PAST - 1, selected: SHEDS[{ ...st.setup, ...p }.shed].hero, rpm: null, labOnFloor: false })),
@@ -75,6 +87,11 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
     return { decision, log: [...st.log.slice(-39), entry] };
   }),
   clearLog: () => set({ log: [] }),
+  addRepair: (r) => set((st) => {
+    const last = st.repairs[st.repairs.length - 1];
+    return { repairs: [...st.repairs.slice(-59), sealRecord<RepairRecord>(r, last?.hash ?? GENESIS)] };
+  }),
+  clearRepairs: () => set({ repairs: [] }),
   setRpm: (rpm) => set({ rpm }),
   setScenario: (s) => set((st) => ({ scenario: { ...st.scenario, ...s } })),
   setUseNote: (useNote) => set({ useNote }),
@@ -82,7 +99,7 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   name: 'naadi-v1',
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
-  partialize: (st) => ({ lang: st.lang, decision: st.decision, scenario: st.scenario, useNote: st.useNote, log: st.log, setup: st.setup }),
+  partialize: (st) => ({ lang: st.lang, decision: st.decision, scenario: st.scenario, useNote: st.useNote, log: st.log, repairs: st.repairs, setup: st.setup }),
   // a setup saved before a choice existed (the shed) or holding one that no longer does is read back
   // through the same codec as a link, so anything unknown falls back to the demo's default
   merge: (saved, cur) => {

@@ -294,3 +294,99 @@ main, .bar, .setup-wrap { position: relative; }
 .tour-actions .btn { min-height: 36px; padding: 6px 14px; }
 .tour-hint { margin-right: auto; font-size: 12.5px; color: var(--ink-2); }
 @media (max-width: 720px) { .tour-panel { bottom: 10px; padding: 12px 14px; } .tour-cap { min-height: 0; } .tour-cap h2 { font-size: 17px; } .tour-hint { display: none; } }
+
+/* ------------------------------------------------------------- the repair, step by step */
+.view-repair { display: grid; gap: 16px; }
+.rp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 40px; align-items: end; }
+.rp-head h1 { margin: 6px 0 8px; }
+.rp-approval { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 8px; margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.rp-approval > .ico { width: 15px; height: 15px; margin-top: 2px; }
+.rp-approval .link { white-space: nowrap; }
+.rp-approval.is-ok { color: var(--ink); font-weight: 600; }
+.rp-stats { display: grid; grid-template-columns: repeat(3, auto); gap: 0 28px; margin: 0; align-items: end; }
+.rp-stats div { display: grid; gap: 2px; }
+.rp-stats dt { font-size: 12.5px; color: var(--ink-2); }
+.rp-stats dd { margin: 0; }
+.rp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: stretch; }
+.rp-stage-wrap { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.rp-stage { position: relative; height: clamp(420px, 58vh, 680px); background: #f3f4ef; box-shadow: inset 0 0 0 1px var(--grid-line); overflow: hidden; touch-action: none; }
+.rp-canvas { position: absolute; inset: 0; cursor: grab; }
+.rp-canvas:active { cursor: grabbing; }
+.rp-note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--ink-2); }
+.rp-chip { position: absolute; left: 12px; top: 12px; margin: 0; padding: 4px 8px; font-size: 11.5px; background: var(--paper-hi); box-shadow: inset 0 0 0 1px var(--ink); pointer-events: none; }
+.rp-hint { position: absolute; left: 12px; bottom: 10px; right: 12px; margin: 0; font-size: 12px; color: var(--ink-2); pointer-events: none; }
+.rp-tag { position: absolute; display: grid; gap: 2px; transform: translate(12px, -50%); max-width: 240px; pointer-events: none; }
+.rp-tag span { font-size: 12px; color: var(--ink-2); white-space: normal; }
+.rp-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+.rp-rail button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px; padding: 6px 8px; border: 0; background: transparent; text-align: left; font: inherit; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); cursor: pointer; box-shadow: inset 0 0 0 1px var(--grid-line); }
+.rp-rail button span:last-child { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rp-rail button:hover { background: var(--paper-2); color: var(--ink); }
+.rp-rail button.is-done { color: var(--ink); }
+.rp-rail button.is-done .mono::after { content: " \2713"; }
+.rp-rail button.is-now { background: var(--ink); color: var(--paper-hi); box-shadow: none; }
+.rp-panel { display: grid; align-content: start; gap: 12px; max-height: calc(clamp(420px, 58vh, 680px) + 120px); overflow-y: auto; overscroll-behavior: contain; }
+.rp-step { margin: 0; font-size: 11.5px; color: var(--ink-2); }
+.rp-panel h2 { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.012em; }
+.rp-do { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.5; }
+.rp-tools { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-tools li { padding: 3px 8px; font-size: 12.5px; background: var(--paper-2); }
+.rp-safety, .rp-why { margin: 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; }
+.rp-safety { box-shadow: inset 3px 0 0 var(--act); background: rgba(200, 55, 42, .06); }
+.rp-why { box-shadow: inset 3px 0 0 var(--ink); background: var(--paper-2); }
+.rp-found { display: grid; gap: 8px; margin: 0; padding: 12px; border: 0; box-shadow: inset 0 0 0 1px var(--ink); }
+.rp-found legend { padding: 0 4px; font-weight: 650; }
+.rp-radio { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.rp-radio input { accent-color: var(--ink); width: 16px; height: 16px; }
+.rp-size { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-size .btn-quiet[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); }
+.rp-compare { margin: 0; font-size: 13.5px; }
+.rp-compare.is-match { font-weight: 650; }
+.rp-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; box-shadow: 0 -1px 0 var(--grid-line); }
+.rp-nav .btn { min-height: 40px; }
+.rp-nav .btn-quiet { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.rp-closed { display: grid; gap: 16px; box-shadow: inset 0 3px 0 var(--ink); }
+.rp-closed-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: start; }
+.rp-closed-head h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.rp-verdict { margin: 0; padding: 6px 12px; font-weight: 650; box-shadow: inset 0 0 0 1px var(--ink); white-space: nowrap; }
+.rp-verdict.is-match { background: var(--ink); color: var(--paper-hi); }
+.rp-closed-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px 32px; }
+.rp-closed-grid h3 { margin: 0 0 6px; font-size: 16px; }
+.rp-learn { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13.5px; }
+.rp-learn th, .rp-learn td { padding: 6px 8px 6px 0; text-align: left; box-shadow: 0 1px 0 var(--paper-2); }
+.rp-learn .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rp-next p { margin: 0 0 10px; }
+.rp-next .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.rp-records { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 2px; font-size: 13.5px; }
+.rp-records li { display: grid; grid-template-columns: 5.5em 7em minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 6px 0; box-shadow: 0 1px 0 var(--paper-2); }
+.rp-mark { font-size: 12px; padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--ink-2); }
+.rp-mark.is-match { background: var(--ink); color: var(--paper-hi); box-shadow: none; }
+.rp-empty { display: grid; gap: 10px; }
+@media (max-width: 1240px) { .rp-grid { grid-template-columns: minmax(0, 1fr) 360px; } }
+@media (max-width: 1080px) {
+  .rp-grid { grid-template-columns: minmax(0, 1fr); }
+  .rp-panel { max-height: none; overflow: visible; }
+  .rp-head { grid-template-columns: minmax(0, 1fr); }
+  .rp-closed-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .rp-stage { height: 360px; }
+  .rp-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+  .rp-stats dd { font-size: 26px; white-space: nowrap; }
+  .rp-rail { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .rp-hint { display: none; }
+  .rp-closed-head { grid-template-columns: minmax(0, 1fr); }
+  .rp-records li { grid-template-columns: 5em minmax(0, 1fr) auto; }
+  .rp-records li > span:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  .rp-records li > span:last-child { display: none; }
+  .rp-nav .btn-quiet { margin-left: 0; }
+}
+
+/* ------------------------------------------------------------- the header's tabs never wrap */
+/* each label stays on one line; with ten views and a live chip the tabs tighten, and below that
+   they scroll sideways instead of breaking the bar's height */
+.tabs { min-width: 0; flex: 0 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { white-space: nowrap; flex: none; }
+@media (max-width: 1600px) { .tabs { gap: 18px; } .tabs a { font-size: 14px; } }
+@media (max-width: 1360px) { .tabs { gap: 14px; } .tabs a { font-size: 13.5px; } }
+@media (max-width: 1400px) and (min-width: 721px) { .bar .site { display: none; } }

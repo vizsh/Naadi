@@ -35,6 +35,7 @@ Status of every planned piece, kept current with the code.
 | Watch it run | the app drives itself through floor, case file, agents and cluster with a cursor and captions; any input takes over; never approves | [`Tour.tsx`](../src/components/tour/Tour.tsx) |
 | Sealed decision log | SHA-256 chain over every decision, verified on view, downloadable; `test:ledger` | [`ledger.ts`](../src/lib/ledger.ts), [`check-ledger.ts`](../scripts/check-ledger.ts) |
 | CI | GitHub Actions on every push: types, lint, model, data, ledger, build | [`ci.yml`](../.github/workflows/ci.yml) |
+| The repair, step by step | `/repair`: the hero motor as separate parts on a 3D bench, a pose per step tweened from the last; procedures for bearing jobs (outer race, inner race, starved grease) and drive jobs (unbalance, misalignment, looseness); tools, time against the window, safety and reasons; *Read aloud*; the inspection finding; a sealed repair record; each cause's prior updated from this device's records (shown, not applied) | [`RepairBench`](../src/components/repair/RepairBench.tsx), [`bench.ts`](../src/lib/repair/bench.ts), [`procedures.ts`](../src/lib/repair/procedures.ts), [docs/19](19-guided-repair-brief.md) |
 | Cluster map | 24 sheds of the chosen kind around its town, each a full NAADI run, on an OpenFreeMap map restyled to paper and ink, beside the technician's week ranked by state and rupees; *Open this shed* loads its setup; an offline drawing without signal | [`/cluster`](../src/components/cluster/Cluster.tsx), [`cluster.ts`](../src/lib/cluster.ts) |
 | Blender models | the machines' static bodies, bevelled, with ambient occlusion baked in Cycles; loaded after first paint, procedural fallback | [`naadi_machines.py`](../scripts/blender/naadi_machines.py), [docs/05](05-digital-twin.md#models-from-blender) |
 | Frame rate | a readout on the shed, light tier for phones, automatic step-down, merged static meshes; measured on a PC, not yet on a phone | [docs/05](05-digital-twin.md#frame-rate-and-quality-tiers) |
@@ -60,7 +61,7 @@ Status of every planned piece, kept current with the code.
 | Technician week, routed | the ranking and the map are built on synthetic sheds (`/cluster`); still to do: real sheds from the shared store, and a route through the week's visits |
 | Dealer demand | parts × weeks heat map from summed failure probabilities |
 | Shared store | Supabase for technician and dealer views |
-| Repair log | each repair updates the rulebook priors for that shed |
+| Repair log, applied | repair records are kept, sealed and turned into updated priors on `/repair`; still to do: feed those priors into the diagnosis, per shed, and share them across a cluster |
 
 ```mermaid
 gantt

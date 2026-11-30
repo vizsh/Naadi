@@ -108,6 +108,23 @@ const STEPS = (): Step[] => {
       await c.wait(5200);
     } },
     { run: async (c) => {
+      if (m.quiet) return;
+      await c.go('/repair');
+      const grid = await c.find('.rp-grid');
+      await c.scroll(grid, 90);
+      c.say('The repair, step by step', 'After approval, the mistri gets the job on a 3D bench: what to do, the tools and the time, one step at a time. At the inspection step they record what the old bearing shows, and NAADI learns whether it was right.');
+      for (let j = 0; j < 4; j++) {
+        const next = document.querySelector<HTMLElement>('.rp-nav .btn.primary');
+        if (!next) break;
+        await c.point(next);
+        await c.press(next);
+        await c.wait(1500);
+      }
+      const rail = document.querySelectorAll<HTMLElement>('.rp-rail button');
+      const inspect = [...rail].find((b) => /inside the old bearing/i.test(b.textContent ?? ''));
+      if (inspect) { await c.point(inspect); await c.press(inspect); await c.wait(3200); }
+    } },
+    { run: async (c) => {
       await c.go('/cluster');
       const map = await c.find('.cl-grid');
       await c.scroll(map, 70);

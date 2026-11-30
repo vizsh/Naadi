@@ -84,3 +84,32 @@ export async function selfTest(): Promise<boolean> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(probe));
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('') === sha256(probe);
 }
+
+// ------------------------------------------------------------------ any record
+/** JSON with keys sorted, so the same record always hashes the same. */
+export function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(v);
+}
+type Body<T> = Omit<T, 'prev' | 'hash'>;
+const bodyOf = <T extends { prev?: string; hash?: string }>(r: T) => { const { prev: _p, hash: _h, ...rest } = r; void _p; void _h; return rest; };
+
+/** Seal any record onto a chain: SHA-256 over the previous seal and the record's canonical JSON. */
+export function sealRecord<T extends object>(r: Body<T> & object, prev: string): T & { prev: string; hash: string } {
+  return { ...(r as object), prev, hash: sha256(JSON.stringify([prev, canonical(r)])) } as T & { prev: string; hash: string };
+}
+
+/** Verify a chain of records sealed with sealRecord. */
+export function verifyRecords(list: { prev?: string; hash?: string }[]): ChainCheck {
+  let prev: string | null = null, sealed = 0;
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    if (!r.hash || !r.prev) return { ok: false, sealed, legacy: 0, brokenAt: i };
+    if (prev !== null && r.prev !== prev) return { ok: false, sealed, legacy: 0, brokenAt: i };
+    if (sha256(JSON.stringify([r.prev, canonical(bodyOf(r))])) !== r.hash) return { ok: false, sealed, legacy: 0, brokenAt: i };
+    prev = r.hash;
+    sealed++;
+  }
+  return { ok: true, sealed, legacy: 0, brokenAt: null };
+}
