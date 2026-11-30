@@ -15,6 +15,9 @@ import { verifyRecords } from '@/lib/ledger';
 import { useNaadi, type RepairRecord } from '@/lib/store';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { AskNaadi } from '@/components/ask/AskNaadi';
+import { useTranslated } from '@/lib/ai/useTranslated';
+import { stepStrings } from '@/lib/ai/strings';
 
 const fmt = (min: number) => (min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')} min`);
 const clock = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -31,6 +34,7 @@ export function RepairBench() {
   const addRepair = useNaadi((s) => s.addRepair);
   const clearRepairs = useNaadi((s) => s.clearRepairs);
   const reduced = useReducedMotion();
+  const lang = useNaadi((s) => s.lang);
 
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -49,6 +53,8 @@ export function RepairBench() {
   const steps = useMemo(() => proc?.steps ?? [], [proc]);
   const step = steps[i];
   const poseIds = useMemo(() => ['start', ...steps.map((s) => s.pose)], [steps]);
+  // the step in the mistri's language, when a translation is saved or a Lyzr translator is set up
+  const { tr, complete, status: trStatus } = useTranslated(lang, step ? stepStrings(step) : []);
 
   // the bench
   useEffect(() => {
@@ -93,12 +99,12 @@ export function RepairBench() {
   useEffect(() => {
     if (!speak || !step || typeof speechSynthesis === 'undefined') return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(`Step ${i + 1}. ${step.title}. ${step.do.join(' ')} ${step.safety ? `Safety: ${step.safety}` : ''}`);
-    u.lang = 'en-IN';
+    const u = new SpeechSynthesisUtterance(`${i + 1}. ${tr(step.title)}. ${step.do.map(tr).join(' ')} ${step.safety ? tr(step.safety) : ''}`);
+    u.lang = complete ? (lang === 'hi' ? 'hi-IN' : 'mr-IN') : 'en-IN';
     u.rate = 0.98;
     speechSynthesis.speak(u);
     return () => speechSynthesis.cancel();
-  }, [speak, step, i]);
+  }, [speak, step, i, tr, complete, lang]);
 
   // arrow keys move between steps
   useEffect(() => {
@@ -192,11 +198,20 @@ export function RepairBench() {
 
         <aside className="region rp-panel" ref={panel} aria-live="polite">
           <p className="rp-step mono">Step {i + 1} of {steps.length} · estimate {s(step.minutes)} · on this step {clock(elapsedStep)}</p>
-          <h2>{step.title}</h2>
-          <ol className="rp-do">{step.do.map((d) => <li key={d}>{d}</li>)}</ol>
-          <ul className="rp-tools" aria-label="Tools">{step.tools.map((t) => <li key={t}>{t}</li>)}</ul>
-          {step.safety && <p className="rp-safety"><strong>Safety.</strong> {step.safety}</p>}
-          {step.why && <p className="rp-why"><strong>Why.</strong> {step.why}</p>}
+          <div lang={complete ? lang : 'en'} className="rp-text">
+            <h2>{tr(step.title)}</h2>
+            <ol className="rp-do">{step.do.map((d) => <li key={d}>{tr(d)}</li>)}</ol>
+            <ul className="rp-tools" aria-label="Tools">{step.tools.map((t) => <li key={t}>{tr(t)}</li>)}</ul>
+            {step.safety && <p className="rp-safety"><strong>Safety.</strong> {tr(step.safety)}</p>}
+            {step.why && <p className="rp-why"><strong>Why.</strong> {tr(step.why)}</p>}
+          </div>
+          {lang !== 'en' && (
+            <p className="rp-lang fine">
+              {complete ? <><Icon name="spark" />Machine-translated by a Lyzr agent; numbers kept as in English. Check with a native speaker.</>
+                : trStatus === 'loading' ? 'Translating this step…'
+                : 'Shown in English: no translation of this step yet (a Lyzr translator on the server makes one).'}
+            </p>
+          )}
 
           {step.inspect && (
             <fieldset className="rp-found">
@@ -226,6 +241,7 @@ export function RepairBench() {
       </div>
 
       {closed && <Closed rec={closed} repairs={repairs} />}
+      <AskNaadi page="repair" step={step.title} />
       <RepairLog repairs={repairs} clear={clearRepairs} />
     </section>
   );

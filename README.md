@@ -143,6 +143,7 @@ Every number on screen is computed live from these, in the browser, by [`src/lib
 | 3D models | **Blender**, scripted headless ([`scripts/blender/naadi_machines.py`](scripts/blender/naadi_machines.py)), ambient occlusion baked in Cycles, glTF | Bevelled bodies and contact shadows at no runtime cost; reproducible from code |
 | Map | **MapLibre GL** with **OpenFreeMap** tiles, restyled | Open source and free tiles; no key |
 | Device API | Route handlers under `/api/v1`: pairing with hashed keys, validated and rate-limited ingest, Server-Sent Events, polling; memory or **Upstash Redis** over REST ([docs/18](docs/18-devices-and-api.md), [`openapi.json`](public/openapi.json)) | A second device on the floor, live, with no SDK and nothing to run but Next.js |
+| AI layer | **Lyzr Agent Studio** agents (note writer, translator, Ask NAADI) and Claude, behind one number check: saved texts first, live calls cached and capped, templates last ([docs/21](docs/21-lyzr-integration-plan.md)) | Language models phrase, translate and explain; they never compute a number |
 | Ledger | SHA-256 hash chain over the owner's decisions, checked on every view and against Web Crypto ([`ledger.ts`](src/lib/ledger.ts)) | Approvals cannot be edited unnoticed, even offline |
 | CI | GitHub Actions: types, lint, model, data and ledger checks, build ([`ci.yml`](.github/workflows/ci.yml)) | Every push is checked |
 | Motion | **motion** (motion.dev) and two React Bits components (*DecryptedText*, *Waves*) | Physical, interruptible motion; the warp behind the page |
@@ -221,6 +222,7 @@ naadi/
 | [18 · Devices and the API](docs/18-devices-and-api.md) | Pairing a phone, what a card carries, limits, storage, the simulator, trying it on a phone |
 | [19 · The repair, step by step](docs/19-guided-repair-brief.md) | Market research, the gap after the work order, and the brief for the 3D guided repair that learns from what it found |
 | [20 · The prototype that presents itself](docs/20-self-selling-film-brief.md) | The film: chapters, the before-and-after ending, kiosk mode |
+| [21 · Lyzr in NAADI](docs/21-lyzr-integration-plan.md) | The owner's note, Ask NAADI and the repair steps in Hindi and Marathi on Lyzr agents, on as few credits as possible |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes

@@ -14,6 +14,7 @@
     "test:analyse": "tsx scripts/check-analyse.ts",
     "test:ledger": "tsx scripts/check-ledger.ts",
     "sim": "node scripts/device-sim.mjs",
+    "lyzr:prebake": "tsx scripts/lyzr-prebake.ts",
     "preview:static": "node design/serve.mjs",
     "shots": "node scripts/screenshots.mjs",
     "postinstall": "node scripts/copy-map-worker.mjs"

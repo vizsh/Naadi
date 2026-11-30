@@ -24,6 +24,7 @@ import { WearForecast } from './WearForecast';
 import { Listen } from './Listen';
 import { AgentTrace } from './AgentTrace';
 import { Waterfall } from './Waterfall';
+import { AskNaadi } from '@/components/ask/AskNaadi';
 
 export function CaseFile({ id }: { id: string }) {
   const model = getModel();
@@ -159,6 +160,7 @@ export function CaseFile({ id }: { id: string }) {
           <AgentTrace steps={run.steps} />
         </div>
       </div>
+      <AskNaadi page="case" />
     </section>
   );
 

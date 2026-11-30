@@ -24,6 +24,7 @@ This folder is the engineering and design record of NAADI. Read it in order the 
 | 18 | [Devices and the API](18-devices-and-api.md) | pairing a phone, what a card carries, limits, storage modes, the simulator and how to try it on a phone |
 | 19 | [Brief: the repair, step by step](19-guided-repair-brief.md) | market research, the gap after the work order, and the prompt for the 3D guided repair that records what it found |
 | 20 | [Brief: the prototype that presents itself](20-self-selling-film-brief.md) | the film: chapters, the before-and-after ending in numbers, kiosk looping |
+| 21 | [Lyzr in NAADI](21-lyzr-integration-plan.md) | the AI layer on Lyzr agents: what each feature tries first, the number check, the cap, and how to switch it on |
 | — | [Ideation](IDEATION.md) | the research and ideation the project started from |
 
 Conventions used throughout:
