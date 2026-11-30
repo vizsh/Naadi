@@ -17,8 +17,21 @@
 </p>
 
 <p align="center">
-  Built for <b></b>: <i>small factories lose production to breakdowns they cannot see coming.</i>
+  Built for the <b>GAVS Hackathon</b>: <i>small factories lose production to breakdowns they cannot see coming.</i>
 </p>
+
+<p align="center"><b>▶ Watch it present itself:</b> open the app with <code>/?film=1</code>. A three-minute film drives the real app, chapter by chapter, and ends on the same fortnight with and without NAADI. Add <code>&amp;loop=1</code> for a kiosk.</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screens/floor-inspect.png" alt="The digital twin in inspect mode: the motor housing turns x-ray, the drive-end bearing shows its balls, and the motor is exploded into labelled parts."><br><sub><b>The twin, opened up.</b> X-ray the motor, see the bearing NAADI flagged, explode it into parts.</sub></td>
+    <td width="50%"><img src="docs/assets/screens/repair-bench.png" alt="The repair bench: the motor's rotor drawn out onto a cloth, with the fan cowl, fan, drive-end shield, pulley, NAADI kit and bolts laid out in the order they came off."><br><sub><b>The repair, step by step.</b> The motor comes apart on a 3D bench, parts laid out in order, for the mistri.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screens/repair-inspect.png" alt="The old drive-end bearing on a V-block with its seal off: nine balls and a dark spall at the bottom of the outer race, outlined in vermilion."><br><sub><b>The evidence, in metal.</b> The old bearing drawn as predicted: a spall in the load zone. The mistri records what is really there.</sub></td>
+    <td width="50%"><img src="docs/assets/screens/waterfall.png" alt="The envelope waterfall: 56 cards' envelope spectra stacked in ink, the newest in vermilion at the front, with peaks rising at BPFO and its harmonics on dashed cursors."><br><sub><b>A fortnight of spectra.</b> The BPFO ridge rises out of the noise floor card by card.</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -83,7 +96,7 @@ npm run dev        # http://localhost:3000
 
 | Route | What to try |
 |---|---|
-| [`/?tour=1`](src/components/tour/Tour.tsx) | **Watch it run**: NAADI drives itself for two minutes (floor, replay, vibration view, case file, waterfall, agents, the owner's gate, cluster) with a cursor and a caption per step. Any key or click takes over. Also on the landing page. |
+| [`/?film=1`](src/components/tour/Tour.tsx) | **The film**: NAADI presents itself in six chapters (the shed, the warning, the evidence, the decision, the repair, beyond one shed), driving the real app between letterbox bars, and ends on the same fortnight with and without NAADI in numbers. `&loop=1` plays it on a loop for a kiosk. Any key or click takes over. Also on the landing page. |
 | [`/`](src/components/home/Overview.tsx) | Scroll: Loom 03's fortnight feeds through the reading head card by card, and every chapter's figure follows the card under the needles. Approve the repair at the end and the last card is punched. |
 | [`/floor`](src/app/floor/page.tsx) | Press **Replay the fortnight** and watch every chain punch itself card by card. Hover any card. Click a machine in 3D, in the record or in the *Every machine, now* tiles. Double-click a loom, then **Explode**. Switch to हिं or मरा. **Pair a phone**: scan the QR code with a phone, teach it a machine's normal, and its cards arrive on this floor over the server, live. |
 | [`/machine/L03`](src/components/case/CaseFile.tsx) | Drag the **replay** under the case head back to card 25 and forward again: the spectrum, the spall, the forecast, the ranked causes and the **3D envelope waterfall** (every card's spectrum stacked, the BPFO ridge rising on its cursors) all follow. Drag **Shaft speed** off 1,437 rpm and watch the cursors miss the peaks. Press **Now, demodulated** to hear the knock. Approve the repair. |
@@ -207,6 +220,7 @@ naadi/
 | [17 · Build brief: what a judge would find](docs/17-build-brief-judged.md) | The gaps a judge and an automated reviewer would find, what was taken from KarKhana AI, and the brief that closed them |
 | [18 · Devices and the API](docs/18-devices-and-api.md) | Pairing a phone, what a card carries, limits, storage, the simulator, trying it on a phone |
 | [19 · The repair, step by step](docs/19-guided-repair-brief.md) | Market research, the gap after the work order, and the brief for the 3D guided repair that learns from what it found |
+| [20 · The prototype that presents itself](docs/20-self-selling-film-brief.md) | The film: chapters, the before-and-after ending, kiosk mode |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
 
 ## Honesty notes

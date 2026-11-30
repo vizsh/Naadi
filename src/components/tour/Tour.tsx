@@ -14,16 +14,33 @@ import { getModel } from '@/lib/model';
 import { heroId, heroName } from '@/lib/model/setup';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon } from '@/components/shell/Icons';
+import { FilmFinale } from './FilmFinale';
+import { inr } from '@/lib/model/core';
+import { activeShed } from '@/lib/model/setup';
 
 const START = 'naadi:tour';
-if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tour') === '1') {
-  try { sessionStorage.setItem('naadi-tour', '1'); } catch { /* none */ }
+if (typeof window !== 'undefined') {
+  const q = new URLSearchParams(window.location.search);
+  try {
+    if (q.get('tour') === '1' || q.get('film') === '1') sessionStorage.setItem('naadi-tour', '1');
+    if (q.get('loop') === '1') sessionStorage.setItem('naadi-tour-loop', '1');
+  } catch { /* none */ }
 }
 
 /** The landing page's button. */
 export function WatchItRun() {
-  return <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event(START))}><Icon name="eye" />Watch it run · 2 min</button>;
+  return <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event(START))}><Icon name="play" />Watch the film · 3 min</button>;
 }
+
+/** The film's acts: a title card before the step at each index. */
+const CHAPTERS: Record<number, [string, string]> = {
+  1: ['The shed', 'Nine machines, one card every six hours each'],
+  2: ['The warning', 'A fortnight replayed in seconds'],
+  4: ['The evidence', 'Physics, not a black box'],
+  6: ['The decision', 'The agents prepare; the owner decides'],
+  8: ['The repair', 'From prediction to a spanner in hand'],
+  9: ['Beyond one shed', 'A town of sheds, and a phone at the machine'],
+};
 
 class Stopped extends Error {}
 interface Ctx {
@@ -155,10 +172,15 @@ export function Tour() {
   const [cap, setCap] = useState<{ title: string; body: string } | null>(null);
   const [cur, setCur] = useState<{ x: number; y: number; down: boolean } | null>(null);
   const [done, setDone] = useState(false);
+  const [card, setCard] = useState<{ n: number; title: string; sub: string } | null>(null);
+  const [loop, setLoop] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const panel = useRef<HTMLDivElement>(null);
 
-  const stop = useCallback(() => { abort.current?.abort(); abort.current = null; setOn(false); setCur(null); setCap(null); }, []);
+  const startRef = useRef<() => Promise<void>>(async () => {});
+  const loopRef = useRef(false);
+  useEffect(() => { loopRef.current = loop; }, [loop]);
+  const stop = useCallback(() => { abort.current?.abort(); abort.current = null; setOn(false); setCur(null); setCap(null); setCard(null); setDone(false); }, []);
 
   const start = useCallback(async () => {
     abort.current?.abort();
@@ -214,27 +236,35 @@ export function Tour() {
     };
     const steps = STEPS();
     setTotal(steps.length);
+    const titleCard = async (n: number, title: string, sub: string, ms = 2300) => { live(); setCap(null); setCur(null); setCard({ n, title, sub }); await wait(reduced ? 1400 : ms); setCard(null); await wait(reduced ? 0 : 350); };
     try {
+      // the opening: whose shed, and what is about to happen, from the model
+      const m = getModel(), shed = activeShed();
+      await titleCard(0, `${shed.label}, a fortnight`, m.quiet ? 'Nothing is wearing. Watch NAADI stay quiet.' : `${heroName()} is ${m.loom.rul ? `about ${m.loom.rul.p50.toFixed(1)} days` : 'days'} from a breakdown that would cost ${inr(m.cost.unplanned)}. Nobody on the floor can hear it yet.`, 3600);
       for (let i = 0; i < steps.length; i++) {
         live();
         setStep(i);
+        const ch = CHAPTERS[i];
+        if (ch) await titleCard(Object.keys(CHAPTERS).map(Number).indexOf(i) + 1, ch[0], ch[1]);
         try { await steps[i].run(ctx); } catch (err) { if (err instanceof Stopped) throw err; /* a step that cannot run here is skipped */ }
       }
       setCur(null);
-      setCap({ title: 'That was NAADI', body: 'Every number came from the model running in this browser, on synthetic data labelled as such. Change the shed, the fault or the fortnight in the setup row and it all rebuilds.' });
+      setCap(null);
+      window.scrollTo({ top: 0 });
       setDone(true);
+      // a kiosk plays it again by itself
+      if (loopRef.current) { await wait(16000); setDone(false); void startRef.current(); }
     } catch { /* stopped by the visitor */ }
   }, [reduced, router]);
 
   // start from the landing button, the `naadi:tour` event, or `/?tour=1` (registered once; the
   // latest `start` is read through a ref, so a re-render cannot drop a queued start)
-  const startRef = useRef(start);
   useEffect(() => { startRef.current = start; }, [start]);
   useEffect(() => {
     const h = () => void startRef.current();
     window.addEventListener(START, h);
     let queued = false;
-    try { queued = sessionStorage.getItem('naadi-tour') === '1'; } catch { /* none */ }
+    try { queued = sessionStorage.getItem('naadi-tour') === '1'; if (sessionStorage.getItem('naadi-tour-loop') === '1') { loopRef.current = true; window.setTimeout(() => setLoop(true), 0); } } catch { /* none */ }
     // the flag is cleared only when the tour actually starts (an effect may run twice in development)
     const t = queued ? window.setTimeout(() => { try { sessionStorage.removeItem('naadi-tour'); } catch { /* none */ } h(); }, 1200) : 0;
     return () => { window.removeEventListener(START, h); window.clearTimeout(t); };
@@ -242,7 +272,7 @@ export function Tour() {
 
   // any key, click or touch outside the caption hands control back
   useEffect(() => {
-    if (!on || done) return;
+    if (!on || done || loop) return;
     const take = (e: Event) => { if (panel.current?.contains(e.target as Node)) return; if (e.isTrusted) stop(); };
     window.addEventListener('keydown', take, true);
     window.addEventListener('pointerdown', take, true);
@@ -254,13 +284,28 @@ export function Tour() {
       window.removeEventListener('wheel', take, true);
       window.removeEventListener('touchstart', take, true);
     };
-  }, [on, done, stop]);
+  }, [on, done, loop, stop]);
 
   useEffect(() => () => abort.current?.abort(), []);
 
   if (!on) return null;
+  if (done) return (
+    <div className="film-frame is-done">
+      <FilmFinale reduced={reduced} onAgain={() => void start()} onClose={stop} />
+    </div>
+  );
   return (
     <>
+      <div className="film-frame" aria-hidden="true"><span className="film-bar" /><span className="film-bar is-bottom" /></div>
+      <AnimatePresence>
+        {card && (
+          <motion.div key={card.title} className="film-card" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.45 }}>
+            {card.n > 0 && <motion.p className="mono" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.15 }}>Chapter {card.n}</motion.p>}
+            <motion.h2 initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.25, duration: reduced ? 0 : 0.6, ease: [0.2, 0, 0, 1] }}>{card.title}</motion.h2>
+            <motion.p className="film-card-sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : 0.6, duration: reduced ? 0 : 0.6 }}>{card.sub}</motion.p>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {cur && !reduced && (
         <motion.div className="tour-cursor" aria-hidden="true" initial={false}
           animate={{ x: cur.x, y: cur.y, scale: cur.down ? 0.86 : 1 }}
@@ -268,7 +313,7 @@ export function Tour() {
           <svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 2.5 20 11l-7.2 1.8L9.5 20z" fill="#17191c" stroke="#f9faf6" strokeWidth="1.4" strokeLinejoin="round" /></svg>
         </motion.div>
       )}
-      <div className="tour-panel" ref={panel} role="dialog" aria-modal="false" aria-label="NAADI demonstrating itself" aria-live="polite">
+      <div className={`tour-panel is-film${card ? ' is-hidden' : ''}`} ref={panel} role="dialog" aria-modal="false" aria-label="NAADI demonstrating itself" aria-live="polite">
         <div className="tour-progress" aria-hidden="true">{Array.from({ length: total }, (_, i) => <span key={i} className={i < step || done ? 'is-done' : i === step ? 'is-now' : ''} />)}</div>
         <AnimatePresence mode="wait" initial={false}>
           {cap && (
@@ -280,9 +325,7 @@ export function Tour() {
           )}
         </AnimatePresence>
         <div className="tour-actions">
-          {done
-            ? <><button type="button" className="btn primary" onClick={() => void start()}><Icon name="play" />Watch again</button><button type="button" className="btn" onClick={stop}>Close</button></>
-            : <><span className="tour-hint">Any key or click takes over</span><button type="button" className="btn" onClick={stop}><Icon name="stop" />Stop</button></>}
+          <span className="tour-hint">{loop ? 'Kiosk: plays on a loop' : 'Any key or click takes over'}</span><button type="button" className="btn" onClick={stop}><Icon name="stop" />Stop</button>
         </div>
       </div>
     </>
