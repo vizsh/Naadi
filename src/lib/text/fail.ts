@@ -19,6 +19,8 @@ const en = {
     saveAll: 'Save NAADI for offline',
     savingAll: (n: number, total: number) => `Saving for offline · ${n} of ${total} pages`,
     savedAll: 'All of NAADI is saved on this device',
+    shedLabel: 'The shed in 3D', kbdShed: 'Arrow keys move the view. The buttons beside it change the camera.',
+    benchLabel: 'The repair bench in 3D', kbdBench: 'Arrow keys move the view. The step buttons walk the repair.',
   },
 };
 export type FailText = typeof en;

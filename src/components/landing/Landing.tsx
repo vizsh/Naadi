@@ -39,7 +39,7 @@ const FEATURES = [
   { img: '/landing/floor-inspect.png', w: 2880, h: 1800, h3: 'Inside the motor', p: 'X-ray it, explode it, watch the balls cross the spall.', href: '/floor' },
   { img: '/landing/repair-bench.png', w: 1590, h: 870, h3: 'The repair, step by step', p: 'A 3D teardown for the mechanic that learns from what it finds.', href: '/repair' },
   { img: '/landing/agents-gate.png', w: 2880, h: 1800, h3: 'Agents, at the owner’s gate', p: 'Seven agents draft the order and hold the slot. Nothing is sent until the owner approves.', href: '/agents' },
-  { img: '/landing/repair-inspect.png', w: 1590, h: 870, h3: 'The fault simulator', p: 'Inject a fault, drag its severity, and watch and hear NAADI catch it.', href: '/simulate' },
+  { img: '/landing/simulate.png', w: 1542, h: 844, h3: 'The fault simulator', p: 'Inject a fault, drag its severity, and watch and hear NAADI catch it.', href: '/simulate' },
 ];
 
 // Each block rises once as it scrolls in, a step after the one before (CSS in hifi.css). The page

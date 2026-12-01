@@ -37,6 +37,8 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const [mode, setMode] = useState<TwinMode>('cards');
   const [perf, setPerf] = useState<TwinStats | null>(null);
   const [lost, setLost] = useState(false);
+  const Fk = useUi().fail;
+  const K = { label: Fk.shedLabel, hint: Fk.kbdShed };
   const [gen, setGen] = useState(0);
   const selectRef = useRef(onSelect);
   useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
@@ -131,7 +133,9 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
 
   return (
     <div className={`shed-wrap${inspecting ? ' is-inspecting' : ''}`}>
-      <div ref={host} className="shed" />
+      {/* focusable so the arrow keys can pan it; the hint shows on keyboard focus only */}
+      <div ref={host} className="shed kbd-frame" tabIndex={0} role="group" aria-label={K.label} aria-describedby="shed-kbd" />
+      <p id="shed-kbd" className="kbd-hint">{K.hint}</p>
       {lost && <Lost3d onReload={() => { setLost(false); setStatus('loading'); setGen((g) => g + 1); }} />}
       {children}
       <div className="shed-ui">

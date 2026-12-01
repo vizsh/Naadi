@@ -46,6 +46,7 @@ export function RepairBench() {
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [lost, setLost] = useState(false);
+  const Fk = useUi().fail;
   const [gen, setGen] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [found, setFound] = useState<FindingId | null>(null);
@@ -189,8 +190,9 @@ export function RepairBench() {
       <div className="rp-grid">
         <div className="region rp-stage-wrap">
           <div className="rp-stage">
-            <div ref={host} className="rp-canvas" onPointerMove={(e) => { if (e.buttons) return setHover(null); setHover(bench.current?.pick(e.clientX, e.clientY) ?? null); }} onPointerLeave={() => setHover(null)}
-              role="img" aria-label={`3D bench: ${step.title}. The parts this step works on are outlined.`} />
+            <p id="bench-kbd" className="kbd-hint">{Fk.kbdBench}</p>
+            <div ref={host} className="rp-canvas kbd-frame" tabIndex={0} aria-describedby="bench-kbd" onPointerMove={(e) => { if (e.buttons) return setHover(null); setHover(bench.current?.pick(e.clientX, e.clientY) ?? null); }} onPointerLeave={() => setHover(null)}
+              role="group" aria-label={`${Fk.benchLabel}: ${step.title}`} />
             {status === 'loading' && <p className="rp-note" role="status">{B.setting}</p>}
             {status === 'failed' && <p className="rp-note">{B.no3d}</p>}
             {lost && <Lost3d onReload={() => { setLost(false); setStatus('loading'); setGen((g) => g + 1); }} />}

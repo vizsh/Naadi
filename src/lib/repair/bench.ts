@@ -157,6 +157,8 @@ export class Bench {
     c.target.set(...camWide.target);
     c.enableDamping = !reduced;
     c.dampingFactor = 0.1;
+    // the arrow keys pan the bench when its frame has keyboard focus
+    c.listenToKeyEvents(host);
     c.minDistance = 0.25;
     c.maxDistance = 3.2;
     c.maxPolarAngle = 1.5;

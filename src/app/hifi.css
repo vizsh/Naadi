@@ -495,7 +495,10 @@ body:has(.landing) .backdrop { display: none; }
 /* the hero: the scene fills the screen; the words sit on a soft scrim, not in a box */
 .landing .flight { margin: 0; }
 .landing .flight-stage { top: 0; height: 100svh; }
-.landing .flight-stage::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(243, 244, 239, .96) 0%, rgba(243, 244, 239, .82) 30%, rgba(243, 244, 239, .2) 56%, rgba(243, 244, 239, 0) 70%); }
+/* the paper under the hero text: near-solid to the panel's right edge (measured in pixels, since the
+   panel is a fixed width), then clearing over 240 px to the shed. scripts/check-hero-contrast.mjs
+   holds every line at 4.5:1 or better over all four stages. */
+.landing .flight-stage::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(243, 244, 239, .97) 0, rgba(243, 244, 239, .93) calc(clamp(20px, 5vw, 88px) + min(620px, 100% - 40px)), rgba(243, 244, 239, 0) calc(clamp(20px, 5vw, 88px) + min(620px, 100% - 40px) + 240px)); }
 .landing .flight-panel { z-index: 2; left: clamp(20px, 5vw, 88px); top: 50%; bottom: auto; transform: translateY(-42%); width: min(620px, calc(100% - 40px)); padding: 0; background: transparent; box-shadow: none; }
 .landing .flight-chain, .landing .flight-hint { z-index: 2; }
 .ld-sec { width: min(1240px, calc(100% - 40px)); margin: 0 auto; padding: clamp(56px, 9vw, 120px) 0 0; }
@@ -760,3 +763,8 @@ body:has(.landing) .backdrop { display: none; }
 }
 @keyframes word-rise { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes cap-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------- 3D frames on the keyboard */
+.kbd-frame:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.kbd-hint { position: absolute; left: 12px; bottom: 12px; z-index: 4; margin: 0; padding: 6px 10px; background: var(--ink); color: var(--paper-hi); font-size: 13px; border-radius: 2px; opacity: 0; pointer-events: none; }
+.shed-wrap:has(.kbd-frame:focus-visible) .kbd-hint, .rp-stage:has(.kbd-frame:focus-visible) .kbd-hint { opacity: 1; }
