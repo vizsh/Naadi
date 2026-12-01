@@ -5,19 +5,21 @@ import { cardLabel } from '@/lib/model/core';
 import { asOf } from '@/lib/model/replay';
 import type { Machine } from '@/lib/model/shed';
 import { useT } from '@/lib/i18n';
+import { useUi } from '@/lib/ui-text';
 import { StatusIcon } from '@/components/shell/Icons';
 import { heroId } from '@/lib/model/setup';
 
 const FILL = { normal: '#E2E6DD', watch: 'var(--watch)', act: 'var(--act)', off: '#E9ECE4' } as const;
 
 export function MachineGrid({ machines, index, selected, onSelect }: { machines: Machine[]; index: number; selected: string; onSelect: (id: string) => void }) {
+  const Fl = useUi().floor;
   const { st } = useT();
   return (
     <div className="region machine-grid">
       <div className="region-head">
         <div>
-          <h2>Every machine, now</h2>
-          <p className="sub">The last twelve cards of each machine as of {cardLabel(index)}, and what NAADI would do about it.</p>
+          <h2>{Fl.gridH}</h2>
+          <p className="sub">{Fl.gridSub(cardLabel(index))}</p>
         </div>
       </div>
       <ul className="mg-tiles">

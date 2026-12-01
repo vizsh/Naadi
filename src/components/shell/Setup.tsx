@@ -9,6 +9,7 @@ import { useNaadi } from '@/lib/store';
 import { SHEDS, SHED_IDS, type ShedId } from '@/lib/model/sheds';
 import { DEFAULT_SETUP, FAULTS, FLOOR, KIT, ORDERS, POWER_LABEL, WEAR, isDefault, setActiveSetup, setupKey, setupToQuery, type FaultId, type Floor, type Kit, type Orders, type Power, type Wear } from '@/lib/model/setup';
 import { Icon } from './Icons';
+import { useUi } from '@/lib/ui-text';
 
 /** Sets the active setup before the pages render, and rebuilds them when it changes. */
 export function SetupScope({ children }: { children: React.ReactNode }) {
@@ -18,6 +19,7 @@ export function SetupScope({ children }: { children: React.ReactNode }) {
 }
 
 export function SetupBar() {
+  const Su = useUi().setup;
   const setup = useNaadi((s) => s.setup);
   const setSetup = useNaadi((s) => s.setSetup);
   const path = usePathname();
@@ -61,9 +63,9 @@ export function SetupBar() {
         <span className="chip">Demo setup</span>
         <p className="setup-summary"><strong>{summary[0]}</strong>{summary.slice(1).map((x) => <span key={x}> · {x}</span>)}{!isDefault(setup) && <span className="setup-seed"> · fortnight {setup.seed}</span>}</p>
         <div className="setup-actions">
-          <button type="button" className="btn setup-dice" onClick={() => setSetup({ seed: 1 + Math.floor(Math.random() * 2 ** 30) })}><Icon name="spark" />Another fortnight</button>
-          {!isDefault(setup) && <button type="button" className="btn-quiet" onClick={() => { if (setup.shed !== DEFAULT_SETUP.shed && path.startsWith('/machine/')) go(`/machine/${SHEDS[DEFAULT_SETUP.shed].hero}`, DEFAULT_SETUP); setSetup(DEFAULT_SETUP); }}>Back to the demo</button>}
-          <button type="button" className="btn primary setup-toggle" aria-expanded={open} aria-controls="setup-sheet" onClick={() => setOpen(!open)}>{open ? 'Done' : 'Change'}</button>
+          <button type="button" className="btn setup-dice" onClick={() => setSetup({ seed: 1 + Math.floor(Math.random() * 2 ** 30) })}><Icon name="spark" />{Su.another}</button>
+          {!isDefault(setup) && <button type="button" className="btn-quiet" onClick={() => { if (setup.shed !== DEFAULT_SETUP.shed && path.startsWith('/machine/')) go(`/machine/${SHEDS[DEFAULT_SETUP.shed].hero}`, DEFAULT_SETUP); setSetup(DEFAULT_SETUP); }}>{Su.back}</button>}
+          <button type="button" className="btn primary setup-toggle" aria-expanded={open} aria-controls="setup-sheet" onClick={() => setOpen(!open)}>{open ? Su.done : Su.change}</button>
         </div>
       </div>
       <motion.div id="setup-sheet" className="setup-sheet" initial={false} animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }} inert={!open}>
@@ -95,7 +97,7 @@ export function SetupBar() {
           {(Object.keys(KIT) as Kit[]).map((k) => <button key={k} type="button" aria-pressed={setup.kit === k} title={KIT[k].note} onClick={() => setSetup({ kit: k })}>{KIT[k].label}</button>)}
         </div>
       </div>
-      <span className="setup-note">{shed.about}. {isDefault(setup) ? 'The original demo.' : `Fortnight ${setup.seed}.`} Every reading is synthetic and rebuilt from these choices; the maths is the same.</span>
+      <span className="setup-note">{Su.note(shed.about, isDefault(setup), setup.seed)}</span>
     </div>
       </motion.div>
     </div>

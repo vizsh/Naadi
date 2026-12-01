@@ -18,6 +18,8 @@
     "lyzr:check": "tsx scripts/lyzr-check.ts",
     "test:ai": "tsx scripts/check-ai.ts",
     "check:touch": "node scripts/check-touch.mjs",
+    "check:i18n": "tsx scripts/check-i18n.ts",
+    "check:overflow": "node scripts/check-overflow.mjs",
     "demo:script": "tsx scripts/demo-script.ts",
     "demo:voice": "python scripts/demo-voice.py",
     "preview:static": "node design/serve.mjs",

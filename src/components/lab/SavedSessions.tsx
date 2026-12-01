@@ -6,6 +6,7 @@ import { getLabEngine } from '@/lib/lab/engine';
 import { currentSessionId, listSessions, onSessionsChanged, removeSession, resumeSession, type SessionSummary } from '@/lib/lab/sessions';
 import { useMounted } from '@/lib/hooks';
 import { Icon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 const FILL = { normal: '#E2E6DD', watch: 'var(--watch)', act: 'var(--act)' } as const;
 const when = (ms: number) => { const d = new Date(ms); return `${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`; };
@@ -13,6 +14,7 @@ const when = (ms: number) => { const d = new Date(ms); return `${d.toLocaleDateS
 export function SavedSessions({ watching }: { watching: boolean }) {
   const mounted = useMounted();
   const [rows, setRows] = useState<SessionSummary[] | null>(null);
+  const S = useUi().sessions;
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => {
     if (!mounted || typeof indexedDB === 'undefined') return;
@@ -28,12 +30,12 @@ export function SavedSessions({ watching }: { watching: boolean }) {
     <div className="region lab-saved">
       <div className="region-head">
         <div>
-          <h2>Saved on this device</h2>
-          <p className="sub">Every learned normal is kept with the cards it punched, in this browser only. Resume one to score the same machine again without learning: hold the phone in the same place.</p>
+          <h2>{S.h}</h2>
+          <p className="sub">{S.sub}</p>
         </div>
       </div>
-      {rows === null ? <p className="sub">Reading saved sessions…</p>
-        : rows.length === 0 ? <p className="sub">Nothing saved yet. Learn a machine&apos;s normal and its session is saved here, card by card.</p>
+      {rows === null ? <p className="sub">{S.reading}</p>
+        : rows.length === 0 ? <p className="sub">{S.empty}</p>
         : (
           <ul className="sessions">
             {rows.map((r) => (

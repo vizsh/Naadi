@@ -6,6 +6,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { getSender, type SendSnap } from '@/lib/pair/pair';
 import { useLab } from '@/lib/lab/live';
 import { Icon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 const KEY = 'naadi-pair-code';
 if (typeof window !== 'undefined') {
@@ -20,6 +21,7 @@ export function PairBanner() {
   const subscribe = useCallback((cb: () => void) => s.subscribe(cb), [s]);
   const snap = useSyncExternalStore(subscribe, () => s.snap, () => OFF);
   const phase = useLab((x) => x.phase, 'idle');
+  const P = useUi().pair;
 
   useEffect(() => {
     let code: string | null = null;
@@ -33,12 +35,12 @@ export function PairBanner() {
     <div className={`region pair-banner${snap.error ? ' is-err' : ''}`} role="status">
       <Icon name="phone" />
       <p>
-        {snap.on ? <><strong>Paired with a shed screen</strong> · code <span className="mono">{snap.id}</span> · </> : <strong>Not paired · </strong>}
+        {snap.on ? <><strong>{P.banner}</strong> · {P.bannerCode} <span className="mono">{snap.id}</span> · </> : <strong>Not paired · </strong>}
         {snap.error ? snap.error
-          : phase !== 'watching' ? 'Start the microphone and learn this machine’s normal; every card after that goes to the screen.'
-          : `${snap.sent} ${snap.sent === 1 ? 'card' : 'cards'} sent${snap.pending ? `, ${snap.pending} waiting` : ''}. Only the holes, distance and state leave the phone.`}
+          : phase !== 'watching' ? P.bannerWait
+          : P.bannerSent(snap.sent, snap.pending)}
       </p>
-      <button type="button" className="btn-quiet" onClick={unpair}>Unpair</button>
+      <button type="button" className="btn-quiet" onClick={unpair}>{P.unpair}</button>
     </div>
   );
 }

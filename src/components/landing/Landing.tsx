@@ -59,7 +59,7 @@ export function Landing() {
   return (
     <div className="landing" lang={lang}>
       <header className="ld-bar">
-        <Link href="/" className="ld-brand" aria-label="NAADI home"><span className="deva">नाडी</span> NAADI</Link>
+        <Link href="/" className="ld-brand" aria-label="NAADI home"><span className="deva">नाडी</span> <span className="ld-latin">NAADI</span></Link>
         <nav className="ld-nav" aria-label="On this page">
           <a href="#how">{L.how}</a><a href="#features">{L.inside}</a><a href="#results">{L.results}</a>
         </nav>

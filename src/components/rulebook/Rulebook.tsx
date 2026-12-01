@@ -6,10 +6,12 @@ import { play, stop } from '@/lib/audio/synth';
 import { useWidth } from '@/lib/hooks';
 import { hideTip, tipAt } from '@/lib/store';
 import { Icon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 const GRID = 'rgba(64,108,98,.11)', GRID_B = 'rgba(64,108,98,.26)';
 
 export function Rulebook() {
+  const Rb = useUi().rules;
   const [id, setId] = useState(RULES[0].id);
   const [playing, setPlaying] = useState<string | null>(null);
   const rule = RULES.find((r) => r.id === id)!;
@@ -23,8 +25,8 @@ export function Rulebook() {
   return (
     <section className="view-rules" aria-labelledby="rules-title">
       <div className="region rules-head">
-        <h1 id="rules-title">The rulebook</h1>
-        <p className="sub">Every fault NAADI can name: what it looks like in a spectrum, what it sounds like, which channels it punches, the evidence that moves it and what to do. Every diagnosis in the app cites one of these IDs.</p>
+        <h1 id="rules-title">{Rb.title}</h1>
+        <p className="sub">{Rb.sub}</p>
       </div>
       <div className="rules-grid">
         <nav className="region rules-index" aria-label="Rules">
@@ -63,7 +65,7 @@ export function Rulebook() {
               <ChannelCard channels={rule.channels} />
             </div>
             <div>
-              <h3>Evidence and its weight</h3>
+              <h3>{Rb.evidence}</h3>
               <ul className="rule-ev">
                 {rule.evidence.map(([e, lr]) => (
                   <li key={e}>
@@ -75,9 +77,9 @@ export function Rulebook() {
               </ul>
             </div>
           </div>
-          <h3>What to do</h3>
+          <h3>{Rb.todo}</h3>
           <p className="decision-text small">{rule.action}</p>
-          <p className="fine">Source: {rule.source}. Likelihood ratios are expert-set and will be updated by each shed&apos;s repair log.</p>
+          <p className="fine">{Rb.source(rule.source)}</p>
           </div>
         </article>
       </div>

@@ -19,6 +19,7 @@ import { Switch } from '@/components/shell/Switch';
 import { AgentStage } from './AgentStage';
 import type { AgentId } from '@/lib/agents3d/engine';
 import { OwnerNote } from './OwnerNote';
+import { useUi } from '@/lib/ui-text';
 import { activeBearing, activeFault, activeShed, heroId, heroName } from '@/lib/model/setup';
 import { DecisionLog } from '@/components/decide/DecisionLog';
 import DecryptedText from '@/components/bits/DecryptedText';
@@ -33,6 +34,7 @@ export function AgentConsole() {
 }
 
 function QuietRun() {
+  const A = useUi().agents;
   const model = getModel();
   const { st } = useT();
   const L = model.loom, holes = L.cards.reduce((n, c) => n + c.n, 0);
@@ -41,41 +43,41 @@ function QuietRun() {
     <section className="view-agents" aria-labelledby="agents-title">
       <div className="region agents-head">
         <div>
-          <h1 id="agents-title">Agents prepare. The owner decides.</h1>
-          <p className="sub">Seven roles, each allowed only certain tools. This fortnight only the Sentinel has work, and that is the result.</p>
+          <h1 id="agents-title">{A.title}</h1>
+          <p className="sub">{A.subQuiet}</p>
         </div>
         <div className="agents-badges">
-          <span className="badge"><b className="mono">1</b> tool call</span>
-          <span className="badge"><b className="mono">0</b> outward actions</span>
+          <span className="badge"><b className="mono">1</b> {A.toolCall}</span>
+          <span className="badge"><b className="mono">0</b> {A.outward}</span>
         </div>
       </div>
       <div className="region agents-reader">
         <div className="region-head"><div>
-          <h2>The run for {heroName()}</h2>
-          <p className="sub">The Sentinel scored card 56. Nothing on {heroName()} has left its normal, so nothing was handed on.</p>
+          <h2>{A.runFor(heroName())}</h2>
+          <p className="sub">{A.quietRun(heroName())}</p>
         </div></div>
         <div className="reader-row">
           <AgentStage active={null} from={null} done={['SE' as AgentId]} runKey={0} gateShut />
           <ol className="tape" aria-live="polite">
             <li><p><strong>Sentinel</strong> · <code>{'scoreCard(56, regime = "full load")'}</code></p>
-              <p>{L.now.n ? `${L.now.n} isolated hole${L.now.n === 1 ? '' : 's'}, within the 1% false-hole rate.` : 'Every channel inside its normal.'} Degradation {L.now.dS.toFixed(3)}, under the watch level. {holes} isolated hole{holes === 1 ? '' : 's'} in fourteen days; the change-point test never fired. Nothing for the Diagnostician, the Prognostician, the Planner or Procurement; nothing at the owner&apos;s gate.</p></li>
+              <p>{A.quietTape(A.nowHoles(L.now.n), L.now.dS.toFixed(3), holes)}</p></li>
           </ol>
         </div>
       </div>
       <div className="agents-grid">
         <aside className="region agents-queue">
-          <h2>Queue</h2>
-          <p className="sub">Ranked by what waiting could cost.</p>
+          <h2>{A.queue}</h2>
+          <p className="sub">{A.ranked}</p>
           <ol className="queue">
             {others.map((m) => (
               <li key={m.id}>
                 <StatusIcon state={m.now.state} />
-                <div><strong>{m.name}</strong><span>{m.prof ? `${m.prof.label} · ${st(m.now.state)}, watch only` : st(m.now.state)}</span></div>
+                <div><strong>{m.name}</strong><span>{m.prof ? `${m.prof.label} · ${st(m.now.state)}, ${A.watchOnly}` : st(m.now.state)}</span></div>
                 <Link className="link" href={`/machine/${m.id}`} aria-label={`Open ${m.name}'s record`}><Icon name="right" /></Link>
               </li>
             ))}
           </ol>
-          <p className="fine">Machines at watch get a note, never an outward action.</p>
+          <p className="fine">{A.noteOnly}</p>
         </aside>
       </div>
     </section>
@@ -83,6 +85,8 @@ function QuietRun() {
 }
 
 function AgentRun() {
+  const A = useUi().agents;
+  const X = useUi().decide;
   const model = getModel();
   const { scenario, setScenario, useNote, setUseNote, decision, decide } = useNaadi();
   const { lang, st } = useT();
@@ -148,13 +152,13 @@ function AgentRun() {
     <section className="view-agents" aria-labelledby="agents-title">
       <div className="region agents-head">
         <div>
-          <h1 id="agents-title">Agents prepare. The owner decides.</h1>
-          <p className="sub">Seven roles, each allowed only certain tools. Each agent stands where its job is. Press Run and a punched card travels every handoff: the agent that acts rises, its call prints on the tape with what it read and returned. Nothing leaves the shed until the owner opens the gate.</p>
+          <h1 id="agents-title">{A.title}</h1>
+          <p className="sub">{A.sub}</p>
         </div>
         <div className="agents-badges">
-          <span className="badge"><b className="mono">{steps.filter((s) => s.kind !== 'human').length}</b> tool calls</span>
-          <span className="badge"><b className="mono">0</b> numbers made up by a language model</span>
-          <span className="badge"><b className="mono">2</b> outward actions held at the gate</span>
+          <span className="badge"><b className="mono">{steps.filter((s) => s.kind !== 'human').length}</b> {A.toolCalls}</span>
+          <span className="badge"><b className="mono">0</b> {A.madeUp}</span>
+          <span className="badge"><b className="mono">2</b> {A.held}</span>
         </div>
       </div>
 
@@ -185,7 +189,7 @@ function AgentRun() {
           <ol className="tape" ref={tape} aria-live="polite">
             {!started && (
               <>
-                <li className="tape-empty">The run, before it runs: each call prints here in full as its agent acts, with what it read and what it returned.</li>
+                <li className="tape-empty">{A.ghost}</li>
                 {steps.map((s, i) => (
                   <li key={'ghost' + s.id + i} className={`tape-line tape--${s.kind} is-ghost`} aria-hidden="true">
                     <span className="tape-at mono">{s.at}</span>
@@ -218,8 +222,8 @@ function AgentRun() {
                 <span className="tape-at mono">--:--:--</span>
                 <span className="tape-mark mono" aria-hidden="true">OW</span>
                 <div className="tape-body">
-                  <p className="tape-call"><strong>Owner&apos;s gate</strong></p>
-                  <p className="tape-result">The WhatsApp to the dealer and the technician&apos;s hold are ready and held. Approve to release them to your phone; nothing is sent until you tap send there.</p>
+                  <p className="tape-call"><strong>{A.gate}</strong></p>
+                  <p className="tape-result">{A.gateHeld}</p>
                 </div>
               </li>
             )}
@@ -229,41 +233,41 @@ function AgentRun() {
 
       <div className="agents-grid">
         <aside className="region agents-queue">
-          <h2>Queue</h2>
-          <p className="sub">Ranked by what waiting could cost.</p>
+          <h2>{A.queue}</h2>
+          <p className="sub">{A.ranked}</p>
           <ol className="queue">
             {queue.map((m) => (
               <li key={m.id} className={m.id === heroId() ? 'is-on' : ''}>
                 <StatusIcon state={m.now.state} />
                 <div>
                   <strong>{m.name}</strong>
-                  <span>{m.id === heroId() ? `${model.post[0].name} · ${inr(run.cost.saving)} at stake` : `${m.prof!.label} · watch only`}</span>
+                  <span>{m.id === heroId() ? `${model.post[0].name} · ${A.atStake(inr(run.cost.saving))}` : `${m.prof!.label} · ${A.watchOnly}`}</span>
                 </div>
                 <Link className="link" href={`/machine/${m.id}`} aria-label={`Open ${m.name}'s record`}><Icon name="right" /></Link>
               </li>
             ))}
           </ol>
-          <p className="fine">{Object.keys(activeShed().others).map((id) => model.byId[id]?.name).filter(Boolean).join(' and ')} {Object.keys(activeShed().others).length === 1 ? 'is' : 'are'} at watch: the agents note their actions but propose nothing outward.</p>
+          <p className="fine">{A.others(Object.keys(activeShed().others).map((id) => model.byId[id]?.name).filter(Boolean).join(', '), Object.keys(activeShed().others).length)}</p>
         </aside>
 
         <div className="region agents-side">
-          <h2>What if…</h2>
-          <p className="sub">Change a fact; the agents run again with it, in front of you.</p>
+          <h2>{A.whatIf}</h2>
+          <p className="sub">{A.whatIfSub}</p>
           <div className="switches">
-            <Switch label="Thursday's power cut is on" detail={`The ${activeShed().noun} is idle 14:00–18:00 anyway`} on={scenario.powerCut} onChange={(v) => rerun({ scenario: { powerCut: v } })} />
-            <Switch label={`The dealer has ${activeFault().partShort} in stock`} detail="Otherwise the second dealer needs 3 days" on={scenario.partInStock} onChange={(v) => rerun({ scenario: { partInStock: v } })} />
-            <Switch label={`Count ${activeShed().note.who.split(' ')[0]}'s voice note`} detail="Weak evidence: likelihood ratio 1.8" on={useNote} onChange={(v) => rerun({ useNote: v })} />
+            <Switch label={A.cut} detail={A.cutD(activeShed().noun)} on={scenario.powerCut} onChange={(v) => rerun({ scenario: { powerCut: v } })} />
+            <Switch label={A.stock(activeFault().partShort)} detail={A.stockD} on={scenario.partInStock} onChange={(v) => rerun({ scenario: { partInStock: v } })} />
+            <Switch label={A.note(activeShed().note.who.split(' ')[0])} detail={A.noteD} on={useNote} onChange={(v) => rerun({ useNote: v })} />
           </div>
-          <h3>Repair windows</h3>
+          <h3>{A.windows}</h3>
           <CostWindows cost={run.cost} compact />
-          <p className="fine">Risk of failing before {best.when.split(',')[0]}: {pct(best.F)}.</p>
+          <p className="fine">{A.risk(best.when.split(',')[0], pct(best.F))}</p>
         </div>
 
         <div className="region agents-out">
-          <h2>Outbox</h2>
+          <h2>{A.outbox}</h2>
           <div className="draft">
-            <div className="draft-head"><Icon name="message" /> WhatsApp to {scenario.partInStock ? 'Laxmi Bearing House' : 'Shree Bearings, Kolhapur'} <span>{decision === 'approved' ? 'Ready to send' : 'Held'}</span></div>
-            <p>“Namaskar. Need {activeFault().bearing ? `2 × ${activeBearing().name} bearings` : activeFault().part} by {best.id === 'sun' ? 'Saturday evening' : 'Thursday 12:00'} for {activeShed().place}. Please confirm stock and rate.”</p>
+            <div className="draft-head"><Icon name="message" /> {A.to(scenario.partInStock ? 'Laxmi Bearing House' : 'Shree Bearings, Kolhapur')} <span>{decision === 'approved' ? A.ready : A.held2}</span></div>
+            <p>{X.order(activeFault().bearing ? `2 × ${activeBearing().name}` : activeFault().part, best.id === 'sun' ? X.satEve : X.thuNoon, activeShed().place)}</p>
           </div>
           <div className="draft">
             <div className="draft-head"><Icon name="person" /> Ramesh Patil, technician <span>{decision === 'approved' ? 'Booked' : 'Held'}</span></div>

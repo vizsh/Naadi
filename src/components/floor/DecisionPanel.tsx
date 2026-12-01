@@ -10,12 +10,14 @@ import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
 import { DecisionActions } from '@/components/decide/DecisionActions';
 import { Count } from '@/components/shell/Count';
+import { useUi } from '@/lib/ui-text';
 import { activeFault, activeShed, heroId, heroName } from '@/lib/model/setup';
 
 export function DecisionPanel({ model }: { model: NaadiModel }) {
   const index = useNaadi((s) => s.index);
   const select = useNaadi((s) => s.select);
   const { t, parts, st, lang } = useT();
+  const Pn = useUi().panel;
   const { cost } = model;
   const past = index < N_PAST - 1;
   const [a, b, c] = cost.best.id === 'thu' ? parts('dec').map((s) => s.replace('{hero}', heroName(lang))) : [`Repair ${heroName()}: `, cost.best.when, '.'];
@@ -44,10 +46,10 @@ export function DecisionPanel({ model }: { model: NaadiModel }) {
     return (
       <aside className="region decision" aria-labelledby="h-decision">
         <h2 id="h-decision">{t('h.decision')}</h2>
-        <p className="status-line"><StatusIcon state={L.now.state} /><strong>{st(L.now.state)}</strong><span>{heroName()} · nothing to act on</span></p>
-        <p className="decision-text">Nothing to repair. <strong>Keep running.</strong></p>
-        <p className="decision-cost">In fourteen days {heroName()} punched {holes} isolated hole{holes === 1 ? '' : 's'}, about what the false-hole rate predicts, and the change-point test never fired. With no change there is no forecast, no ranking of causes and no bill, and no draft waits for your approval.</p>
-        <Link className="link" href={`/machine/${heroId()}`}>Open {heroName()}&apos;s record<Icon name="right" /></Link>
+        <p className="status-line"><StatusIcon state={L.now.state} /><strong>{st(L.now.state)}</strong><span>{heroName(lang)} · {Pn.nothing}</span></p>
+        <p className="decision-text">{Pn.keep} <strong>{Pn.keepRun}</strong></p>
+        <p className="decision-cost">{Pn.quiet(heroName(lang), holes)}</p>
+        <Link className="link" href={`/machine/${heroId()}`}>{Pn.record(heroName(lang))}<Icon name="right" /></Link>
         {watch}
       </aside>
     );
@@ -55,7 +57,7 @@ export function DecisionPanel({ model }: { model: NaadiModel }) {
   return (
     <aside className={`region decision${past ? ' is-past' : ''}`} aria-labelledby="h-decision">
       <h2 id="h-decision">{t('h.decision')}</h2>
-      {past && <p className="past-note">Replaying card {index + 1}. The decision below is for card 56, now.</p>}
+      {past && <p className="past-note">{Pn.past(index + 1)}</p>}
       <p className="status-line"><StatusIcon state={model.loom.now.state} /><strong>{st(model.loom.now.state)}</strong><span>{heroName()} · {activeFault().where}</span></p>
       <p className="decision-text">{a}<strong>{b}</strong>{c}</p>
       <p className="decision-cost">

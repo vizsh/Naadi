@@ -16,11 +16,13 @@ import { ScrubBar } from './ScrubBar';
 import { DecisionPanel } from './DecisionPanel';
 import { MachineGrid } from './MachineGrid';
 import { DecisionDock } from './DecisionDock';
+import { useUi } from '@/lib/ui-text';
 
 export function FloorView() {
   const model = getModel();
   const { index, selected, decision, rpm, setIndex, select } = useNaadi();
   const { t, st } = useT();
+  const Fl = useUi().floor;
   const [table, setTable] = useState(false);
   const live = useFeedKind();
   const router = useRouter();
@@ -37,7 +39,7 @@ export function FloorView() {
           </div>
           <ul className="legend" aria-label="Legend">
             <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="#E2E6DD" /></svg>Normal card</li>
-            <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="#E2E6DD" /><circle cx="5" cy="5" r="2.6" fill="#17191C" /></svg>Hole: a channel left normal</li>
+            <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="#E2E6DD" /><circle cx="5" cy="5" r="2.6" fill="#17191C" /></svg>{Fl.hole}</li>
             <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="var(--watch)" /></svg>Watch</li>
             <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="var(--act)" /></svg>Act</li>
             <li><svg className="sw" viewBox="0 0 10 10"><defs><pattern id="lg-h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#E9ECE4" /><path d="M0 0v3" stroke="#9BA19A" strokeWidth="1" /></pattern></defs><rect width="10" height="10" fill="url(#lg-h)" /></svg>Machine off</li>
@@ -51,7 +53,7 @@ export function FloorView() {
         {table && (
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Machine state at card 56</caption>
+              <caption className="sr-only">{Fl.caption}</caption>
               <thead><tr><th>Machine</th><th>Now</th><th>Holes, last 4 cards</th><th className="num">Degradation</th><th>Reading</th></tr></thead>
               <tbody>
                 {model.machines.map((x) => {

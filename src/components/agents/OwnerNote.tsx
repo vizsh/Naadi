@@ -12,6 +12,7 @@ import { checkNumbers, ownerFacts, templateNote, type NarrateInput } from '@/lib
 import SAVED from '@/data/lyzr/notes.json';
 import { noteKey } from '@/lib/ai/prompts';
 import { Icon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 interface Phrased { key: string; text?: string; model?: string; numbers?: number; fallback?: string; unknown?: string[]; source?: 'lyzr' | 'claude' }
 interface Saved { text: string; at: string }
@@ -34,6 +35,7 @@ export function OwnerNote({ input }: { input: NarrateInput }) {
   const saved = (SAVED as Record<string, Saved>)[noteKey(setupKey(activeSetup()), input)];
   const savedOk = saved && checkNumbers(saved.text, facts).ok ? saved : null;
   const [providers, setProviders] = useState<string[] | null>(null);
+  const N = useUi().note;
   const [res, setRes] = useState<Phrased | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => {
@@ -65,20 +67,20 @@ export function OwnerNote({ input }: { input: NarrateInput }) {
       <div className="narrator-row">
         <span className={`narrator-src${live || savedOk ? ' is-model' : ''}`}>
           {live
-            ? <><Icon name="spark" />Phrased just now by {NAME[live.source ?? 'claude']} from the facts · all {live.numbers} numbers checked against them</>
+            ? <><Icon name="spark" />{N.live(NAME[live.source ?? 'claude'], live.numbers ?? 0)}</>
             : savedOk
-              ? <><Icon name="spark" />Phrased by a Lyzr agent on {new Date(savedOk.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, saved with the app · numbers checked against the facts</>
-              : reason ? <>Template · {first ? NAME[first] : 'the model'} was not used: {reason}</> : <>Template</>}
+              ? <><Icon name="spark" />{N.saved(new Date(savedOk.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}</>
+              : reason ? <>{N.notUsed(first ? NAME[first] : 'the model', reason)}</> : <>{N.template}</>}
         </span>
         {!!providers?.length && (
           <button type="button" className="btn-quiet" disabled={busy === key} onClick={ask}>
-            {busy === key ? `Asking ${NAME[first!]}…` : live ? 'Phrase it again' : `Phrase live with ${first === 'lyzr' ? 'Lyzr' : 'Claude'}`}
+            {busy === key ? N.asking(NAME[first!]) : live ? N.again : N.live2(first === 'lyzr' ? 'Lyzr' : 'Claude')}
           </button>
         )}
       </div>
-      {providers && !providers.length && !savedOk && <p className="fine">With a Lyzr agent (LYZR_API_KEY, LYZR_AGENT_NOTE) or ANTHROPIC_API_KEY on the server, a language model can phrase this note in the owner&apos;s language. It receives only the facts below and may not change a number.</p>}
+      {providers && !providers.length && !savedOk && <p className="fine">{N.noKey}</p>}
       <details className="facts">
-        <summary>The facts the note is written from</summary>
+        <summary>{N.facts}</summary>
         <dl>
           {Object.entries(facts).map(([k, v]) => (
             <div key={k}><dt>{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</dt><dd>{Array.isArray(v) ? v.join(' · ') : v}</dd></div>

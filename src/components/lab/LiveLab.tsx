@@ -9,6 +9,7 @@ import { PairBanner } from './PairBanner';
 import { useMounted, useWidth } from '@/lib/hooks';
 import { useNaadi } from '@/lib/store';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 const FILL = { normal: '#E2E6DD', watch: 'var(--watch)', act: 'var(--act)' } as const;
 const EMPTY: Snapshot = { phase: 'idle', source: null, learnProgress: 0, d2: 0, threshold: 0, history: [], cards: [], changed: [], fault: false, level: -100, motion: null, error: null };
@@ -45,52 +46,55 @@ export function LiveLab() {
   const over = snap.phase === 'watching' && snap.d2 > snap.threshold;
   const last = snap.cards[snap.cards.length - 1];
   const state = snap.phase !== 'watching' ? null : last?.state ?? 'normal';
+  const L = useUi().lab;
+  // a blocked microphone gets its own line: the fix is in the browser, not in NAADI
+  const denied = !!snap.error && /NotAllowed|denied|permission/i.test(snap.error);
 
   return (
     <section className="view-lab" aria-labelledby="lab-title">
       <PairBanner />
       <div className="region lab-head">
         <div>
-          <h1 id="lab-title">Live Lab: your phone is the sensor</h1>
-          <p className="sub">Hold your phone or laptop against a running fan, motor or pump, or use the synthesised fan. NAADI learns that machine&apos;s normal in 20 seconds, then punches a card every two seconds. Audio is analysed in this tab and never leaves the device.</p>
+          <h1 id="lab-title">{L.title}</h1>
+          <p className="sub">{L.sub}</p>
         </div>
         <div className="lab-controls">
           <div className="actions">
-            <button type="button" className={`btn${snap.source === 'mic' ? ' primary' : ''}`} disabled={!ready} onClick={() => e?.start('mic')}><Icon name="mic" />Use the microphone</button>
-            <button type="button" className={`btn${snap.source === 'demo' ? ' primary' : ''}`} disabled={!ready} onClick={() => e?.start('demo')}><Icon name="speaker" />Use a synthesised fan</button>
-            {motionAvailable && <button type="button" className="btn" onClick={() => e?.enableMotion()}><Icon name="phone" />Add the motion sensor</button>}
+            <button type="button" className={`btn${snap.source === 'mic' ? ' primary' : ''}`} disabled={!ready} onClick={() => e?.start('mic')}><Icon name="mic" />{L.mic}</button>
+            <button type="button" className={`btn${snap.source === 'demo' ? ' primary' : ''}`} disabled={!ready} onClick={() => e?.start('demo')}><Icon name="speaker" />{L.synth}</button>
+            {motionAvailable && <button type="button" className="btn" onClick={() => e?.enableMotion()}><Icon name="phone" />{L.motion}</button>}
           </div>
           <div className="actions">
             <button type="button" className="btn" disabled={!live || snap.phase === 'learning'} onClick={() => e?.learn()}>
-              {snap.phase === 'learning' ? `Learning normal · ${Math.round(snap.learnProgress * 20)} s of 20` : snap.phase === 'watching' ? 'Learn normal again' : 'Learn normal · 20 s'}
+              {snap.phase === 'learning' ? L.learning(Math.round(snap.learnProgress * 20)) : snap.phase === 'watching' ? L.again : L.learn}
             </button>
             {snap.source === 'demo' && (
               <button type="button" className="btn" aria-pressed={snap.fault} disabled={snap.phase !== 'watching'} onClick={() => e?.setFault(!snap.fault)}>
-                <Icon name="wrench" />{snap.fault ? 'Remove the fault' : 'Add a bearing fault'}
+                <Icon name="wrench" />{snap.fault ? L.removeFault : L.addFault}
               </button>
             )}
-            {live && <button type="button" className="btn-quiet" onClick={stopLive}>Stop</button>}
+            {live && <button type="button" className="btn-quiet" onClick={stopLive}>{L.stop}</button>}
           </div>
           {snap.phase === 'watching' && (
             <div className="actions lab-floor">
               {onFloor ? (
                 <>
-                  <span className="done"><Icon name="check" /> On the shed floor as a tenth machine</span>
-                  <Link className="link" href="/floor">See it on the floor<Icon name="right" /></Link>
-                  <button type="button" className="btn-quiet" onClick={() => setOnFloor(false)}>Take it off</button>
+                  <span className="done"><Icon name="check" /> {L.onFloor}</span>
+                  <Link className="link" href="/floor">{L.seeFloor}<Icon name="right" /></Link>
+                  <button type="button" className="btn-quiet" onClick={() => setOnFloor(false)}>{L.takeOff}</button>
                 </>
               ) : (
-                <button type="button" className="btn primary" onClick={() => setOnFloor(true)}><Icon name="spark" />Put it on the shed floor</button>
+                <button type="button" className="btn primary" onClick={() => setOnFloor(true)}><Icon name="spark" />{L.putFloor}</button>
               )}
             </div>
           )}
         </div>
         <p className="lab-status" aria-live="polite">
-          {snap.error ? <>Could not open the microphone: {snap.error}. Try the synthesised fan.</>
-            : snap.phase === 'idle' ? <>Choose a sensor to begin.</>
-            : snap.phase === 'listening' ? <>Listening. Press <b>Learn normal</b> while the machine runs as it usually does.</>
-            : snap.phase === 'learning' ? <>Learning this machine&apos;s normal… keep it running as usual.</>
-            : <>{state && <StatusIcon state={state} />} Watching. A card is punched every two seconds{snap.source === 'demo' && !snap.fault ? '; now press Add a bearing fault' : ''}.{onFloor ? ' Its chain is also hanging on the shed floor; the sensor keeps listening until you stop it.' : ''}</>}
+          {snap.error ? (denied ? L.denied : L.noMic(snap.error))
+            : snap.phase === 'idle' ? L.choose
+            : snap.phase === 'listening' ? L.listening
+            : snap.phase === 'learning' ? L.learningNow
+            : <>{state && <StatusIcon state={state} />} {L.watching(snap.source === 'demo' && !snap.fault, onFloor)}</>}
         </p>
         {snap.phase === 'learning' && <div className="lab-progress" aria-hidden="true"><i style={{ width: `${snap.learnProgress * 100}%` }} /></div>}
       </div>
@@ -98,58 +102,58 @@ export function LiveLab() {
       <div className="lab-grid">
         <div className="region lab-spec">
           <div className="region-head">
-            <div><h2>Spectrum, live</h2><p className="sub">Log frequency, 60 Hz to 8 kHz. Ink is now; grey is the normal you taught it.</p></div>
-            <ul className="legend"><li><svg className="sw-line" viewBox="0 0 18 10"><path d="M0 5h18" stroke="#17191C" strokeWidth="2" /></svg>Now</li><li><svg className="sw-line" viewBox="0 0 18 10"><path d="M0 5h18" stroke="#80837B" strokeWidth="2" /></svg>Your normal</li></ul>
+            <div><h2>{L.specH}</h2><p className="sub">{L.specSub}</p></div>
+            <ul className="legend"><li><svg className="sw-line" viewBox="0 0 18 10"><path d="M0 5h18" stroke="#17191C" strokeWidth="2" /></svg>{L.now}</li><li><svg className="sw-line" viewBox="0 0 18 10"><path d="M0 5h18" stroke="#80837B" strokeWidth="2" /></svg>{L.yourNormal}</li></ul>
           </div>
           <div className="lab-canvas-wrap">
-            <canvas ref={spec} className="lab-canvas" aria-label="Live spectrum" />
+            <canvas ref={spec} className="lab-canvas" aria-label={L.specAria} />
             {snap.phase === 'idle' && (
               <ol className="lab-idle">
-                <li><b>1</b><span><strong>Choose a sensor.</strong> Your microphone held against a running fan, motor or pump, or the synthesised fan if the room is silent.</span></li>
-                <li><b>2</b><span><strong>Learn normal for 20 seconds.</strong> 400 frames of 21 features; NAADI fits a mean, a shrunk covariance and a threshold from your own machine.</span></li>
-                <li><b>3</b><span><strong>Watch the cards.</strong> One every two seconds. Touch the fan guard, or add a bearing fault, and holes punch as the distance crosses its threshold.</span></li>
+                <li><b>1</b><span><strong>{L.s1}</strong> {L.s1p}</span></li>
+                <li><b>2</b><span><strong>{L.s2}</strong> {L.s2p}</span></li>
+                <li><b>3</b><span><strong>{L.s3}</strong> {L.s3p}</span></li>
               </ol>
             )}
             <div className="lab-ticks" aria-hidden="true">{[100, 200, 500, 1000, 2000, 5000].map((f) => <span key={f} style={{ left: `${(Math.log(f / 60) / Math.log(8000 / 60)) * 100}%` }}>{hz(f)}</span>)}</div>
           </div>
         </div>
         <div className="region lab-score">
-          <h2>How unusual</h2>
-          <p className="sub">Mahalanobis distance of every frame from your normal, against a threshold set by that normal.</p>
+          <h2>{L.unusual}</h2>
+          <p className="sub">{L.unusualSub}</p>
           <div className={`lab-meter${over ? ' is-over' : ''}`}>
             <span className="lab-d2">{snap.phase === 'watching' ? snap.d2.toFixed(1) : '—'}</span>
-            <span className="lab-thr">threshold {snap.phase === 'watching' ? snap.threshold.toFixed(1) : '—'}</span>
-            {state && <span className="lab-state"><StatusIcon state={state} />{state === 'act' ? 'Act' : state === 'watch' ? 'Watch' : 'Normal'}</span>}
+            <span className="lab-thr">{L.threshold} {snap.phase === 'watching' ? snap.threshold.toFixed(1) : '—'}</span>
+            {state && <span className="lab-state"><StatusIcon state={state} />{L.state[state]}</span>}
           </div>
           <ScoreHistory history={snap.history} threshold={snap.threshold} />
-          {snap.phase !== 'watching' && <p className="fine">Each frame becomes 21 numbers, standardised against your normal: <i>D² = zᵀ Σ̂⁻¹ z</i>, with Σ̂ shrunk toward the identity by Ledoit–Wolf. The threshold is 1.25 × the 99.5th percentile of your own normal frames, so it is set by your machine, not by us.</p>}
-          {snap.phase === 'watching' && e && <p className="fine">Fitted on 400 frames: 21 features, Ledoit–Wolf shrinkage α = {e.lw.toFixed(2)}. Threshold = 1.25 × the 99.5th percentile of your own normal.</p>}
-          {snap.motion && <p className="fine">Motion sensor: {snap.motion.rms.toFixed(3)} m/s² RMS, strongest at {snap.motion.hz.toFixed(1)} Hz.</p>}
+          {snap.phase !== 'watching' && <p className="fine">{L.mathPre} <i>D² = zᵀ Σ̂⁻¹ z</i>{L.mathPost}</p>}
+          {snap.phase === 'watching' && e && <p className="fine">{L.fitted(e.lw.toFixed(2))}</p>}
+          {snap.motion && <p className="fine">{L.motionLine(snap.motion.rms.toFixed(3), snap.motion.hz.toFixed(1))}</p>}
         </div>
         <div className="region lab-fall">
-          <h2>Waterfall</h2>
-          <p className="sub">Time runs right to left; darker means louder at that frequency.</p>
+          <h2>{L.fall}</h2>
+          <p className="sub">{L.fallSub}</p>
           <div className="lab-fall-wrap">
-            <canvas ref={fall} className="lab-canvas lab-canvas--fall" aria-label="Spectrogram waterfall" />
-            {snap.phase === 'idle' && <p className="lab-fall-idle">The waterfall scrolls here once a sensor is on: each column is one frame, darker where that frequency is louder. A bearing knock shows as a dark band near 3 kHz.</p>}
+            <canvas ref={fall} className="lab-canvas lab-canvas--fall" aria-label={L.fallAria} />
+            {snap.phase === 'idle' && <p className="lab-fall-idle">{L.fallIdle}</p>}
           </div>
         </div>
         <div className="region lab-cards">
-          <h2>Cards, punched live</h2>
-          <p className="sub">One card every two seconds. A hole when a channel stays more than 3.5 standard deviations from your normal for 30% of the card.</p>
+          <h2>{L.cards}</h2>
+          <p className="sub">{L.cardsSub}</p>
           <LiveCards snap={snap} />
         </div>
         <div className="region lab-changed">
-          <h2>What changed</h2>
+          <h2>{L.changed}</h2>
           {snap.phase !== 'watching' ? (
             <>
-              <p className="sub">Once it knows your normal, the bands that moved most show here. Until then, what the eight hole positions on each card mean:</p>
+              <p className="sub">{L.changedIdle}</p>
               <dl className="lab-gloss">
-                {[['Level', 'overall loudness'], ['Impulse', 'crest and kurtosis: knocks and impacts'], ['Low', '60–200 Hz: unbalance, looseness'], ['Low-mid', '200–600 Hz: blade pass, belts'], ['Mid', '0.6–2 kHz: gears, hum harmonics'], ['High', '2–8 kHz: bearings, cavitation, rubbing'], ['Tonality', 'flatness: a tone rising out of noise'], ['Brightness', 'spectral centroid moving up or down']].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
+                {L.gloss.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
               </dl>
             </>
           )
-            : snap.changed.length === 0 ? <p className="sub">Nothing has moved more than 3 dB from normal.</p>
+            : snap.changed.length === 0 ? <p className="sub">{L.noChange}</p>
             : (
               <ul className="changed">
                 {snap.changed.map((c) => (

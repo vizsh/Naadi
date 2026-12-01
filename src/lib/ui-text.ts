@@ -5,8 +5,16 @@
 // part names come from the model and are dropped in through {placeholders}.
 import { useNaadi } from './store';
 import type { Lang } from './model/core';
+import { OWNER } from './text/owner';
+import { WORK } from './text/work';
+import { CASE } from './text/case';
+import { CASE2 } from './text/case2';
+import { STORY } from './text/story';
+import { LAB } from './text/lab';
+import { ANALYSE } from './text/analyse';
+import { MODEL } from './text/model';
 
-const en = {
+const en0 = {
   landing: {
     how: 'How it works', inside: 'Inside', results: 'Results', watch: 'Watch the demo', open: 'Open the app',
     heroH: (noun: string, quiet: boolean) => (quiet ? `Your ${noun} is fine, and NAADI says so.` : `Your ${noun} has been telling you for weeks.`),
@@ -63,9 +71,9 @@ const en = {
   ask: { button: 'Ask NAADI', title: 'Ask NAADI', sub: 'Answers only from NAADI’s rulebook, procedures and this machine’s facts.', close: 'Close', ask: 'Ask', reading: 'Reading NAADI’s documents…', from: (n: number) => `From ${n} ${n === 1 ? 'passage' : 'passages'}`, checked: 'numbers checked', saved: 'Answered by a Lyzr agent, saved with the app', lyzr: 'Answered just now by a Lyzr agent', offline: 'From NAADI’s documents (no model)' },
   faults: { or: 'Bearing outer-race defect', ir: 'Bearing inner-race defect', lub: 'Lubrication starvation', unb: 'Unbalance', aln: 'Belt or shaft misalignment', lsn: 'Mechanical looseness', none: 'Nothing: a healthy fortnight' } as Record<string, string>,
 };
-export type UiText = typeof en;
+type Base = typeof en0;
 
-const hi: UiText = {
+const hi0: Base = {
   landing: {
     how: 'यह कैसे काम करता है', inside: 'अंदर', results: 'नतीजे', watch: 'डेमो देखें', open: 'ऐप खोलें',
     heroH: (noun, quiet) => (quiet ? 'आपकी मशीनें ठीक हैं, और नाडी यही बताता है।' : `आपका ${noun === 'loom' ? 'लूम' : noun === 'chakki' ? 'चक्की' : 'पंप'} हफ़्तों से आपको बता रहा है।`),
@@ -123,7 +131,7 @@ const hi: UiText = {
   faults: { or: 'बेयरिंग आउटर रेस ख़राबी', ir: 'बेयरिंग इनर रेस ख़राबी', lub: 'ग्रीस की कमी', unb: 'असंतुलन', aln: 'बेल्ट या शाफ़्ट का टेढ़ापन', lsn: 'ढीलापन', none: 'कुछ नहीं: स्वस्थ पखवाड़ा' },
 };
 
-const mr: UiText = {
+const mr0: Base = {
   landing: {
     how: 'हे कसे चालते', inside: 'आत', results: 'परिणाम', watch: 'डेमो पाहा', open: 'ॲप उघडा',
     heroH: (noun, quiet) => (quiet ? 'तुमच्या मशीन ठीक आहेत, आणि नाडी तेच सांगते.' : `तुमचा ${noun === 'loom' ? 'लूम' : noun === 'chakki' ? 'चक्की' : 'पंप'} आठवड्यांपासून तुम्हाला सांगत आहे.`),
@@ -180,6 +188,12 @@ const mr: UiText = {
   ask: { button: 'नाडीला विचारा', title: 'नाडीला विचारा', sub: 'उत्तरे फक्त नाडीच्या नियमावली, पद्धती आणि या मशीनच्या तथ्यांतून.', close: 'बंद', ask: 'विचारा', reading: 'नाडीची कागदपत्रे वाचत आहे…', from: (n) => `${n} उताऱ्यांतून`, checked: 'आकडे तपासले', saved: 'Lyzr एजंटचे उत्तर, ॲपमध्ये जतन', lyzr: 'आत्ताच Lyzr एजंटचे उत्तर', offline: 'नाडीच्या कागदपत्रांतून (मॉडेलशिवाय)' },
   faults: { or: 'बेअरिंग आउटर रेस बिघाड', ir: 'बेअरिंग इनर रेस बिघाड', lub: 'ग्रीसची कमतरता', unb: 'असंतुलन', aln: 'बेल्ट किंवा शाफ्टचा वाकडेपणा', lsn: 'सैलपणा', none: 'काहीच नाही: निरोगी पंधरवडा' },
 };
+
+// each surface's section is composed in, so the whole shape stays one type per language
+const en = { ...en0, ...OWNER.en, ...WORK.en, ...CASE.en, ...CASE2.en, ...STORY.en, ...LAB.en, ...ANALYSE.en, ...MODEL.en };
+export type UiText = typeof en;
+const hi: UiText = { ...hi0, ...OWNER.hi, ...WORK.hi, ...CASE.hi, ...CASE2.hi, ...STORY.hi, ...LAB.hi, ...ANALYSE.hi, ...MODEL.hi };
+const mr: UiText = { ...mr0, ...OWNER.mr, ...WORK.mr, ...CASE.mr, ...CASE2.mr, ...STORY.mr, ...LAB.mr, ...ANALYSE.mr, ...MODEL.mr };
 
 export const UI: Record<Lang, UiText> = { en, hi, mr };
 /** The interface text in the visitor's language. */

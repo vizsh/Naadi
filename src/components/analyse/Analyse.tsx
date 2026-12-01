@@ -11,6 +11,7 @@ import { BEARINGS, ENV_DF, HOLE_NAMES, type BearingSpec } from '@/lib/analyse/ds
 import { cardsFrom, isAudio, readSignal, stampOf } from '@/lib/analyse/ingest';
 import { SAMPLE, sampleRun, type SampleFault } from '@/lib/analyse/sample';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 import { hideTip, tipAt } from '@/lib/store';
 import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
@@ -129,13 +130,14 @@ export function Analyse() {
     setSource({ kind: 'sample', fault, label: `Synthetic run to failure: ${SAMPLE_LABEL[fault].toLowerCase()}` });
   };
   const textFiles = source?.kind === 'files' && source.files!.some((f) => !isAudio(f.name));
+  const A = useUi().an;
 
   return (
     <section className="view-analyse" aria-labelledby="an-title">
       <div className="region an-head">
         <div>
-          <h1 id="an-title">Run NAADI on your own recording</h1>
-          <p className="sub">The same pipeline as the demo, on real samples: it learns your machine&apos;s normal from the stretch you say was healthy, punches a card for every stretch after it, finds the change, forecasts when it reaches the level you would replace the part at, and reads the shaft and bearing tones to rank the causes. Every file is read and analysed in this tab; nothing is uploaded.</p>
+          <h1 id="an-title">{A.title}</h1>
+          <p className="sub">{A.sub}</p>
         </div>
       </div>
 
@@ -147,61 +149,61 @@ export function Analyse() {
           onDrop={(e) => { e.preventDefault(); setDrag(false); pickFiles(e.dataTransfer.files); }}
         >
           <input type="file" multiple className="sr-only" onChange={(e) => pickFiles(e.target.files)} />
-          <strong>Drop a recording, or a folder&apos;s worth of files</strong>
-          <span>One audio file (WAV, MP3, M4A, OGG, FLAC) is cut into cards. Several files are a card each, in name order: time stamps in the names (2004.02.12.10.32.39) set the time axis, as in the NASA IMS bearing set. Text files are read as numbers, one sample per line or in columns.</span>
-          <span className="btn"><Icon name="mic" />Choose files</span>
+          <strong>{A.drop}</strong>
+          <span>{A.dropSub}</span>
+          <span className="btn"><Icon name="mic" />{A.choose}</span>
         </label>
         <div className="region an-sample">
-          <h2>No recording to hand?</h2>
-          <p className="sub">A synthetic run to failure: an accelerometer on a 6205 bearing at 1,436 rpm, one second at 20 kHz every four hours, sixty cards, the fault starting at card {SAMPLE.onset + 1}.</p>
+          <h2>{A.noRec}</h2>
+          <p className="sub">{A.sample(SAMPLE.onset + 1)}</p>
           <div className="an-sample-buttons">
             {(Object.keys(SAMPLE_LABEL) as SampleFault[]).map((f) => (
               <button key={f} type="button" className="btn" aria-pressed={source?.fault === f} onClick={() => pickSample(f)}>{SAMPLE_LABEL[f]}</button>
             ))}
           </div>
-          <p className="fine">Synthetic, and labelled so wherever it is shown. The analysis that reads it is the real one.</p>
+          <p className="fine">{A.synthetic}</p>
         </div>
       </div>
 
       {source && (
         <div className="region an-settings">
           <div className="an-fields">
-            <h2>Reading</h2>
-            {source.kind === 'files' && source.files!.length === 1 && <Field label="Card length, seconds" value={cardSeconds} step={0.5} min={0.2} onChange={setCardSeconds} />}
-            {source.kind === 'files' && source.files!.length > 1 && <Field label="Time between files, seconds (when names carry no stamp)" value={spacing} step={60} min={1} onChange={setSpacing} />}
-            {textFiles && <Field label="Sample rate of text files, Hz" value={textRate} step={1000} min={100} onChange={setTextRate} />}
-            {textFiles && <Field label="Column (0 is the first)" value={column} step={1} min={0} onChange={setColumn} />}
-            <p className="fine">{source.label} · {feats.length ? `${feats.length} cards of ${duration(feats[0].seconds)} at ${(feats[0].sr / 1000).toFixed(1)} kHz` : 'reading…'}</p>
+            <h2>{A.reading}</h2>
+            {source.kind === 'files' && source.files!.length === 1 && <Field label={A.cardLen} value={cardSeconds} step={0.5} min={0.2} onChange={setCardSeconds} />}
+            {source.kind === 'files' && source.files!.length > 1 && <Field label={A.between} value={spacing} step={60} min={1} onChange={setSpacing} />}
+            {textFiles && <Field label={A.rate} value={textRate} step={1000} min={100} onChange={setTextRate} />}
+            {textFiles && <Field label={A.column} value={column} step={1} min={0} onChange={setColumn} />}
+            <p className="fine">{source.label} · {feats.length ? A.cardsOf(feats.length, duration(feats[0].seconds), (feats[0].sr / 1000).toFixed(1)) : A.readingNow}</p>
           </div>
           <div className="an-fields">
-            <h2>Judging</h2>
+            <h2>{A.judging}</h2>
             <label className="an-field">
-              <span>Healthy at the start: the first {healthyPct}% ({healthy} cards)</span>
+              <span>{A.healthy(healthyPct, healthy)}</span>
               <input type="range" min={10} max={70} step={1} value={healthyPct} onChange={(e) => setHealthyPct(Number(e.target.value))} />
             </label>
             <div className="an-row">
-              <Field label="Shaft speed, rpm" value={rpm} step={1} min={60} onChange={setRpm} />
-              <button type="button" className="btn-quiet" disabled={!feats.length} onClick={() => { const v = estimateRpm(feats, healthy); if (v) setRpm(v); }}>Estimate from the signal</button>
+              <Field label={A.rpm} value={rpm} step={1} min={60} onChange={setRpm} />
+              <button type="button" className="btn-quiet" disabled={!feats.length} onClick={() => { const v = estimateRpm(feats, healthy); if (v) setRpm(v); }}>{A.estimate}</button>
             </div>
             <label className="an-field">
-              <span>Drive-end bearing</span>
+              <span>{A.bearing}</span>
               <select value={bearingId} onChange={(e) => setBearingId(e.target.value)}>
                 {BEARINGS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-                <option value="custom">Another bearing…</option>
+                <option value="custom">{A.another}</option>
               </select>
             </label>
             {bearingId === 'custom' && (
               <div className="an-row">
-                <Field label="Balls" value={custom.n} step={1} min={3} onChange={(v) => setCustom({ ...custom, n: v })} />
-                <Field label="Ball ⌀ mm" value={custom.d} step={0.01} min={1} onChange={(v) => setCustom({ ...custom, d: v })} />
-                <Field label="Pitch ⌀ mm" value={custom.D} step={0.01} min={5} onChange={(v) => setCustom({ ...custom, D: v })} />
-                <Field label="Contact °" value={custom.phi} step={0.5} min={0} onChange={(v) => setCustom({ ...custom, phi: v })} />
+                <Field label={A.balls} value={custom.n} step={1} min={3} onChange={(v) => setCustom({ ...custom, n: v })} />
+                <Field label={A.ballD} value={custom.d} step={0.01} min={1} onChange={(v) => setCustom({ ...custom, d: v })} />
+                <Field label={A.pitchD} value={custom.D} step={0.01} min={5} onChange={(v) => setCustom({ ...custom, D: v })} />
+                <Field label={A.contact} value={custom.phi} step={0.5} min={0} onChange={(v) => setCustom({ ...custom, phi: v })} />
               </div>
             )}
-            <Field label="Replace at, × the edge of normal" value={replaceAt} step={1} min={2} onChange={setReplaceAt} />
+            <Field label={A.replaceAt} value={replaceAt} step={1} min={2} onChange={setReplaceAt} />
             {feats.length > 0 && (
               <label className="an-field">
-                <span>Read up to card {shown} of {feats.length}{shown < feats.length ? ': what NAADI knew then' : ''}</span>
+                <span>{A.upto(shown, feats.length)}</span>
                 <input type="range" min={Math.min(feats.length, healthy + 3)} max={feats.length} step={1} value={shown} onChange={(e) => setUpto(Number(e.target.value))} />
               </label>
             )}
@@ -211,11 +213,11 @@ export function Analyse() {
 
       {progress && (
         <div className="region an-progress" role="status">
-          <p>Reading card {progress.done} of {progress.total}…</p>
+          <p>{A.progress(progress.done, progress.total)}</p>
           <div className="lab-progress"><i style={{ width: `${(100 * progress.done) / Math.max(1, progress.total)}%` }} /></div>
         </div>
       )}
-      {error && <div className="region an-error" role="alert"><p><strong>Could not read that.</strong> {error}</p></div>}
+      {error && <div className="region an-error" role="alert"><p><strong>{A.cannot}</strong> {error}</p></div>}
 
       {result && !progress && <Results a={result} feats={feats} healthy={healthy} replaceAt={replaceAt} source={source!} />}
     </section>
@@ -240,14 +242,15 @@ function Field({ label, value, onChange, step = 1, min }: { label: string; value
 function Results({ a, feats, healthy, replaceAt, source }: { a: Assessment; feats: CardFeatures[]; healthy: number; replaceAt: number; source: Source }) {
   const last = a.cards[a.cards.length - 1];
   const top = a.ranked[0];
+  const A = useUi().an;
   const pastReplace = last.idx >= replaceAt;
   // a change with the last card back inside normal is still worth watching
   const state = !a.diagnosing ? 'normal' : last.state === 'normal' ? 'watch' : last.state;
   const headline = !a.diagnosing
-    ? 'Inside its normal: nothing to act on.'
-    : pastReplace ? `Past the replace-at level. Most likely ${top.name.toLowerCase()}.`
-    : a.rul ? `Reaches the replace-at level in about ${duration(a.rul.p50 * 86400)}. Most likely ${top.name.toLowerCase()}.`
-    : `Changed from normal. Most likely ${top.name.toLowerCase()}.`;
+    ? A.inside
+    : pastReplace ? A.past(top.name.toLowerCase())
+    : a.rul ? A.reaches(duration(a.rul.p50 * 86400), top.name.toLowerCase())
+    : A.changedFrom(top.name.toLowerCase());
   const download = () => {
     const report = {
       source: source.label, synthetic: source.kind === 'sample', healthyCards: healthy, replaceAt,
@@ -266,46 +269,46 @@ function Results({ a, feats, healthy, replaceAt, source }: { a: Assessment; feat
   return (
     <>
       <div className="region an-verdict">
-        <p className="status-line"><StatusIcon state={state} /><strong>{state[0].toUpperCase() + state.slice(1)}</strong><span>{last.name} · card {a.cards.length} of {feats.length}{source.kind === 'sample' ? ' · synthetic' : ''}</span></p>
+        <p className="status-line"><StatusIcon state={state} /><strong>{A.state[state]}</strong><span>{last.name} · {A.cardOf(a.cards.length, feats.length, source.kind === 'sample')}</span></p>
         <p className="decision-text">{headline}</p>
         <p className="sub">
-          Normal learned from {healthy} cards ({a.trainFrames} frames, shrinkage {a.normal.shrink.toFixed(2)}).{' '}
-          {a.ph ? `Change detected at card ${a.ph.alarm + 1} (${a.cards[a.ph.alarm].name}), ${duration(a.cards[a.cards.length - 1].t - a.cards[a.ph.alarm].t)} before the last card; wear began around card ${a.ph.onset + 1}.` : 'No change point after the healthy cards.'}{' '}
-          {a.rul && !pastReplace ? `Time to the replace-at level: P10 ${duration(a.rul.p10 * 86400)}, P50 ${duration(a.rul.p50 * 86400)}, P90 ${duration(a.rul.p90 * 86400)}.` : ''}
+          {A.learned(healthy, a.trainFrames, a.normal.shrink.toFixed(2))}{' '}
+          {a.ph ? A.change(a.ph.alarm + 1, a.cards[a.ph.alarm].name, duration(a.cards[a.cards.length - 1].t - a.cards[a.ph.alarm].t), a.ph.onset + 1) : A.noChange}{' '}
+          {a.rul && !pastReplace ? A.ttr(duration(a.rul.p10 * 86400), duration(a.rul.p50 * 86400), duration(a.rul.p90 * 86400)) : ''}
         </p>
-        <div className="actions"><button type="button" className="btn" onClick={download}><Icon name="table" />Download the report</button></div>
+        <div className="actions"><button type="button" className="btn" onClick={download}><Icon name="table" />{A.download}</button></div>
       </div>
       <div className="an-grid">
         <div className="region an-chain">
-          <h2>Card by card</h2>
-          <p className="sub">One column per card ({a.cards.length > 200 ? `grouped ${Math.ceil(a.cards.length / 200)} to a column, the worst shown` : 'oldest on the left'}). A hole marks a feature group that left this machine&apos;s normal on at least 30% of the card&apos;s frames.</p>
+          <h2>{A.chainH}</h2>
+          <p className="sub">{A.chainSub(a.cards.length > 200 ? Math.ceil(a.cards.length / 200) : 1)}</p>
           <Chain a={a} healthy={healthy} />
         </div>
         <div className="region an-trend">
-          <h2>Degradation and time to the replace-at level</h2>
-          <p className="sub">The distance from normal on a log scale: 1 is the edge of normal, {replaceAt} is where you said the part should be replaced. The bracket is the forecast&apos;s P10 to P90.</p>
+          <h2>{A.trendH}</h2>
+          <p className="sub">{A.trendSub(replaceAt)}</p>
           <Trend a={a} replaceAt={replaceAt} />
         </div>
         <div className="region an-env">
-          <h2>Envelope spectrum, last card</h2>
-          <p className="sub">The high band demodulated, against the mean of the healthy cards. Cursors at the shaft speed and at this bearing&apos;s defect frequencies.</p>
+          <h2>{A.envH}</h2>
+          <p className="sub">{A.envSub}</p>
           <EnvChart a={a} />
           <ToneTable a={a} />
         </div>
         <div className="region an-why">
-          <h2>{a.diagnosing ? 'Ranked causes' : 'Nothing to rank'}</h2>
+          <h2>{a.diagnosing ? A.ranked : A.nothingRank}</h2>
           {a.diagnosing ? (
             <>
-              <p className="sub">The rulebook&apos;s priors times each term&apos;s likelihood ratio, as in the demo. There is no worker&apos;s note or temperature here, only what the signal says.</p>
+              <p className="sub">{A.priors}</p>
               <Posterior rows={a.ranked} limit={5} />
-              {a.evidence.length ? <EvidenceList items={a.evidence} ids={a.evidence.map((e) => e.id)} compact /> : <p className="fine">No tone stands out yet; the ranking is the rulebook&apos;s prior.</p>}
+              {a.evidence.length ? <EvidenceList items={a.evidence} ids={a.evidence.map((e) => e.id)} compact /> : <p className="fine">{A.noTone}</p>}
             </>
-          ) : <p className="sub">No change point and no card at watch or act after the healthy ones, so nothing is diagnosed.</p>}
-          {a.changed.length > 0 && <p className="fine">What changed most on the last card: {a.changed.map((c) => `${Math.round(c.lo)}–${Math.round(c.hi)} Hz +${c.db.toFixed(1)} dB`).join(' · ')}.</p>}
-          <p className="fine">Not field-validated. Thresholds are the demo&apos;s; a real deployment tunes them on each shed&apos;s repair log. <Link className="link" href="/model">How far to trust it</Link></p>
+          ) : <p className="sub">{A.noDiag}</p>}
+          {a.changed.length > 0 && <p className="fine">{A.mostChanged(a.changed.map((c) => `${Math.round(c.lo)}–${Math.round(c.hi)} Hz +${c.db.toFixed(1)} dB`).join(' · '))}</p>}
+          <p className="fine">{A.notField} <Link className="link" href="/model">{A.trust}</Link></p>
         </div>
       </div>
-      <p className="fine an-foot">{feats.length} cards read in this tab. The threshold on the distance is {a.normal.threshold.toFixed(1)}, set from the healthy frames themselves for about one false alarm in two hundred.</p>
+      <p className="fine an-foot">{A.foot(feats.length, a.normal.threshold.toFixed(1))}</p>
     </>
   );
 }
@@ -454,18 +457,19 @@ function EnvChart({ a }: { a: Assessment }) {
 
 function ToneTable({ a }: { a: Assessment }) {
   const last = a.cards[a.cards.length - 1].tones, b = a.base, fr = a.rates.fr;
+  const A = useUi().an;
   const rows: [string, number, number, number][] = [
-    ['1× shaft (plain spectrum)', fr, last.x1, b.x1], ['2× shaft (plain spectrum)', 2 * fr, last.x2, b.x2],
-    ['BPFO (envelope)', a.rates.BPFO * fr, last.bpfo, b.bpfo], ['BPFI (envelope)', a.rates.BPFI * fr, last.bpfi, b.bpfi],
+    [A.tones[0], fr, last.x1, b.x1], [A.tones[1], 2 * fr, last.x2, b.x2],
+    [A.tones[2], a.rates.BPFO * fr, last.bpfo, b.bpfo], [A.tones[3], a.rates.BPFI * fr, last.bpfi, b.bpfi],
   ];
   return (
     <div className="table-wrap">
       <table>
-        <caption className="sr-only">Tone heights on the last card and on the healthy cards</caption>
-        <thead><tr><th>Tone</th><th className="num">Hz</th><th className="num">Last card, dB over floor</th><th className="num">Healthy, dB over floor</th></tr></thead>
+        <caption className="sr-only">{A.toneCap}</caption>
+        <thead><tr><th>{A.toneHead[0]}</th><th className="num">{A.toneHead[1]}</th><th className="num">{A.toneHead[2]}</th><th className="num">{A.toneHead[3]}</th></tr></thead>
         <tbody>{rows.map(([n, hz, now, base]) => <tr key={n}><td>{n}</td><td className="num">{hz.toFixed(1)}</td><td className="num">{now.toFixed(1)}</td><td className="num">{base.toFixed(1)}</td></tr>)}</tbody>
       </table>
-      <p className="fine">Defect rates for this bearing: BPFO {a.rates.BPFO.toFixed(3)}×, BPFI {a.rates.BPFI.toFixed(3)}×, BSF {a.rates.BSF.toFixed(3)}×, FTF {a.rates.FTF.toFixed(3)}× the shaft speed.</p>
+      <p className="fine">{A.rates(a.rates.BPFO.toFixed(3), a.rates.BPFI.toFixed(3), a.rates.BSF.toFixed(3), a.rates.FTF.toFixed(3))}</p>
     </div>
   );
 }

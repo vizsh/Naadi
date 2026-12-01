@@ -7,6 +7,7 @@ import { feedCardsNow, watchFeed, type FeedKind } from '@/lib/lab/live';
 import { useReducedMotion } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 import { activeShed } from '@/lib/model/setup';
 
 interface Props {
@@ -181,9 +182,12 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
       {status === 'loading' && <p className="shed-loading" role="status">Laying out the shed…</p>}
       {status === 'failed' && (
         <div className="shed-fallback">
-          <p><strong>The 3D shed needs WebGL.</strong> The card record above carries the same data, card for card.</p>
+          <p><No3d /></p>
         </div>
       )}
     </div>
   );
 }
+
+
+function No3d() { const F = useUi().floor; return <><strong>{F.no3d}</strong> {F.no3dP}</>; }

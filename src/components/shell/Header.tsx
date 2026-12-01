@@ -11,6 +11,7 @@ import { Icon, StatusIcon } from './Icons';
 import { stopLive, useLab, useFeedKind, useFeedCards } from '@/lib/lab/live';
 import { getFollower } from '@/lib/pair/pair';
 import { NetStatus } from './Offline';
+import { useUi } from '@/lib/ui-text';
 
 const LANGS: { id: Lang; label: string }[] = [
   { id: 'en', label: 'EN' },
@@ -24,6 +25,7 @@ function LiveChip({ onLab }: { onLab: boolean }) {
   const cards = useFeedCards(live);
   const state = cards[cards.length - 1]?.state ?? 'normal';
   const source = useLab((s) => s.source, null);
+  const Fl = useUi().floor;
   if (!live) return null;
   if (live === 'phone') return (
     <span className="live-chip">
@@ -35,7 +37,7 @@ function LiveChip({ onLab }: { onLab: boolean }) {
   return (
     <span className="live-chip">
       <StatusIcon state={state} size={13} />
-      {onLab ? <span>Live machine on the floor</span> : <Link href="/lab">Live · {source === 'mic' ? 'microphone' : 'synthesised fan'}</Link>}
+      {onLab ? <span>{Fl.liveChip}</span> : <Link href="/lab">Live · {source === 'mic' ? 'microphone' : 'synthesised fan'}</Link>}
       <button type="button" onClick={stopLive} aria-label="Stop the live machine and release the sensor">Stop</button>
     </span>
   );

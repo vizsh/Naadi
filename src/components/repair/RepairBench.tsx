@@ -26,6 +26,7 @@ const NOT_BEARING = 'Not a bearing job';
 const N0 = 20; // pseudo-repairs behind each prior: twenty repairs' worth of belief before this device's own
 
 export function RepairBench() {
+  const B = useUi().bench;
   const model = getModel();
   const fault = activeFault();
   const bearing = activeBearing();
@@ -125,9 +126,9 @@ export function RepairBench() {
   if (!proc) return (
     <section className="view-repair" aria-labelledby="rp-title">
       <div className="region rp-empty">
-        <h1 id="rp-title">Nothing to repair</h1>
-        <p className="sub">In this fortnight nothing on {heroName()} has left its normal, so there is no job to walk through. Choose a fault in the setup row to rehearse its repair.</p>
-        <Link className="link" href="/floor">Back to the shed floor<Icon name="right" /></Link>
+        <h1 id="rp-title">{B.nothingH}</h1>
+        <p className="sub">{B.nothingP(heroName())}</p>
+        <Link className="link" href="/floor">{B.backFloor}<Icon name="right" /></Link>
       </div>
     </section>
   );
@@ -181,8 +182,8 @@ export function RepairBench() {
           <div className="rp-stage">
             <div ref={host} className="rp-canvas" onPointerMove={(e) => { if (e.buttons) return setHover(null); setHover(bench.current?.pick(e.clientX, e.clientY) ?? null); }} onPointerLeave={() => setHover(null)}
               role="img" aria-label={`3D bench: ${step.title}. The parts this step works on are outlined.`} />
-            {status === 'loading' && <p className="rp-note" role="status">Setting out the bench…</p>}
-            {status === 'failed' && <p className="rp-note">3D is not available on this device. Every step is written out beside the bench.</p>}
+            {status === 'loading' && <p className="rp-note" role="status">{B.setting}</p>}
+            {status === 'failed' && <p className="rp-note">{B.no3d}</p>}
             {tag && hover && <div className="tag rp-tag" style={{ left: hover.x, top: hover.y }}><strong>{tag.name}</strong><span>{tag.detail}</span></div>}
             <p className="rp-chip mono">{R.stepOf(i + 1, steps.length)}</p>
             <p className="rp-hint">{R.hint}</p>
@@ -216,7 +217,7 @@ export function RepairBench() {
           {step.inspect && (
             <fieldset className="rp-found">
               <legend>{R.found}</legend>
-              <p className="fine">NAADI expects {predicted === 'outer' ? 'a pit or flaking on the outer race, in the load zone at the bottom' : predicted === 'inner' ? 'a pit or flaking on the inner race' : 'a dry, dark race with no grease film'}. Record what is there, not what was expected.</p>
+              <p className="fine">{B.expectLine(B.expects[predicted ?? 'dry'])}</p>
               {FINDINGS.map((f) => (
                 <label key={f.id} className="rp-radio"><input type="radio" name="found" value={f.id} checked={found === f.id} onChange={() => setFound(f.id)} />{R.findings[f.id] ?? f.label}</label>
               ))}
@@ -249,6 +250,7 @@ export function RepairBench() {
 
 /** The closed job: predicted against found, the seal, and what NAADI would learn. */
 function Closed({ rec, repairs }: { rec: RepairRecord; repairs: RepairRecord[] }) {
+  const B = useUi().bench;
   const sealed = repairs[repairs.length - 1];
   const rows = useMemo(() => {
     const rules = ['BRG-OR-01', 'BRG-IR-01', 'BRG-LUB-02'];
@@ -264,28 +266,28 @@ function Closed({ rec, repairs }: { rec: RepairRecord; repairs: RepairRecord[] }
     <div className="region rp-closed" role="status">
       <div className="rp-closed-head">
         <div>
-          <h2><Icon name="check" />Job closed and sealed</h2>
-          <p className="sub">{rec.job} on {rec.machineName}: {rec.minutes} min against an estimate of {rec.planned} min. NAADI predicted <b>{rec.fault}</b>{rec.found === NOT_BEARING ? '; the job was done as planned.' : <>; the mistri found <b>{rec.found.toLowerCase()}</b>{rec.size ? `, ${rec.size.toLowerCase()}` : ''}.</>}</p>
+          <h2><Icon name="check" />{B.closedH}</h2>
+          <p className="sub">{B.closedP(rec.job, rec.machineName, rec.minutes, rec.planned)}<b>{rec.fault}</b>{rec.found === NOT_BEARING ? B.asPlanned : <>{B.found}<b>{rec.found.toLowerCase()}</b>{rec.size ? `, ${rec.size.toLowerCase()}` : ''}.</>}</p>
         </div>
-        <p className={`rp-verdict${rec.matched ? ' is-match' : ''}`}>{rec.found === NOT_BEARING ? 'Done as planned' : rec.matched ? 'Prediction confirmed' : 'Prediction not confirmed'}</p>
+        <p className={`rp-verdict${rec.matched ? ' is-match' : ''}`}>{rec.found === NOT_BEARING ? B.verdict.planned : rec.matched ? B.verdict.yes : B.verdict.no}</p>
       </div>
       <div className="rp-closed-grid">
         <div>
-          <h3>What NAADI learns</h3>
-          <p className="fine">Each cause&apos;s prior, updated from the {n} {n === 1 ? 'repair' : 'repairs'} recorded on this device, counted on top of twenty repairs&apos; worth of the rulebook&apos;s own belief. Shown, not yet applied to the model: feeding repair records back into the diagnosis is on the roadmap.</p>
+          <h3>{B.learnsH}</h3>
+          <p className="fine">{B.learnsP(n)}</p>
           <table className="rp-learn">
-            <thead><tr><th>Cause</th><th className="num">Found</th><th className="num">Prior now</th><th className="num">After these repairs</th></tr></thead>
+            <thead><tr><th>{B.cols[0]}</th><th className="num">{B.cols[1]}</th><th className="num">{B.cols[2]}</th><th className="num">{B.cols[3]}</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.id}><td>{r.name} <span className="mono fine">{r.id}</span></td><td className="num">{r.c}</td><td className="num">{(r.before * 100).toFixed(1)}%</td><td className="num"><b>{(r.after * 100).toFixed(1)}%</b> {r.after > r.before + 1e-9 ? '▲' : r.after < r.before - 1e-9 ? '▼' : ''}</td></tr>)}</tbody>
           </table>
         </div>
         <div className="rp-next">
-          <h3>Next</h3>
-          <p>Teach NAADI the machine&apos;s new normal with the kit back on its mark. The first cards should come back clean.</p>
+          <h3>{B.nextH}</h3>
+          <p>{B.nextP}</p>
           <div className="actions">
-            <Link className="btn primary" href="/lab">Learn the new normal<Icon name="right" /></Link>
-            <Link className="btn" href="/floor">Back to the floor</Link>
+            <Link className="btn primary" href="/lab">{B.learnNew}<Icon name="right" /></Link>
+            <Link className="btn" href="/floor">{B.backFloor2}</Link>
           </div>
-          {sealed?.hash && <p className="fine">Sealed <span className="mono">#{sealed.hash.slice(0, 12)}</span> over the record before it.</p>}
+          {sealed?.hash && <p className="fine">{B.sealed} <span className="mono">#{sealed.hash.slice(0, 12)}</span> {B.overBefore}</p>}
         </div>
       </div>
     </div>
@@ -294,6 +296,7 @@ function Closed({ rec, repairs }: { rec: RepairRecord; repairs: RepairRecord[] }
 
 /** Every closed job on this device, sealed one onto the next. */
 function RepairLog({ repairs, clear }: { repairs: RepairRecord[]; clear: () => void }) {
+  const B = useUi().bench;
   const check = useMemo(() => verifyRecords(repairs), [repairs]);
   if (!repairs.length) return null;
   const download = () => {
@@ -307,8 +310,8 @@ function RepairLog({ repairs, clear }: { repairs: RepairRecord[]; clear: () => v
   return (
     <div className="region rp-log">
       <div className="region-head"><div>
-        <h2>Repair records on this device</h2>
-        <p className="sub">What each job found against what NAADI predicted. {check.ok ? `Chain verified: ${check.sealed} ${check.sealed === 1 ? 'record' : 'records'}, each sealed over the one before.` : `Broken at record ${(check.brokenAt ?? 0) + 1}: changed after it was written.`}</p>
+        <h2>{B.logH}</h2>
+        <p className="sub">{B.logP} {check.ok ? B.logOk(check.sealed) : B.logBroken((check.brokenAt ?? 0) + 1)}</p>
       </div></div>
       <ol className="rp-records">
         {[...repairs].reverse().map((r) => (

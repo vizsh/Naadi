@@ -15,6 +15,7 @@ import { useNaadi } from '@/lib/store';
 import { useReducedMotion } from '@/lib/hooks';
 import { Count } from '@/components/shell/Count';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 const SHAPE: Record<string, string> = {
   act: '<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="8" fill="#c8372a" stroke="#17191c" stroke-width="1.2"/></svg>',
@@ -46,6 +47,7 @@ export function Cluster() {
   const reduced = useReducedMotion();
   const setSetup = useNaadi((s) => s.setSetup);
   const router = useRouter();
+  const K = useUi().cluster;
 
   useEffect(() => {
     let gone = false;
@@ -98,22 +100,22 @@ export function Cluster() {
     <section className="view-cluster" aria-labelledby="cl-title">
       <div className="region cl-head">
         <div>
-          <h1 id="cl-title">{town.town}: {sheds.length} {SHEDS[shedId].label.toLowerCase()}s, one technician</h1>
-          <p className="sub">Every pin is a shed of its own, run through NAADI with its own fault or none, wear, power, floor, order book and sensor kit. The list is the technician&apos;s week: the sheds where waiting costs most come first. Change the kind of shed in the setup row to see another town. Sheds, positions and readings are synthetic.</p>
+          <h1 id="cl-title">{K.title(town.town, sheds.length, SHEDS[shedId].label.toLowerCase())}</h1>
+          <p className="sub">{K.sub}</p>
         </div>
         <dl className="cl-stats">
-          <div><dt>sheds to act on this week</dt><dd><Count className="num-xl" value={act} format={(v) => String(Math.round(v))} /></dd></div>
-          <div><dt>sheds to watch</dt><dd><Count className="num-xl" value={watch} format={(v) => String(Math.round(v))} /></dd></div>
-          <div><dt>saved if every repair goes into its best window</dt><dd><Count className="num-xl" value={stake} format={inr} /></dd></div>
+          <div><dt>{K.act}</dt><dd><Count className="num-xl" value={act} format={(v) => String(Math.round(v))} /></dd></div>
+          <div><dt>{K.watch}</dt><dd><Count className="num-xl" value={watch} format={(v) => String(Math.round(v))} /></dd></div>
+          <div><dt>{K.saved}</dt><dd><Count className="num-xl" value={stake} format={inr} /></dd></div>
         </dl>
       </div>
       <div className="cl-grid">
         <div className="region cl-map-wrap">
           <div className="cl-map" ref={host} aria-label={`Map of ${town.town} with ${sheds.length} sheds`} />
           {mapState === 'offline' && <OfflineMap sheds={sheds} sel={sel} onSel={setSel} />}
-          {mapState === 'loading' && <p className="cl-map-note" role="status">Loading the map of {town.town}…</p>}
+          {mapState === 'loading' && <p className="cl-map-note" role="status">{K.loading(town.town)}</p>}
           <ul className="legend cl-legend">
-            <li><StatusIcon state="act" />Act this week</li><li><StatusIcon state="watch" />Watch</li><li><StatusIcon state="normal" />Nothing to repair</li>
+            <li><StatusIcon state="act" />{K.legend[0]}</li><li><StatusIcon state="watch" />{K.legend[1]}</li><li><StatusIcon state="normal" />{K.legend[2]}</li>
             <li className="cl-credit">{mapState === 'offline' ? 'No map tiles without signal: positions drawn on paper.' : 'Map: OpenFreeMap, OpenStreetMap contributors.'}</li>
           </ul>
         </div>

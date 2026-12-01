@@ -630,7 +630,9 @@ body:has(.landing) .backdrop { display: none; }
 
 .ld-lang { margin-right: 6px; }
 .ld-lang button { min-height: 34px; }
-@media (max-width: 720px) { .ld-lang { display: none; } }
+/* on a phone the language switch stays: the owner may not read English. The brand drops its Latin name to make room. */
+@media (max-width: 720px) { .ld-lang { margin-right: 0; } .ld-lang button { min-width: 44px; padding: 0 8px; } }
+@media (max-width: 440px) { .ld-brand .ld-latin { display: none; } .ld-cta { gap: 8px; } .ld-cta .btn.primary { padding: 0 12px; } }
 
 /* Devanagari needs room above and below the line: the headline's word masks must not clip the matras */
 :is([lang="hi"], [lang="mr"]) .flight-h1 { line-height: 1.32; letter-spacing: -0.01em; }

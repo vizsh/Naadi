@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AgentAnchors, AgentId, AgentsEngine } from '@/lib/agents3d/engine';
 import { AGENTS } from '@/lib/agents3d/engine';
 import { useReducedMotion } from '@/lib/hooks';
+import { useUi } from '@/lib/ui-text';
 
 interface Props {
   active: AgentId | null;
@@ -81,7 +82,10 @@ export function AgentStage({ active, from, done, call, runKey, gateShut, onAppro
         </span>
       </div>
       {status === 'loading' && <p className="reader-note" role="status">Bringing the agents in…</p>}
-      {status === 'failed' && <p className="reader-note">The 3D agents need WebGL. The tape beside them carries every call and result.</p>}
+      {status === 'failed' && <p className="reader-note"><Agents3dNote /></p>}
     </div>
   );
 }
+
+
+function Agents3dNote() { return <>{useUi().floor.agents3d}</>; }

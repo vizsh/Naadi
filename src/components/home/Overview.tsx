@@ -16,6 +16,7 @@ import { planRun } from '@/lib/agents/pipeline';
 import { useMounted } from '@/lib/hooks';
 import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
+import { useUi } from '@/lib/ui-text';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { RecordColumn } from './RecordColumn';
 import { ChannelChain } from '@/components/case/ChannelChain';
@@ -45,7 +46,7 @@ export function Overview() {
   const { loom, cost } = model;
   const fault = activeFault();
   const shed = activeShed();
-  const N_WORD = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+  const S = useUi().story;
   const healthy = model.machines.filter((m) => !m.prof).length;
   const decision = useNaadi((s) => s.decision);
   const [k, setK] = useState(N_PAST - 1);
@@ -86,114 +87,114 @@ export function Overview() {
 
       <div className="story-chapters">
 
-        <Chapter ch={1} title="One card every six hours" lede={`Back to the start of the fortnight. Each card has eight hole positions, one for each thing NAADI measures. A hole means that channel left this ${shed.noun}'s own normal during those six hours. Watch and act paint the whole card.`}>
+        <Chapter ch={1} title={S.c1} lede={S.c1l(shed.noun)}>
           <BigCard k={kk} />
         </Chapter>
 
-        <Chapter ch={2} title="It learns normal without a single fault label" lede={`Nobody has a library of how this ${shed.noun} sounds before it fails. So each machine learns its own normal from weeks of ordinary running, per load, and only departures from that punch a hole.`}>
+        <Chapter ch={2} title={S.c2} lede={S.c2l(shed.noun)}>
           <div className="story-two">
             <LearnNormalFigure />
-            <p className="sub">The tail threshold is set for about one false hole per channel in a hundred cards. Over this fortnight the {N_WORD[healthy]?.toLowerCase() ?? healthy} healthy machines collected <b>{model.machines.filter((m) => !m.prof).map((m) => m.cards.reduce((s, c) => s + c.n, 0)).join(', ')}</b> isolated holes each, about what that rate predicts, and none of them counts as evidence.</p>
+            <p className="sub">{S.tail(healthy, model.machines.filter((m) => !m.prof).map((m) => m.cards.reduce((s, c) => s + c.n, 0)).join(', '))}</p>
           </div>
         </Chapter>
 
         {model.quiet ? (
           <>
-            <Chapter ch={3} k={[17, 40]} title="Fourteen days, nothing to catch" lede={`Every card on ${heroName()} stayed inside its own normal, or carried an isolated hole of the kind the false-hole rate predicts. The change-point test never fired, so nothing was forecast, ranked or priced.`}>
+            <Chapter ch={3} k={[17, 40]} title={S.q3} lede={S.q3l(heroName())}>
               <ChannelChain m={loom} approved={false} at={at} />
             </Chapter>
-            <Chapter ch={4} k={[40, 55]} title="Saying nothing is a result" lede={`A monitor that cries wolf gets switched off. ${heroName()} punched ${loom.cards.reduce((n, c) => n + c.n, 0)} isolated holes in 56 cards; the threshold is set for about one per channel in a hundred. NAADI raised nothing on it, and kept watching the rest of the shed.`}>
+            <Chapter ch={4} k={[40, 55]} title={S.q4} lede={S.q4l(heroName(), loom.cards.reduce((n, c) => n + c.n, 0))}>
               <ul className="watchlist">
                 {Object.keys(shed.others).map((id) => model.byId[id]).filter(Boolean).map((m) => (
                   <li key={m.id}>
                     <StatusIcon state={m.now.state} />
                     <Link href={`/machine/${m.id}`}>{m.name}</Link>
-                    <p>{m.prof ? `${m.prof.label}, ${Math.round((m.prof.p ?? 0) * 100)}% · ${m.prof.rule}. ${m.prof.action}` : 'Inside its normal.'}</p>
+                    <p>{m.prof ? `${m.prof.label}, ${Math.round((m.prof.p ?? 0) * 100)}% · ${m.prof.rule}. ${m.prof.action}` : S.inside}</p>
                   </li>
                 ))}
               </ul>
-              <p className="fine">Choose a fault in the bar above to see the same shed when something does wear out.</p>
+              <p className="fine">{S.chooseFault}</p>
             </Chapter>
           </>
         ) : (
           <>
-            <Chapter ch={3} title={`Card ${loom.ph!.onset + 1}: wear begins. Card ${loom.ph!.alarm + 1}: NAADI notices`} lede="A change-point test watches the trend of the holes and the degradation index, not single cards. It flagged the change before anyone on the floor heard anything.">
+            <Chapter ch={3} title={S.c3(loom.ph!.onset + 1, loom.ph!.alarm + 1)} lede={S.c3l}>
           <ChannelChain m={loom} approved={decision === 'approved'} at={at} />
             </Chapter>
 
-            <Chapter ch={4} title={fault.bearing ? 'The envelope hears the bearing' : 'The spectrum hears the fault'} lede={`${fault.why} Card by card, that signature grows out of the floor${fault.family === 'bpfo' ? `, at ${(defectFactors().BPFO * model.measuredRpm / 60).toFixed(1)} Hz on this ${shed.noun}` : ''}.`}>
+            <Chapter ch={4} title={S.c4(!!fault.bearing)} lede={S.c4l(fault.why, fault.family === 'bpfo' ? (defectFactors().BPFO * model.measuredRpm / 60).toFixed(1) : '', shed.noun)}>
           <Spectrum spec={spectrumAt(loom, kk)} rpm={model.measuredRpm} callout={kk >= 24} />
             </Chapter>
 
-            <Chapter ch={5} title={at.rul ? `On card ${kk + 1}, about ${at.rul.p50.toFixed(1)} days left` : 'How long it has'} lede={`Once wear clears this ${shed.noun}'s normal band, its growth rate is fitted and two thousand simulated futures give the time to failure. Each card sharpens the forecast; the dotted line is what happened next.`}>
+            <Chapter ch={5} title={S.c5(kk + 1, at.rul ? at.rul.p50.toFixed(1) : null)} lede={S.c5l(shed.noun)}>
           <WearForecast m={loom} at={at} />
             </Chapter>
 
-            <Chapter ch={6} title="Why NAADI thinks it is the bearing" lede="Every rule in the rulebook carries a prior and a likelihood ratio for each kind of evidence. The ranking is plain Bayes, and every line cites its rule.">
+            <Chapter ch={6} title={S.c6} lede={S.c6l}>
           <div className="story-two">
             <Posterior rows={postAt(loom, kk)} limit={4} />
             <EvidenceList items={evidenceAt(loom, kk)} ids={evidenceAt(loom, kk).map((e) => e.id)} compact />
           </div>
             </Chapter>
 
-            <Chapter ch={7} title={fault.bearing ? 'Same bearing, two bills' : 'Same fault, two bills'} lede={`The ${fault.bearing ? 'bearing' : shed.noun} will fail either way. What it costs depends on whether anyone knew a week early, and on choosing a window when the ${shed.noun} is idle anyway.`}>
+            <Chapter ch={7} title={S.c7(!!fault.bearing)} lede={S.c7l(!!fault.bearing, shed.noun)}>
           <div className="story-two">
             <div className="receipts receipts--tight">
               <div className="receipt">
-                <p className="receipt-title">If it runs to failure</p>
+                <p className="receipt-title">{S.toFail}</p>
                 <dl>
-                  <dt>Lost output, 16 h × {inr(cost.perH)}</dt><dd>{inr(cost.parts.downtime)}</dd>
-                  <dt>Rush part, +60%</dt><dd>{inr(cost.parts.part)}</dd>
-                  <dt>Emergency call-out</dt><dd>{inr(cost.parts.callout)}</dd>
-                  <dt>Shaft or housing damage, 20% chance</dt><dd>{inr(cost.parts.secondary)}</dd>
+                  <dt>{S.lostH(inr(cost.perH))}</dt><dd>{inr(cost.parts.downtime)}</dd>
+                  <dt>{S.rush}</dt><dd>{inr(cost.parts.part)}</dd>
+                  <dt>{S.callout}</dt><dd>{inr(cost.parts.callout)}</dd>
+                  <dt>{S.damage}</dt><dd>{inr(cost.parts.secondary)}</dd>
                 </dl>
-                <p className="receipt-total"><span>Breakdown</span><b>{inr(cost.unplanned)}</b></p>
+                <p className="receipt-total"><span>{S.breakdown}</span><b>{inr(cost.unplanned)}</b></p>
               </div>
               <div className="receipt receipt--good">
-                <p className="receipt-title">Fixed in Thursday&apos;s power cut</p>
+                <p className="receipt-title">{S.fixed}</p>
                 <dl>
                   <dt>{fault.part[0].toUpperCase() + fault.part.slice(1)}</dt><dd>{inr(fault.price)}</dd>
-                  <dt>Technician, planned</dt><dd>{inr(fault.labour)}</dd>
-                  <dt>Lost output (idle anyway)</dt><dd>₹0</dd>
+                  <dt>{S.tech}</dt><dd>{inr(fault.labour)}</dd>
+                  <dt>{S.idle}</dt><dd>₹0</dd>
                 </dl>
-                <p className="receipt-total"><span>Planned</span><b>{inr(cost.best.E)}</b></p>
+                <p className="receipt-total"><span>{S.planned}</span><b>{inr(cost.best.E)}</b></p>
               </div>
             </div>
-            <div><CostWindows cost={cost} compact /><p className="fine">Chance of failing before Thursday: {pct(cost.best.F)}. Prices are this demo shed&apos;s.</p></div>
+            <div><CostWindows cost={cost} compact /><p className="fine">{S.chance(pct(cost.best.F))}</p></div>
           </div>
             </Chapter>
 
-            <Chapter ch={8} title="The agents prepare. You decide." lede="Seven agents call deterministic tools and draft the dealer's WhatsApp and the technician's hold. Both wait at your gate. Approve, and the repair card at the end of the chain is punched.">
+            <Chapter ch={8} title={S.c8} lede={S.c8l}>
           <AgentStrip />
           <div className="story-decide">
             <DecisionActions cost={cost} showFine={false} />
-            <Link className="link" href="/agents">Watch the agents work, live<Icon name="right" /></Link>
+            <Link className="link" href="/agents">{S.watchAgents}<Icon name="right" /></Link>
           </div>
             </Chapter>
 
           </>
         )}
 
-        <section className="story-end" aria-label="Ways in">
+        <section className="story-end" aria-label={S.ways}>
           <Link href="/floor" className="region door door--shed">
-            <h2>The shed</h2>
-            <p className="sub">{N_WORD[model.machines.length] ?? model.machines.length} machines, two weeks of cards, a 3D twin you can replay and x-ray.</p>
+            <h2>{S.shed}</h2>
+            <p className="sub">{S.shedSub(model.machines.length)}</p>
             <MiniRecord />
-            <span className="link">Open the shed<Icon name="right" /></span>
+            <span className="link">{S.openShed}<Icon name="right" /></span>
           </Link>
           <div className="region door">
-            <h2>Try it on a fan</h2>
-            <p className="sub">Scan with your phone, hold it to a running fan, teach it normal, then touch the fan.</p>
+            <h2>{S.fan}</h2>
+            <p className="sub">{S.fanSub}</p>
             <PhoneLink />
-            <Link className="link" href="/lab">Or open the Live Lab here<Icon name="right" /></Link>
+            <Link className="link" href="/lab">{S.labHere}<Icon name="right" /></Link>
           </div>
           <Link href="/model" className="region door">
-            <h2>How far to trust it</h2>
-            <p className="sub">240 simulated bearings run to failure in your browser: warning time, calibration, false alarms, rupees, and where the forecast breaks.</p>
-            <span className="link">Read the model card<Icon name="right" /></span>
+            <h2>{S.trust}</h2>
+            <p className="sub">{S.trustSub}</p>
+            <span className="link">{S.readCard}<Icon name="right" /></span>
           </Link>
           <footer className="foot">
-            <p>NAADI. Every reading, name and price in this demo is synthetic; the physics and maths that turn them into decisions run live in your browser. <a className="link" href="https://github.com/vizsh/Naadi"><Icon name="github" />Code and maths</a></p>
+            <p>{S.foot} <a className="link" href="https://github.com/vizsh/Naadi"><Icon name="github" />{S.code}</a></p>
           </footer>
         </section>
       </div>
@@ -216,6 +217,7 @@ function Chapter({ ch, k, title, lede, children }: { ch: number; k?: readonly [n
 /** The card under the head, large, with its eight positions named. */
 function BigCard({ k }: { k: number }) {
   const { st } = useT();
+  const S = useUi().story;
   const c = getModel().loom.cards[k];
   const fill = c.off ? PAINT.off : PAINT[c.state];
   return (
@@ -228,17 +230,18 @@ function BigCard({ k }: { k: number }) {
             <g key={ch.id}>
               {c.holes[j] ? <circle cx={x} cy="57" r="13" fill="#17191C" /> : <circle cx={x} cy="57" r="13" fill="none" stroke="#F9FAF6" strokeOpacity=".55" strokeDasharray="3 3" />}
               <text x={x} y="122" className="t-row" textAnchor="middle">{ch.short}</text>
-              <text x={x} y="140" className="t-cap" textAnchor="middle">{c.holes[j] ? 'left normal' : 'normal'}</text>
+              <text x={x} y="140" className="t-cap" textAnchor="middle">{c.holes[j] ? S.left : S.normal}</text>
             </g>
           );
         })}
       </svg>
-      <figcaption><StatusIcon state={c.off ? 'off' : c.state} /> <b>Card {k + 1}</b> · {cardLabel(k)} · {c.off ? 'machine off, not scored' : `${st(c.state)}, degradation ${c.dS.toFixed(3)}`}</figcaption>
+      <figcaption><StatusIcon state={c.off ? 'off' : c.state} /> <b>{S.card(k + 1)}</b> · {cardLabel(k)} · {c.off ? S.off : `${st(c.state)}, ${S.degr} ${c.dS.toFixed(3)}`}</figcaption>
     </figure>
   );
 }
 
 function LearnNormalFigure() {
+  const S = useUi().story;
   const pts = useMemo(() => {
     const r = mulberry32(5);
     return Array.from({ length: 90 }, () => { const a = gauss(r), b = gauss(r); return [a * 1.0 + b * 0.35, b * 0.62]; });
@@ -249,7 +252,7 @@ function LearnNormalFigure() {
       <ellipse cx={X(0)} cy={Y(0)} rx={2.9 * 40} ry={1.75 * 40} fill="none" stroke="#17191C" strokeDasharray="4 3" transform={`rotate(-12 ${X(0)} ${Y(0)})`} />
       {pts.map(([a, b], i) => <circle key={i} cx={X(a)} cy={Y(b)} r="2.6" fill="#6E7B86" />)}
       <circle cx={X(2.75)} cy={Y(1.8)} r="6" fill="#17191C" />
-      <text x={X(2.75) - 10} y={Y(1.8) - 10} className="t-cap" textAnchor="end">outside normal: a hole</text>
+      <text x={X(2.75) - 10} y={Y(1.8) - 10} className="t-cap" textAnchor="end">{S.outside}</text>
     </svg>
   );
 }

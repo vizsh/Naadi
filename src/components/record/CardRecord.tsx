@@ -7,6 +7,7 @@ import type { Rul } from '@/lib/model/decide';
 import { useWidth } from '@/lib/hooks';
 import { hideTip, tipAt } from '@/lib/store';
 import { useT } from '@/lib/i18n';
+import { useUi } from '@/lib/ui-text';
 import { Hatch } from './Hatch';
 import { PAINT, columns, dayTicks, daysX, holeR } from './cards';
 import { heroId, heroName } from '@/lib/model/setup';
@@ -24,6 +25,7 @@ export const CardRecord = memo(function CardRecord({ machines, index, selected, 
   const wrap = useRef<HTMLDivElement>(null);
   const W = useWidth(wrap);
   const { st } = useT();
+  const Fl = useUi().floor;
   // on a phone the record is read with a thumb: bigger cards that scroll sideways, and machine rows
   // tall enough to tap (44 px) that open the machine's case
   const phone = !!W && W < 560;
@@ -96,8 +98,8 @@ export const CardRecord = memo(function CardRecord({ machines, index, selected, 
       <div className="scroll-x" ref={wrap}>
         <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={`Card record for ${machines.length} machines over 14 days, with 12 days of blank forecast cards`} onPointerMove={tip} onPointerLeave={hideTip} onClick={pick}>
           <defs><Hatch /></defs>
-          <text x={xs[0]} y="11" className="t-cap">Punched · one card per 6 h</text>
-          <text x={xs[N_PAST]} y="11" className="t-cap">Ahead · blank cards, not yet punched</text>
+          <text x={xs[0]} y="11" className="t-cap">{Fl.punched}</text>
+          <text x={xs[N_PAST]} y="11" className="t-cap">{Fl.ahead}</text>
           {dayTicks(pitch).map((d) => (
             <text key={d.k} x={xs[d.k] + 1} y="26" className={`t-axis${d.sunday ? ' t-sun' : ''}`}>{d.text}</text>
           ))}

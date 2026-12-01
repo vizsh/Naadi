@@ -6,6 +6,7 @@
 import { ACT_AT, N_PAST, WATCH_AT, cardLabel, cardStart, ist, weekday } from '@/lib/model/core';
 import { CHANNELS, REPAIR_CARD, type Machine } from '@/lib/model/shed';
 import { activeKit, heroName } from '@/lib/model/setup';
+import { useUi } from '@/lib/ui-text';
 
 const W = 600, H = 920, TOP = 80, FOOT = 70;
 const ROWS = REPAIR_CARD + 1;
@@ -17,6 +18,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 const lx = (d: number) => r1(TX0 + ((Math.log10(Math.max(0.008, d)) - Math.log10(0.008)) / (Math.log10(1) - Math.log10(0.008))) * (TX1 - TX0));
 
 export function RecordColumn({ m, k, approved }: { m: Machine; k: number; approved: boolean }) {
+  const Fl = useUi().floor;
   const y = (j: number) => r1(TOP + j * RH);
   const shown = Math.min(k, N_PAST - 1);
   const c = m.cards[shown];
@@ -31,7 +33,7 @@ export function RecordColumn({ m, k, approved }: { m: Machine; k: number; approv
   return (
     <svg className="record-col" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMin meet" role="img" aria-label={`${heroName()}'s punched cards up to card ${shown + 1}, with its degradation index`}>
       {/* headings */}
-      <text x="0" y="18" className="rc-title">{heroName()} · one row per six hours</text>
+      <text x="0" y="18" className="rc-title">{heroName()} · {Fl.rowsPerSix}</text>
       {SHORT.map((s, i) => <text key={s} x={HX + i * HW + HW / 2} y={TOP - 10} className="rc-col" textAnchor="middle" opacity={activeKit().missing.includes(CHANNELS[i].id) ? 0.3 : undefined}>{s}</text>)}
       <text x={TX0} y={TOP - 10} className="rc-col">degradation, log</text>
       {[[WATCH_AT, 'var(--watch)', 'watch'], [ACT_AT, 'var(--act)', 'act'], [1, 'var(--ink)', 'fail']].map(([d, col, l]) => (

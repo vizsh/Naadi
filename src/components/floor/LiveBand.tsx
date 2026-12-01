@@ -8,6 +8,7 @@ import { useFeedCards, useLab, usePaired, type FeedKind } from '@/lib/lab/live';
 import { useWidth } from '@/lib/hooks';
 import { hideTip, tipAt } from '@/lib/store';
 import { useT } from '@/lib/i18n';
+import { useUi } from '@/lib/ui-text';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { PAINT, holeR } from '@/components/record/cards';
 
@@ -65,6 +66,7 @@ export function LiveBand({ kind, selected, onSelect }: { kind: FeedKind; selecte
 /** The readout when the live machine is selected on the floor. */
 export function LiveReadout({ kind }: { kind: FeedKind }) {
   const { st } = useT();
+  const Fl = useUi().floor;
   const cards = useFeedCards(kind);
   const source = useLab((s) => s.source, null);
   const labD2 = useLab((s) => Math.round(s.d2 * 10) / 10, 0);
@@ -82,10 +84,10 @@ export function LiveReadout({ kind }: { kind: FeedKind }) {
         {kind === 'phone' ? 'Paired phone' : 'Live machine'}
         <span>· {st(state)}</span>
       </div>
-      <p>{kind === 'phone' ? 'A phone at the machine, sending over the server' : `Your ${source === 'mic' ? 'microphone' : 'synthesised fan'}`} · {cards.length} cards · one every 2 s</p>
-      <p>{!last ? 'Waiting for the first card.' : holes.length ? <>Holes in <b>{holes.join(', ')}</b></> : 'No holes: every channel inside the normal you taught it'}</p>
-      <p>{kind === 'phone' ? 'Last card’s distance' : 'Distance'} <b className="mono">{d2.toFixed(1)}</b> against its own threshold of {thr.toFixed(1)}</p>
-      {kind === 'lab' && <Link className="link" href="/lab">Open the Live Lab<Icon name="right" /></Link>}
+      <p>{kind === 'phone' ? Fl.livePhone : Fl.liveYour(source === 'mic' ? Fl.mic : Fl.fan)} · {Fl.liveCount(cards.length)}</p>
+      <p>{!last ? Fl.waitFirst : holes.length ? <>{Fl.holesIn} <b>{holes.join(', ')}</b></> : Fl.noLiveHoles}</p>
+      <p>{kind === 'phone' ? Fl.lastDist : Fl.dist} <b className="mono">{d2.toFixed(1)}</b> {Fl.against(thr.toFixed(1))}</p>
+      {kind === 'lab' && <Link className="link" href="/lab">{Fl.openLab}<Icon name="right" /></Link>}
     </div>
   );
 }

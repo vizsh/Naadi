@@ -8,6 +8,7 @@ import QRCode from 'qrcode';
 import { getFollower, pairLink } from '@/lib/pair/pair';
 import { usePaired } from '@/lib/lab/live';
 import { Icon } from '@/components/shell/Icons';
+import { useUi } from '@/lib/ui-text';
 
 export function PairPhone() {
   const status = usePaired((s) => s.status, 'idle' as const);
@@ -31,13 +32,14 @@ export function PairPhone() {
   }, [url]);
 
   const f = getFollower();
+  const P = useUi().pair;
   const local = typeof window !== 'undefined' && /^(localhost|127\.|\[::1\])/.test(window.location.hostname);
 
   if (status === 'live') return (
     <div className="pair pair-live" role="status">
       <Icon name="phone" />
-      <p><strong>Paired phone {id}</strong> · {n} cards received · {link === 'stream' ? 'streaming' : 'polling every 2 s'} · {storage === 'upstash' ? 'shared store' : 'kept in this server’s memory'}</p>
-      <button type="button" className="btn-quiet" onClick={() => f.stop()}>Unpair</button>
+      <p><strong>{P.live(id ?? '', n, link === 'stream' ? P.streaming : P.polling, storage === 'upstash' ? P.shared : P.kept)}</strong></p>
+      <button type="button" className="btn-quiet" onClick={() => f.stop()}>{P.unpair}</button>
     </div>
   );
 
@@ -46,20 +48,20 @@ export function PairPhone() {
       {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made on the device; nothing to optimise */}
       <div className="pair-qr">{qr && <img src={qr} alt="QR code that pairs a phone with this screen" width={144} height={144} />}</div>
       <div className="pair-steps">
-        <h3>Scan with the phone you will hold to the machine</h3>
+        <h3>{P.scanH}</h3>
         <ol>
-          <li>The phone opens the Live Lab, already paired with this screen.</li>
-          <li>On the phone: <b>Use the microphone</b>, hold it against the running machine, then <b>Learn normal</b>.</li>
-          <li>Its cards arrive here, one every two seconds, and it stands on the floor as the live machine.</li>
+          <li>{P.s1}</li>
+          <li>{P.s2a}<b>{P.mic}</b>{P.s2b}<b>{P.learn}</b>{P.s2c}</li>
+          <li>{P.s3}</li>
         </ol>
         <p className="pair-meta">
-          Pairing code <b className="mono">{id}</b> · {storage === 'upstash' ? 'shared store' : 'this server’s memory'} · waiting for the first card
-          {local && <> · on this PC the phone needs the PC’s network address, not localhost</>}
+          {P.code} <b className="mono">{id}</b> · {storage === 'upstash' ? P.shared : P.memory} · {P.waiting}
+          {local && <> · {P.local}</>}
         </p>
-        <p className="pair-meta">Only eight holes, a distance and a state leave the phone for each card. The sound stays on the phone.</p>
+        <p className="pair-meta">{P.privacy}</p>
         <div className="pair-actions">
-          <a className="btn-quiet" href={url} target="_blank" rel="noreferrer">Open the phone’s page here<Icon name="right" /></a>
-          <button type="button" className="btn-quiet" onClick={() => f.stop()}>Cancel</button>
+          <a className="btn-quiet" href={url} target="_blank" rel="noreferrer">{P.openHere}<Icon name="right" /></a>
+          <button type="button" className="btn-quiet" onClick={() => f.stop()}>{P.cancel}</button>
         </div>
       </div>
     </div>
@@ -69,10 +71,10 @@ export function PairPhone() {
     <div className="pair">
       <Icon name="phone" />
       <p>
-        <strong>Put a phone at a real machine.</strong> Pair it and its cards arrive here over the server, from a second device, as you watch.
+        <strong>{P.idleH}</strong> {P.idleP}
         {error && <span className="pair-err" role="alert"> {error}</span>}
       </p>
-      <button type="button" className="btn" disabled={status === 'pairing'} onClick={() => void f.pair()}>{status === 'pairing' ? 'Pairing…' : 'Pair a phone'}</button>
+      <button type="button" className="btn" disabled={status === 'pairing'} onClick={() => void f.pair()}>{status === 'pairing' ? P.pairing : P.pairBtn}</button>
     </div>
   );
 }

@@ -14,6 +14,13 @@ const swListeners = new Set<() => void>();
 const setSw = (s: Sw) => { swState = s; swListeners.forEach((f) => f()); };
 
 export function Persistence() {
+  // <html lang> follows the chosen language once the saved state is read, so screen readers
+  // and the browser's hyphenation use Hindi or Marathi rules; the server always sends "en"
+  useEffect(() => {
+    const apply = (l: string) => { document.documentElement.lang = l; };
+    apply(useNaadi.getState().lang);
+    return useNaadi.subscribe((s, prev) => { if (s.lang !== prev.lang) apply(s.lang); });
+  }, []);
   useEffect(() => {
     // the device's saved state first, then a setup in the address bar wins (a shared link)
     const q = new URLSearchParams(window.location.search); // read before the bar rewrites the address
