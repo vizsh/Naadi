@@ -24,9 +24,13 @@ export const CardRecord = memo(function CardRecord({ machines, index, selected, 
   const wrap = useRef<HTMLDivElement>(null);
   const W = useWidth(wrap);
   const { st } = useT();
-  const labelW = W && W < 560 ? 84 : 104;
-  const pitch = Math.max(W && W < 640 ? 10 : 8, Math.min(13, Math.floor(((W || 1100) - 82) / COLS)));
-  const cell = pitch - 2, row = Math.max(cell + 5, 15), top = 34;
+  // on a phone the record is read with a thumb: bigger cards that scroll sideways, and machine rows
+  // tall enough to tap (44 px) that open the machine's case
+  const phone = !!W && W < 560;
+  const labelW = phone ? 92 : 104;
+  const pitch = phone ? 15 : Math.max(W && W < 640 ? 10 : 8, Math.min(13, Math.floor(((W || 1100) - 82) / COLS)));
+  const cell = pitch - 2, row = phone ? 44 : Math.max(cell + 5, 15), top = 34;
+  const pad = phone ? Math.round((row - cell) / 2) - 2 : 0;
   const { xs, end } = columns(4, pitch);
   const H = top + machines.length * row + 56;
   const width = Math.max(W, end + 8);
@@ -64,10 +68,10 @@ export const CardRecord = memo(function CardRecord({ machines, index, selected, 
   };
 
   return (
-    <div className="dd">
+    <div className={`dd${phone ? ' is-phone' : ''}`}>
       <svg width={labelW} height={H} viewBox={`0 0 ${labelW} ${H}`} aria-label="Machines">
         {machines.map((m, i) => {
-          const y = top + i * row;
+          const y = top + i * row + pad;
           const c = m.cards[index];
           const s = live ? m.now.state : c.off ? 'off' : c.state;
           return (
@@ -82,7 +86,7 @@ export const CardRecord = memo(function CardRecord({ machines, index, selected, 
               onClick={pick}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(m.id); } }}
             >
-              <rect x="0" y={y - 2} width={labelW - 6} height={row} fill="transparent" />
+              <rect x="0" y={y - 2 - pad} width={labelW - 6} height={row} fill="transparent" />
               <use href={`#i-${s}`} x="0" y={y + cell / 2 - 7} width="14" height="14" />
               <text x="20" y={y + cell / 2 + 4} className="t-row">{m.name}</text>
             </g>
@@ -99,7 +103,7 @@ export const CardRecord = memo(function CardRecord({ machines, index, selected, 
           ))}
           <rect x={rx - 2} y={top - 4} width={cell + 4} height={machines.length * row + 2} fill="#E9ECE4" />
           {machines.map((m, i) => {
-            const y = top + i * row;
+            const y = top + i * row + pad;
             return (
               <g key={m.id}>
                 {Array.from({ length: COLS }, (_, k) => {

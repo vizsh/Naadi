@@ -27,6 +27,7 @@ const en = {
     story: 'Read the fortnight, card by card', fine: 'Synthetic demo data, labelled as such. No field results are claimed.', source: 'Source on GitHub',
   },
   demo: { pause: 'Pause', resume: 'Resume', back: 'Back', next: 'Next', sound: 'Sound', muted: 'Muted', stop: 'Stop', restart: 'Restart from the start', speed: 'Speed', chapter: 'Chapter', paused: 'Paused · you have control. Resume to continue, or explore and stop.', blocked: 'Sound is blocked by the browser · click in this panel to allow it', kiosk: 'Kiosk: plays on a loop' },
+  dock: { line: (hero: string, when: string, cost: string) => `Repair ${hero} · ${when} · ${cost}`, approved: 'Repair approved · the drafts wait on your phone', snoozed: 'Not now · NAADI checks again at the next card', undo: 'Undo' },
   finale: {
     kicker: 'The same fortnight, twice', without: 'Without NAADI', with: 'With NAADI',
     bearing: (hero: string) => `${hero}’s bearing`, seizes: 'Seizes at an unplanned time', replaced: (when: string) => `Replaced ${when}`,
@@ -85,6 +86,7 @@ const hi: UiText = {
     story: 'पखवाड़ा, कार्ड-दर-कार्ड पढ़ें', fine: 'सिंथेटिक डेमो डेटा, जैसा लिखा है। कोई फ़ील्ड नतीजे का दावा नहीं।', source: 'GitHub पर स्रोत',
   },
   demo: { pause: 'रोकें', resume: 'जारी रखें', back: 'पीछे', next: 'आगे', sound: 'आवाज़', muted: 'आवाज़ बंद', stop: 'बंद करें', restart: 'शुरू से', speed: 'गति', chapter: 'अध्याय', paused: 'रुका हुआ · नियंत्रण आपके पास है। जारी रखें, या ख़ुद देखें और बंद करें।', blocked: 'ब्राउज़र ने आवाज़ रोकी है · अनुमति देने के लिए इस पैनल में क्लिक करें', kiosk: 'कियॉस्क: बार-बार चलता है' },
+  dock: { line: (hero, when, cost) => `${hero} की मरम्मत · ${when} · ${cost}`, approved: 'मरम्मत मंज़ूर · मसौदे आपके फ़ोन पर हैं', snoozed: 'अभी नहीं · नाडी अगले कार्ड पर फिर देखेगा', undo: 'वापस लें' },
   finale: {
     kicker: 'वही पखवाड़ा, दो बार', without: 'नाडी के बिना', with: 'नाडी के साथ',
     bearing: (hero) => `${hero} की बेयरिंग`, seizes: 'अचानक जाम हो जाती है', replaced: (when) => `${when} को बदली गई`,
@@ -142,6 +144,7 @@ const mr: UiText = {
     story: 'पंधरवडा, कार्ड-दर-कार्ड वाचा', fine: 'सिंथेटिक डेमो डेटा, तसे लिहिलेले. प्रत्यक्ष निकालांचा दावा नाही.', source: 'GitHub वर स्रोत',
   },
   demo: { pause: 'थांबवा', resume: 'पुढे चालू', back: 'मागे', next: 'पुढे', sound: 'आवाज', muted: 'आवाज बंद', stop: 'बंद करा', restart: 'सुरुवातीपासून', speed: 'वेग', chapter: 'अध्याय', paused: 'थांबले · नियंत्रण तुमच्याकडे. पुढे चालू करा, किंवा स्वतः पाहा आणि बंद करा.', blocked: 'ब्राउझरने आवाज थांबवला आहे · परवानगीसाठी या पॅनेलमध्ये क्लिक करा', kiosk: 'कियॉस्क: पुन्हा पुन्हा चालते' },
+  dock: { line: (hero, when, cost) => `${hero} ची दुरुस्ती · ${when} · ${cost}`, approved: 'दुरुस्ती मंजूर · मसुदे तुमच्या फोनवर आहेत', snoozed: 'आत्ता नाही · नाडी पुढच्या कार्डवर पुन्हा पाहील', undo: 'मागे घ्या' },
   finale: {
     kicker: 'तोच पंधरवडा, दोनदा', without: 'नाडीशिवाय', with: 'नाडीसोबत',
     bearing: (hero) => `${hero} ची बेअरिंग`, seizes: 'अचानक अडकते', replaced: (when) => `${when} रोजी बदलली`,

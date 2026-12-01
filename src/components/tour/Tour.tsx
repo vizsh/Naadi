@@ -290,6 +290,8 @@ export function Tour() {
   }, [on, ended, loop, stop, pause]);
 
   useEffect(() => () => { abort.current?.abort(); getNarrator().stop(); }, []);
+  // the dock and the bottom nav step aside while the demo plays
+  useEffect(() => { document.body.toggleAttribute('data-tour', on); return () => document.body.removeAttribute('data-tour'); }, [on]);
 
   if (!on) return null;
   const caption = scene ? LINES[scene.id] ?? '' : '';

@@ -1,28 +1,17 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { NAV, hrefOf } from '@/lib/nav';
 import { usePathname } from 'next/navigation';
 import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import type { Lang } from '@/lib/model/core';
 import { SHEDS } from '@/lib/model/sheds';
-import { StatusIcon } from './Icons';
+import { Icon, StatusIcon } from './Icons';
 import { stopLive, useLab, useFeedKind, useFeedCards } from '@/lib/lab/live';
 import { getFollower } from '@/lib/pair/pair';
 import { NetStatus } from './Offline';
 
-// `ready` lists only routes that exist in this build, so the nav never points at a 404.
-const NAV: { href: string; key: string; ready: boolean; match: (p: string) => boolean }[] = [
-  { href: '/floor', key: 'nav.floor', ready: true, match: (p) => p.startsWith('/floor') },
-  { href: '/machine/L03', key: 'nav.case', ready: true, match: (p) => p.startsWith('/machine') },
-  { href: '/agents', key: 'nav.agents', ready: true, match: (p) => p.startsWith('/agents') },
-  { href: '/lab', key: 'nav.lab', ready: true, match: (p) => p.startsWith('/lab') },
-  { href: '/analyse', key: 'nav.analyse', ready: true, match: (p) => p.startsWith('/analyse') },
-  { href: '/repair', key: 'nav.repair', ready: true, match: (p) => p.startsWith('/repair') },
-  { href: '/simulate', key: 'nav.simulate', ready: true, match: (p) => p.startsWith('/simulate') },
-  { href: '/cluster', key: 'nav.cluster', ready: true, match: (p) => p.startsWith('/cluster') },
-  { href: '/rulebook', key: 'nav.rulebook', ready: true, match: (p) => p.startsWith('/rulebook') },
-  { href: '/model', key: 'nav.model', ready: true, match: (p) => p.startsWith('/model') },
-];
 const LANGS: { id: Lang; label: string }[] = [
   { id: 'en', label: 'EN' },
   { id: 'hi', label: 'हिं' },
@@ -57,6 +46,25 @@ export function Header() {
   const { t, lang } = useT();
   const setLang = useNaadi((s) => s.setLang);
   const shed = SHEDS[useNaadi((s) => s.setup.shed)];
+  // when the tabs do not fit, faded edges and arrows say there is more, instead of a hidden scroll
+  const tabs = useRef<HTMLElement>(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
+  const measure = () => {
+    const n = tabs.current;
+    if (!n) return;
+    const l = n.scrollLeft > 2, r = n.scrollLeft + n.clientWidth < n.scrollWidth - 2;
+    setEdge((e) => (e.l === l && e.r === r ? e : { l, r }));
+  };
+  const nudge = (d: number) => tabs.current?.scrollBy({ left: d * 220, behavior: 'smooth' });
+  useEffect(() => {
+    const n = tabs.current;
+    if (!n) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(n);
+    return () => ro.disconnect();
+  }, []);
+  // keep the current view's tab in sight
+  useEffect(() => { tabs.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [path]);
   return (
     <header className="bar" lang={lang}>
       <Link className="brand" href="/" aria-label="NAADI, overview">
@@ -67,13 +75,17 @@ export function Header() {
         <strong>{shed.place}</strong>
         <span className="chip">{t('demo')}</span>
       </div>
-      <nav className="tabs" aria-label="Views">
-        {NAV.filter((n) => n.ready).map((n) => (
-          <Link key={n.href} href={n.key === 'nav.case' ? `/machine/${shed.hero}` : n.href} aria-current={n.match(path) ? 'page' : undefined}>
-            {t(n.key)}
-          </Link>
-        ))}
-      </nav>
+      <div className={`tabs-wrap${edge.l ? ' fade-l' : ''}${edge.r ? ' fade-r' : ''}`}>
+        {edge.l && <button type="button" className="tabs-arrow is-l" aria-label={t('nav.earlier')} onClick={() => nudge(-1)}><Icon name="left" /></button>}
+        <nav className="tabs" aria-label={t('nav.views')} ref={tabs} onScroll={measure}>
+          {NAV.map((n) => (
+            <Link key={n.href} href={hrefOf(n, shed.hero)} aria-current={n.match(path) ? 'page' : undefined}>
+              {t(n.key)}
+            </Link>
+          ))}
+        </nav>
+        {edge.r && <button type="button" className="tabs-arrow is-r" aria-label={t('nav.later')} onClick={() => nudge(1)}><Icon name="right" /></button>}
+      </div>
       <div className="bar-end">
         <LiveChip onLab={path.startsWith('/lab')} />
         <NetStatus />

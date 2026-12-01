@@ -25,6 +25,7 @@ import { Listen } from './Listen';
 import { AgentTrace } from './AgentTrace';
 import { Waterfall } from './Waterfall';
 import { AskNaadi } from '@/components/ask/AskNaadi';
+import { DecisionDock } from '@/components/floor/DecisionDock';
 
 export function CaseFile({ id }: { id: string }) {
   const model = getModel();
@@ -161,6 +162,7 @@ export function CaseFile({ id }: { id: string }) {
         </div>
       </div>
       <AskNaadi page="case" />
+      <DecisionDock model={model} watch=".case-actions .actions" />
     </section>
   );
 

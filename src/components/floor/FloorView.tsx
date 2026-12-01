@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { getModel } from '@/lib/model';
 import { CHANNELS } from '@/lib/model/shed';
 import { useNaadi } from '@/lib/store';
@@ -14,6 +15,7 @@ import { PairPhone } from './PairPhone';
 import { ScrubBar } from './ScrubBar';
 import { DecisionPanel } from './DecisionPanel';
 import { MachineGrid } from './MachineGrid';
+import { DecisionDock } from './DecisionDock';
 
 export function FloorView() {
   const model = getModel();
@@ -21,6 +23,9 @@ export function FloorView() {
   const { t, st } = useT();
   const [table, setTable] = useState(false);
   const live = useFeedKind();
+  const router = useRouter();
+  // on a phone a row in the record opens that machine's case; on a desktop it selects it in the shed
+  const pickRow = (id: string) => { if (window.matchMedia('(max-width: 720px)').matches && model.byId[id]) router.push(`/machine/${id}`); else select(id); };
   const m = model.byId[selected] ?? model.loom;
   return (
     <section className="view-floor" aria-labelledby="h-cards">
@@ -40,7 +45,7 @@ export function FloorView() {
           </ul>
           <button type="button" className="btn-quiet" aria-expanded={table} onClick={() => setTable(!table)}><Icon name="table" />Table</button>
         </div>
-        <CardRecord machines={model.machines} index={index} selected={selected} approved={decision === 'approved'} rul={model.loom.rul} onSelect={select} />
+        <CardRecord machines={model.machines} index={index} selected={selected} approved={decision === 'approved'} rul={model.loom.rul} onSelect={pickRow} />
         {live && <LiveBand kind={live} selected={selected === 'LAB'} onSelect={() => select('LAB')} />}
         <PairPhone />
         {table && (
@@ -71,6 +76,7 @@ export function FloorView() {
         <MachineGrid machines={model.machines} index={index} selected={selected} onSelect={select} />
       </div>
       <DecisionPanel model={model} />
+      <DecisionDock model={model} watch=".decision .actions" />
     </section>
   );
 }

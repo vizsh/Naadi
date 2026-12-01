@@ -17,6 +17,7 @@
     "lyzr:prebake": "tsx scripts/lyzr-prebake.ts",
     "lyzr:check": "tsx scripts/lyzr-check.ts",
     "test:ai": "tsx scripts/check-ai.ts",
+    "check:touch": "node scripts/check-touch.mjs",
     "demo:script": "tsx scripts/demo-script.ts",
     "demo:voice": "python scripts/demo-voice.py",
     "preview:static": "node design/serve.mjs",
