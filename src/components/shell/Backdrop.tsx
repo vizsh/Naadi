@@ -3,7 +3,10 @@
 // parting where the cursor passes like a hand through the warp. It replaces the point-paper grid
 // behind the page (the 3D shed keeps its point-paper floor as its drawing surface). Built on
 // React Bits' Waves; fixed behind everything, never takes the pointer, still under reduced motion.
-import Waves from '@/components/bits/Waves';
+import dynamic from 'next/dynamic';
+
+// decoration: it arrives after the page paints, and the paper shows until then
+const Waves = dynamic(() => import('@/components/bits/Waves'), { ssr: false });
 
 export function Backdrop() {
   return (

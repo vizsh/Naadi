@@ -2,21 +2,16 @@
 // The setup bar: choose the shed, its hero machine's fault, the order book, what is listening, how fast it wears, how the power behaves and how noisy
 // the floor is, or draw another fortnight. Everything below is rebuilt from the choice. The
 // setup rides in the address bar so it can be shared, and is remembered on this device.
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useNaadi } from '@/lib/store';
 import { SHEDS, SHED_IDS, type ShedId } from '@/lib/model/sheds';
-import { DEFAULT_SETUP, FAULTS, FLOOR, KIT, ORDERS, POWER_LABEL, WEAR, isDefault, setActiveSetup, setupKey, setupToQuery, type FaultId, type Floor, type Kit, type Orders, type Power, type Wear } from '@/lib/model/setup';
+import { DEFAULT_SETUP, FAULTS, FLOOR, KIT, ORDERS, POWER_LABEL, WEAR, isDefault, setupToQuery, type FaultId, type Floor, type Kit, type Orders, type Power, type Wear } from '@/lib/model/setup';
 import { Icon } from './Icons';
 import { useUi } from '@/lib/ui-text';
 
-/** Sets the active setup before the pages render, and rebuilds them when it changes. */
-export function SetupScope({ children }: { children: React.ReactNode }) {
-  const setup = useNaadi((s) => s.setup);
-  setActiveSetup(setup);
-  return <Fragment key={setupKey(setup)}>{children}</Fragment>;
-}
+export { SetupScope } from './SetupScope';
 
 export function SetupBar() {
   const Su = useUi().setup;

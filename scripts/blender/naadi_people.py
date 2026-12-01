@@ -5,7 +5,7 @@ smoothed with subdivision, dressed in separate garment meshes (kurta or work shi
 sandals) over a skin layer, with a modelled head: skull, jaw, nose, ears and hair. Real proportions
 (about 1.68 m), two poses. Run headless:
 
-    blender -b --python scripts/blender/naadi_people.py -- public/models
+    blender -b --python scripts/blender/naadi_people.py -- scripts/models-src   (then node scripts/compress-models.mjs)
 
 Writes worker_weaver.glb and worker_mechanic.glb. Blender is Z-up; glTF export turns it Y-up.
 The figures face Blender -Y, which is three.js +Z.
@@ -17,7 +17,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'public/models'
+OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'scripts/models-src'
 
 
 def lin(c):

@@ -8,6 +8,7 @@ import { useReducedMotion } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { Lost3d } from '@/components/shell/Boundary';
+import { lowEnd } from '@/lib/device';
 import { useUi } from '@/lib/ui-text';
 import { activeShed } from '@/lib/model/setup';
 
@@ -49,7 +50,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
         const { ShedEngine } = await import('@/lib/twin/engine');
         if (cancelled || !host.current) return;
         // phones and very dense screens start light; the engine also steps down by itself if frames stay slow
-        const light = window.innerWidth < 900 || (window.devicePixelRatio || 1) > 2.5;
+        const light = lowEnd() || window.innerWidth < 900 || (window.devicePixelRatio || 1) > 2.5;
         made = new ShedEngine(host.current, {
           machines,
           quality: light ? 'low' : 'high',

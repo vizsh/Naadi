@@ -3,16 +3,19 @@ import { Anek_Devanagari, Anek_Latin, Martian_Mono } from 'next/font/google';
 import { TipLayer } from '@/components/shell/TipLayer';
 import { Sprite } from '@/components/shell/Icons';
 import { Persistence } from '@/components/shell/Offline';
-import { SetupScope } from '@/components/shell/Setup';
+import { SetupScope } from '@/components/shell/SetupScope';
 import { Backdrop } from '@/components/shell/Backdrop';
-import { Tour } from '@/components/tour/Tour';
+import { TourLazy } from '@/components/tour/TourLazy';
 import './globals.css';
 import './surfaces.css';
 import './hifi.css';
 
+// Only the Latin face is preloaded: it sets the first paint. Devanagari comes when Hindi or Marathi
+// text is on screen (its unicode-range asks for it) and has no width axis, which nothing uses, so it
+// is a fraction of the size; the mono face for figures follows the first paint.
 const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--font-anek', display: 'swap' });
-const anekDeva = Anek_Devanagari({ subsets: ['devanagari', 'latin'], axes: ['wdth'], variable: '--font-anek-deva', display: 'swap' });
-const martian = Martian_Mono({ subsets: ['latin'], axes: ['wdth'], variable: '--font-martian', display: 'swap' });
+const anekDeva = Anek_Devanagari({ subsets: ['devanagari'], variable: '--font-anek-deva', display: 'swap', preload: false });
+const martian = Martian_Mono({ subsets: ['latin'], axes: ['wdth'], variable: '--font-martian', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: { default: 'NAADI · machine pulse intelligence', template: '%s · NAADI' },
@@ -34,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* the landing page (/) and the app (/floor and the rest) each bring their own shell */}
         <SetupScope>{children}</SetupScope>
         <TipLayer />
-        <Tour />
+        <TourLazy />
       </body>
     </html>
   );

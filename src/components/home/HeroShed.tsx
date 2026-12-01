@@ -6,14 +6,13 @@
 // A still of the shed is always drawn first (it is the page's largest paint); the 3D canvas fades
 // in over it only where it can run. No WebGL, a lost context or a failed load leaves the still,
 // and a cheap phone on slow data keeps it until the owner asks for the 3D shed.
-import { WatchItRun } from '@/components/tour/Tour';
+import { WatchItRun } from '@/components/tour/start';
 import { useUi } from '@/lib/ui-text';
 import { useNaadi } from '@/lib/store';
 import Link from 'next/link';
 import Image from 'next/image';
 import { hasWebGL, lowEnd } from '@/lib/device';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll } from 'motion/react';
 import { getModel } from '@/lib/model';
 import { inr } from '@/lib/model/core';
 import { defectFactors } from '@/lib/model/physics';
@@ -33,12 +32,9 @@ function Headline({ text, reduced }: { text: string; reduced: boolean }) {
     <h1 className="flight-h1" aria-label={text}>
       {text.split(' ').map((w, i) => (
         <Fragment key={i}>
+          {/* the rise is CSS (hifi.css, .flight-word), so it plays on the first paint, before any script */}
           <span className="flight-word" aria-hidden="true">
-            <motion.span
-              initial={reduced ? false : { y: '105%' }}
-              animate={{ y: '0%' }}
-              transition={{ duration: 0.7, delay: 0.15 + i * 0.055, ease: [0.16, 1, 0.3, 1] }}
-            >{w}</motion.span>
+            <span className={reduced ? undefined : 'is-rising'} style={{ '--i': i } as React.CSSProperties}>{w}</span>
           </span>{' '}
         </Fragment>
       ))}
@@ -58,7 +54,6 @@ export function HeroShed() {
   const [still, setStill] = useState(false);
   const [offer, setOffer] = useState(false);
   const [want3d, setWant3d] = useState(false);
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
 
   useEffect(() => {
     let disposed = false;
@@ -78,10 +73,26 @@ export function HeroShed() {
       eng.select(p > 0.3 ? model.loom.id : null, false);
       eng.setCamera(mix(keys[i].pos, keys[i + 1].pos, e), mix(keys[i].tgt, keys[i + 1].tgt, e));
     };
-    const unsub = scrollYProgress.on('change', (p) => {
-      place(p);
-      setStage(p < 0.22 ? 0 : p < 0.55 ? 1 : p < 0.86 ? 2 : 3);
-    });
+    // how far through the pinned section the page has scrolled, 0 to 1
+    const progress = () => {
+      const el = section.current;
+      if (!el) return 0;
+      const r = el.getBoundingClientRect(), span = r.height - window.innerHeight;
+      return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const p = progress();
+        place(p);
+        setStage(p < 0.22 ? 0 : p < 0.55 ? 1 : p < 0.86 ? 2 : 3);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    const unsub = () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
     // the scroll stages advance either way; only the camera needs the engine
     (async () => {
       await Promise.resolve();
@@ -111,11 +122,11 @@ export function HeroShed() {
         { at: 1, pos: add(de, [0.62, 0.34, 0.78]), tgt: add(de, [0.1, 0, 0]) },
       ];
       if (disposed || !eng) return;
-      place(scrollYProgress.get());
+      place(progress());
       setReady(true);
     })();
     return () => { disposed = true; unsub(); eng?.dispose(); };
-  }, [model, reduced, scrollYProgress, want3d]);
+  }, [model, reduced, want3d]);
 
   const L = model.loom, r = L.rul, cost = model.cost;
   const bpfo = (defectFactors().BPFO * model.measuredRpm) / 60;
@@ -160,23 +171,22 @@ export function HeroShed() {
           <button type="button" className="btn flight-load" onClick={() => { setOffer(false); setWant3d(true); }}><Icon name="play" />{F.load3d}</button>
         )}
         <div className="flight-panel">
-          <AnimatePresence mode="wait" initial={false}>
-            {stage === 0 || !cap ? (
-              <motion.div key="intro" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}>
+          {/* each caption enters with a short CSS rise when its stage changes (hifi.css, .flight-cap) */}
+          {stage === 0 || !cap ? (
+              <div key="intro" className="flight-cap is-intro">
                 <Headline key={lang} text={U.heroH(shed.noun, model.quiet)} reduced={reduced} />
                 <p className="flight-lead" lang={lang}>{U.heroP}</p>
                 <div className="actions">
                   <WatchItRun primary label={U.watch} />
                   <Link className="btn" href="/floor">{U.open}<Icon name="right" /></Link>
                 </div>
-              </motion.div>
+              </div>
             ) : (
-              <motion.div key={stage} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}>
+              <div key={stage} className="flight-cap">
                 <h2 className="flight-cap-h">{cap.h}</h2>
                 <p className="flight-lead">{cap.p}</p>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
         </div>
         <ol className="flight-chain" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => <li key={i} className={i <= stage ? 'is-on' : ''}><i /><i /><i /></li>)}

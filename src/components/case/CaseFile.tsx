@@ -26,7 +26,10 @@ import { WearForecast } from './WearForecast';
 import { Listen } from './Listen';
 import { AgentTrace } from './AgentTrace';
 import { Waterfall } from './Waterfall';
-import { AskNaadi } from '@/components/ask/AskNaadi';
+import dynamic from 'next/dynamic';
+
+// Ask NAADI is a closed button until pressed; its sheet and corpus load after the page
+const AskNaadi = dynamic(() => import('@/components/ask/AskNaadi').then((m) => m.AskNaadi), { ssr: false });
 import { DecisionDock } from '@/components/floor/DecisionDock';
 
 export function CaseFile({ id }: { id: string }) {

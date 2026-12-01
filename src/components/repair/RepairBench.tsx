@@ -16,7 +16,10 @@ import { useNaadi, type RepairRecord } from '@/lib/store';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { Lost3d } from '@/components/shell/Boundary';
-import { AskNaadi } from '@/components/ask/AskNaadi';
+import dynamic from 'next/dynamic';
+
+// Ask NAADI is a closed button until pressed; its sheet and corpus load after the page
+const AskNaadi = dynamic(() => import('@/components/ask/AskNaadi').then((m) => m.AskNaadi), { ssr: false });
 import { useTranslated } from '@/lib/ai/useTranslated';
 import { stepStrings } from '@/lib/ai/strings';
 import { useUi } from '@/lib/ui-text';

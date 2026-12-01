@@ -1,6 +1,7 @@
 """NAADI's machines, modelled in Blender with baked ambient occlusion.
 
-Run headless:  blender -b --python scripts/blender/naadi_machines.py -- public/models
+Run headless:  blender -b --python scripts/blender/naadi_machines.py -- scripts/models-src
+then node scripts/compress-models.mjs to write the compressed files the app loads (public/models).
 
 Each machine's static body (what does not move or get inspected) is rebuilt here to the same
 dimensions as the procedural models in src/lib/twin/engine.ts, with bevelled edges so they catch
@@ -21,7 +22,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'public/models'
+OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'scripts/models-src'
 os.makedirs(OUT, exist_ok=True)
 
 COL = {

@@ -430,11 +430,14 @@ export class ShedEngine {
    *  stay procedural. If a file fails to load, the procedural shed simply stays. */
   private async loadModels() {
     try {
-      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-      const loader = new GLTFLoader();
+      const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
+      // the files are Meshopt-compressed (scripts/compress-models.mjs): a third of the bytes on the wire
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const get = (n: string) => loader.loadAsync(`/models/${n}.glb`).then((g) => g.scene).catch(() => null);
       const kinds = [...new Set([...this.rigs.values()].map((r) => r.def.kind))];
-      void this.loadPeople(loader);
+      // the people are scenery: they come when the browser is idle, after the machines
+      const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+      later(() => { if (!this.disposed) void this.loadPeople(loader); }, { timeout: 6000 });
       const [motor, ...bodies] = await Promise.all([get('motor'), ...kinds.map((k) => get(k))]);
       if (this.disposed) return;
       const scenes = new Map(kinds.map((k, i) => [k, bodies[i]]));

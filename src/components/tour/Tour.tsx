@@ -21,20 +21,10 @@ import NARRATION from '@/lib/demo/narration.json';
 import { Icon } from '@/components/shell/Icons';
 import { FilmFinale } from './FilmFinale';
 import { useUi } from '@/lib/ui-text';
+import { START } from './start';
 
-const START = 'naadi:tour';
-if (typeof window !== 'undefined') {
-  const q = new URLSearchParams(window.location.search);
-  try {
-    if (q.get('tour') === '1' || q.get('film') === '1' || q.get('demo') === '1') sessionStorage.setItem('naadi-tour', '1');
-    if (q.get('loop') === '1') sessionStorage.setItem('naadi-tour-loop', '1');
-  } catch { /* none */ }
-}
-
-/** The button that starts the demo, on the landing page and in the app. */
-export function WatchItRun({ primary = false, label = 'Watch the demo' }: { primary?: boolean; label?: string }) {
-  return <button type="button" className={`btn${primary ? ' primary' : ''}`} onClick={() => { void getNarrator().load(useNaadi.getState().lang === 'hi' ? 'hi' : 'en'); window.dispatchEvent(new Event(START)); }}><Icon name="play" />{label}</button>;
-}
+// the button and the link flags live in ./start, so pages need not load the demo to show them
+export { WatchItRun } from './start';
 
 type NLine = { id: string; caption: string; hi?: { caption: string }; mr?: { caption: string } };
 /** The narration in the visitor's language: Hindi is spoken in Hindi; Marathi is subtitled over the English voice. */

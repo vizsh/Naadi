@@ -5,14 +5,13 @@
 // demo (the app runs itself, narrated) or open the app.
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { getModel } from '@/lib/model';
 import { inr, N_PAST } from '@/lib/model/core';
 import { COST } from '@/lib/model/decide';
 import { activeShed, heroName } from '@/lib/model/setup';
-import { useReducedMotion } from '@/lib/hooks';
 import { HeroShed } from '@/components/home/HeroShed';
-import { WatchItRun } from '@/components/tour/Tour';
+import { WatchItRun } from '@/components/tour/start';
 import { Count } from '@/components/shell/Count';
 import { Icon } from '@/components/shell/Icons';
 import { useUi } from '@/lib/ui-text';
@@ -43,21 +42,34 @@ const FEATURES = [
   { img: '/landing/repair-inspect.png', w: 1590, h: 870, h3: 'The fault simulator', p: 'Inject a fault, drag its severity, and watch and hear NAADI catch it.', href: '/simulate' },
 ];
 
-const rise = (i: number, reduced: boolean) => ({
-  initial: { opacity: 0, y: reduced ? 0 : 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '0px 0px -12% 0px' },
-  transition: { duration: reduced ? 0 : 0.55, delay: reduced ? 0 : i * 0.07, ease: [0.2, 0, 0, 1] as const },
-});
+// Each block rises once as it scrolls in, a step after the one before (CSS in hifi.css). The page
+// renders everything visible; only once the script runs are blocks below the fold held back, so
+// nothing is hidden without JavaScript, and reduced motion shows them at once.
+const rise = (i: number) => ({ 'data-rise': '', style: { '--i': i } as React.CSSProperties });
+
+function useReveal() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' });
+    el.querySelectorAll('[data-rise]').forEach((n) => io.observe(n));
+    el.classList.add('can-reveal');
+    return () => io.disconnect();
+  }, []);
+  return root;
+}
 
 export function Landing() {
   const m = getModel();
-  const reduced = useReducedMotion();
   const L = useUi().landing;
+  const root = useReveal();
   const lang = useNaadi((x) => x.lang);
   const setLang = useNaadi((x) => x.setLang);
   const r = m.loom.rul, alarm = m.loom.ph?.alarm ?? null;
   const warn = r && alarm !== null ? Math.round((N_PAST - 1 - alarm) / 4 + r.p50) : null;
   return (
-    <div className="landing" lang={lang}>
+    <div className="landing" lang={lang} ref={root}>
       <header className="ld-bar">
         <Link href="/" className="ld-brand" aria-label="NAADI home"><span className="deva">नाडी</span> <span className="ld-latin">NAADI</span></Link>
         <nav className="ld-nav" aria-label="On this page">
@@ -75,62 +87,62 @@ export function Landing() {
         <HeroShed />
 
         <section className="ld-sec ld-problem" aria-labelledby="ld-problem">
-          <motion.h2 id="ld-problem" {...rise(0, reduced)}>{L.problemH}</motion.h2>
+          <h2 id="ld-problem" {...rise(0)}>{L.problemH}</h2>
           <div className="ld-stats">
             {PROBLEM.map((s, i) => (
-              <motion.a key={s.n} className="ld-stat" href={s.href} target="_blank" rel="noreferrer" {...rise(i + 1, reduced)}>
+              <a key={s.n} className="ld-stat" href={s.href} target="_blank" rel="noreferrer" {...rise(i + 1)}>
                 <strong>{s.n}</strong><span>{L.problem[i]}</span><em>{s.src}</em>
-              </motion.a>
+              </a>
             ))}
           </div>
         </section>
 
         <section className="ld-sec" id="how" aria-labelledby="ld-how">
-          <motion.h2 id="ld-how" {...rise(0, reduced)}>{L.howH}</motion.h2>
+          <h2 id="ld-how" {...rise(0)}>{L.howH}</h2>
           <ol className="ld-steps">
             {STEPS.map((s, i) => (
-              <motion.li key={s.h} {...rise(i + 1, reduced)}>
+              <li key={s.h} {...rise(i + 1)}>
                 <span className="ld-step-n mono">{String(i + 1).padStart(2, '0')}</span>
                 <Icon name={s.icon} size={22} />
                 <h3>{L.steps[i][0]}</h3><p>{L.steps[i][1]}</p>
-              </motion.li>
+              </li>
             ))}
           </ol>
         </section>
 
         <section className="ld-sec" id="features" aria-labelledby="ld-features">
-          <motion.h2 id="ld-features" {...rise(0, reduced)}>{L.insideH}</motion.h2>
+          <h2 id="ld-features" {...rise(0)}>{L.insideH}</h2>
           <div className="ld-cards">
             {FEATURES.map((f, i) => (
-              <motion.div key={f.h3} {...rise(i % 3, reduced)}>
+              <div key={f.h3} {...rise(i % 3)}>
                 <Link className="ld-card" href={f.href}>
                   <span className="ld-card-img"><Image src={f.img} alt="" width={f.w} height={f.h} sizes="(max-width: 720px) 100vw, (max-width: 1200px) 50vw, 33vw" /></span>
                   <span className="ld-card-txt"><strong>{L.features[i][0]}</strong><span>{L.features[i][1]}</span></span>
                   <Icon name="right" className="ld-card-go" />
                 </Link>
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>
 
         {!m.quiet && r && (
           <section className="ld-sec ld-results" id="results" aria-labelledby="ld-results">
-            <motion.h2 id="ld-results" {...rise(0, reduced)}>{L.resultsH}</motion.h2>
-            <motion.p className="ld-sub" {...rise(1, reduced)}>{L.resultsSub(heroName(), activeShed().label.toLowerCase())}</motion.p>
+            <h2 id="ld-results" {...rise(0)}>{L.resultsH}</h2>
+            <p className="ld-sub" {...rise(1)}>{L.resultsSub(heroName(), activeShed().label.toLowerCase())}</p>
             <div className="ld-compare">
               {[
                 [L.rows[0], <Count key="a" value={m.cost.unplanned} format={inr} />, <Count key="b" value={m.cost.best.E} format={inr} />],
                 [L.rows[1], `${COST.downtimeH} h`, m.cost.best.lostH ? `${m.cost.best.lostH} h` : '0 h'],
                 [L.rows[2], L.none, warn ? L.days(warn) : '—'],
               ].map(([k, a, b], i) => (
-                <motion.div key={k as string} className="ld-cmp" {...rise(i + 2, reduced)}>
+                <div key={k as string} className="ld-cmp" {...rise(i + 2)}>
                   <span className="ld-cmp-k">{k}</span>
                   <span className="ld-cmp-a"><em>{L.without}</em>{a}</span>
                   <span className="ld-cmp-b"><em>{L.with}</em>{b}</span>
-                </motion.div>
+                </div>
               ))}
             </div>
-            <motion.p className="ld-saved" {...rise(5, reduced)}><span>{L.saved}</span><strong><Count value={m.cost.saving} format={inr} /></strong></motion.p>
+            <p className="ld-saved" {...rise(5)}><span>{L.saved}</span><strong><Count value={m.cost.saving} format={inr} /></strong></p>
           </section>
         )}
 

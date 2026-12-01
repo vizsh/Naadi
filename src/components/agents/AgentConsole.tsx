@@ -23,7 +23,10 @@ import { OwnerNote } from './OwnerNote';
 import { useUi } from '@/lib/ui-text';
 import { activeBearing, activeFault, activeShed, heroId, heroName } from '@/lib/model/setup';
 import { DecisionLog } from '@/components/decide/DecisionLog';
-import DecryptedText from '@/components/bits/DecryptedText';
+import dynamic from 'next/dynamic';
+
+// the scramble is decoration on a heading: its own chunk, still rendered on the server
+const DecryptedText = dynamic(() => import('@/components/bits/DecryptedText'));
 
 const MARK: Record<string, string> = { Sentinel: 'SE', Diagnostician: 'DI', 'Worker note': 'WN', Prognostician: 'PR', Procurement: 'PC', Planner: 'PL', Dispatcher: 'DS', Owner: 'OW' };
 const READ_MS = 420, CHUNK = 3, TICK_MS = 20, SETTLE_MS = 300;

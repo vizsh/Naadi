@@ -3,6 +3,10 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   devIndicators: false,
   reactStrictMode: true,
+  // The CSS (21 KB compressed) arrives inside the HTML: on 3G a separate stylesheet costs a round
+  // trip and competes with the font for bandwidth before anything can paint. Return visits read
+  // pages from the service worker, so the lost stylesheet cache costs little.
+  experimental: { inlineCss: true },
   // The microphone and motion sensors are used by the Live Lab only, on this origin only.
   async headers() {
     return [
