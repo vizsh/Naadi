@@ -11,6 +11,7 @@ import { spectrumAt } from '@/lib/model/replay';
 import { activeFault, activeSetup, setupKey } from '@/lib/model/setup';
 import { useReducedMotion } from '@/lib/hooks';
 import { hideTip, tipAt } from '@/lib/store';
+import { pointAt, useChartKeys } from '@/lib/chart-keys';
 import type { FallData, FallLabel, Waterfall as Engine } from '@/lib/case/waterfall';
 
 const COLS = 321, DB0 = -68, DB1 = -38;
@@ -79,11 +80,31 @@ export function Waterfall({ m, k, rpm }: { m: Machine; k: number; rpm: number })
 
   const fam = FAMILY_NAME[activeFault().family];
   const shown = Math.min(k + 1, N_PAST);
+  // the keyboard reads the sheet without the 3D pick: left and right walk the frequency,
+  // up and down step back and forward through the cards
+  const card = useRef<number | null>(null);
+  const read = (col: number, el: HTMLDivElement) => {
+    const kk = Math.max(0, Math.min(shown - 1, card.current ?? shown - 1));
+    card.current = kk;
+    const hz = (col / (data.cols - 1)) * data.fmax;
+    const row = data.rows[kk];
+    const near = data.cursors.find((c) => Math.abs(c.hz - hz) < 4);
+    const w = el.getBoundingClientRect().width;
+    tipAt(pointAt(el, 24 + (col / (data.cols - 1)) * (w - 48), 40), `Card ${kk + 1} · ${cardLabel(kk)}`,
+      [row.db ? `${hz.toFixed(1)} Hz · ${row.db[col].toFixed(1)} dB` : `${hz.toFixed(1)} Hz · machine off`, ...(near ? [`On the ${near.label} cursor (${near.hz.toFixed(1)} Hz)`] : [])]);
+  };
+  const col = useRef(0);
+  const keys = useChartKeys<HTMLDivElement>({
+    label: `Envelope spectra of cards 1 to ${shown}, stacked from the back. ${fam} rises toward the front`,
+    count: data.cols,
+    start: Math.round(((data.cursors[0]?.hz ?? data.fmax / 2) / data.fmax) * (data.cols - 1)),
+    show: (i, el) => { col.current = i; read(i, el); },
+    vertical: (d, el) => { card.current = (card.current ?? shown - 1) + d; read(col.current, el); },
+  });
   return (
     <>
       <div className="fall-stage">
-        <div ref={host} className="fall-canvas" onPointerMove={move} onPointerLeave={hideTip} role="img"
-          aria-label={`Envelope spectra of cards 1 to ${shown}, stacked from the back. ${fam} rises toward the front.`} />
+        <div ref={host} className="fall-canvas" onPointerMove={move} onPointerDown={move} onPointerLeave={hideTip} {...keys} />
         {status === 'ready' && labels.filter((l) => l.visible && !(l.tick && narrow)).map((l) => (
           <span key={l.label} className={l.tick ? 'fall-tick' : 'fall-cursor'} style={{ left: l.x, top: l.y }}>{l.label}</span>
         ))}

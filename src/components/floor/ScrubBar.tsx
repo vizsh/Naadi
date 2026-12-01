@@ -61,7 +61,7 @@ export function ScrubBar({ machines, index, onIndex, inline = false }: { machine
           </svg>
         )}
         <label className="sr-only" htmlFor={inline ? 'card-index-c' : 'card-index'}>Card index</label>
-        <input id={inline ? 'card-index-c' : 'card-index'} type="range" min={0} max={N_PAST - 1} step={1} value={index} onChange={(e) => onIndex(Number(e.target.value))} />
+        <input id={inline ? 'card-index-c' : 'card-index'} type="range" min={0} max={N_PAST - 1} step={1} value={index} aria-valuetext={`Card ${index + 1} of ${N_PAST}, ${cardLabel(index)}`} onChange={(e) => onIndex(Number(e.target.value))} />
       </div>
       <output className="mono" htmlFor={inline ? 'card-index-c' : 'card-index'}>Card {index + 1} of 56 · {cardLabel(index)}</output>
     </div>

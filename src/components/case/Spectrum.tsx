@@ -5,7 +5,8 @@ import { useMemo, useRef, useState } from 'react';
 import { defectFactors, familyTones, spectrumFacts, type Spectrum as Spec } from '@/lib/model/physics';
 import { activeFault } from '@/lib/model/setup';
 import { useWidth } from '@/lib/hooks';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
+import { pointAt, useChartKeys } from '@/lib/chart-keys';
 
 const Y0 = -68, Y1 = -38;
 const GRID = 'rgba(64,108,98,.11)', GRID_B = 'rgba(64,108,98,.26)';
@@ -52,12 +53,20 @@ export function Spectrum({ spec, rpm, callout = true }: { spec: Spec; rpm: numbe
     tipAt(e, `${spec.f[i].toFixed(2)} Hz`, lines);
   };
 
+  // the keyboard walks the spectrum a hertz at a time, starting on the fault's own tone
+  const keys = useChartKeys({
+    label: 'Envelope spectrum from 0 to 400 hertz with bearing defect frequency cursors',
+    count: Math.floor(spec.fmax) + 1,
+    start: Math.round(main[0]?.f ?? spec.fmax / 2),
+    show: (i, el) => move(pointAt(el, m.l + (i / spec.fmax) * pw, m.t + 24)),
+    onLeave: () => setHx(null),
+  });
   const fine: React.ReactNode[] = [];
   for (let f = 0; f <= spec.fmax; f += 10) fine.push(<line key={'x' + f} x1={X(f)} x2={X(f)} y1={m.t} y2={m.t + ph} stroke={f % 50 ? GRID : GRID_B} />);
   for (let d = Y0; d <= Y1; d += 1) fine.push(<line key={'y' + d} x1={m.l} x2={m.l + pw} y1={Y(d)} y2={Y(d)} stroke={d % 5 ? GRID : GRID_B} />);
   return (
     <div className="chart" ref={wrap}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Envelope spectrum from 0 to 400 hertz with bearing defect frequency cursors" onPointerMove={move} onPointerLeave={() => { setHx(null); hideTip(); }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...keys} {...tipOn(move)} onPointerLeave={() => { setHx(null); hideTip(); }}>
         {fine}
         {Array.from({ length: 9 }, (_, i) => i * 50).map((f) => <text key={f} x={X(f)} y={m.t + ph + 18} className="t-num" textAnchor="middle">{f}</text>)}
         {[-65, -60, -55, -50, -45, -40].map((d) => <text key={d} x={m.l - 8} y={Y(d) + 4} className="t-num" textAnchor="end">{d}</text>)}

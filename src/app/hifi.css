@@ -714,3 +714,9 @@ body:has(.landing) .backdrop { display: none; }
   .cl-pin { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 }
 @media (pointer: coarse) { .maplibregl-ctrl-group button { width: 44px !important; height: 44px !important; } }
+
+/* ------------------------------------------------------------- tips on touch and keyboard */
+/* a pinned tip stays after the finger lifts; a harder edge sets it apart from a passing hover */
+.tip.is-pinned { box-shadow: 0 0 0 1px var(--paper-hi), 0 4px 14px rgba(23, 25, 28, .28); }
+/* a chart that takes focus gets the same ink ring as any control, inside its own box */
+.chart svg[tabindex]:focus-visible, .fall-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }

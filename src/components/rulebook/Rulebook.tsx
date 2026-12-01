@@ -4,7 +4,7 @@ import { RULES, ruleSound, ruleSpectrum, type Rule } from '@/lib/rulebook';
 import { CHANNELS } from '@/lib/model/shed';
 import { play, stop } from '@/lib/audio/synth';
 import { useWidth } from '@/lib/hooks';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
 import { Icon } from '@/components/shell/Icons';
 import { useUi } from '@/lib/ui-text';
 
@@ -103,7 +103,7 @@ function RuleSpectrum({ rule }: { rule: Rule }) {
   return (
     <div className="chart" ref={wrap}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Signature spectrum for ${rule.name}`}
-        onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const fx = Math.max(0, Math.min(400, ((e.clientX - r.left - m.l) / pw) * 400)); const i = Math.round(fx / 0.5); tipAt(e, `${f[i].toFixed(1)} Hz`, [`${db[i].toFixed(1)} dB`]); }}
+        {...tipOn((e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); const fx = Math.max(0, Math.min(400, ((e.clientX - r.left - m.l) / pw) * 400)); const i = Math.round(fx / 0.5); tipAt(e, `${f[i].toFixed(1)} Hz`, [`${db[i].toFixed(1)} dB`]); })}
         onPointerLeave={hideTip}>
         {lines}
         {[0, 100, 200, 300, 400].map((x) => <text key={x} x={X(x)} y={H - 10} className="t-num" textAnchor="middle">{x}</text>)}

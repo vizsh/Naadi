@@ -6,7 +6,7 @@ import { useRef } from 'react';
 import { CHANNELS } from '@/lib/lab/engine';
 import { useFeedCards, useLab, usePaired, type FeedKind } from '@/lib/lab/live';
 import { useWidth } from '@/lib/hooks';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { useUi } from '@/lib/ui-text';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
@@ -41,7 +41,7 @@ export function LiveBand({ kind, selected, onSelect }: { kind: FeedKind; selecte
         <span><strong>{kind === 'phone' ? 'Paired phone' : 'Live machine'}</strong><span>{what(kind, source)} · 1 card = 2 s</span></span>
       </button>
       <div className="scroll-x" ref={wrap}>
-        <svg width={Math.max(W, N * pitch + 8)} height={H} role="img" aria-label="Live machine card chain, one card every two seconds" onPointerMove={tip} onPointerLeave={hideTip}>
+        <svg width={Math.max(W, N * pitch + 8)} height={H} role="img" aria-label="Live machine card chain, one card every two seconds" {...tipOn(tip)} onPointerLeave={hideTip}>
           {Array.from({ length: N }, (_, j) => {
             const c = shown[j - (N - shown.length)];
             const x = 4 + j * pitch;

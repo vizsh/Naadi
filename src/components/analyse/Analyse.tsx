@@ -12,7 +12,7 @@ import { cardsFrom, isAudio, readSignal, stampOf } from '@/lib/analyse/ingest';
 import { SAMPLE, sampleRun, type SampleFault } from '@/lib/analyse/sample';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
 import { useUi } from '@/lib/ui-text';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
 import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
 
@@ -372,7 +372,7 @@ function Trend({ a, replaceAt }: { a: Assessment; replaceAt: number }) {
   return (
     <svg className="an-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Degradation index over time with the forecast to the replace-at level"
       onPointerLeave={() => { setHk(null); hideTip(); }}
-      onPointerMove={(e) => {
+      {...tipOn((e: React.PointerEvent) => {
         // snap to the nearest card and read it out
         const r = e.currentTarget.getBoundingClientRect(), vx = ((e.clientX - r.left) * W) / r.width;
         const t = t0 + ((vx - L) / (W - L - R)) * span;
@@ -381,7 +381,7 @@ function Trend({ a, replaceAt }: { a: Assessment; replaceAt: number }) {
         const c = a.cards[k];
         setHk(k);
         tipAt(e, c.name, [`Card ${k + 1} · ${c.state}`, `${c.idx.toFixed(2)} × the edge of normal`, c.holes.some(Boolean) ? `Holes: ${HOLE_NAMES.filter((_, i) => c.holes[i]).join(', ')}` : 'No holes']);
-      }}>
+      })}>
       {ticks.map((v) => <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="rgba(64,108,98,.18)" /><text x={L - 6} y={Y(v) + 4} className="t-axis" textAnchor="end">{v}</text></g>)}
       <line x1={L} x2={W - R} y1={Y(1)} y2={Y(1)} stroke="var(--watch)" strokeWidth="1.2" />
       <text x={W - R} y={Y(1) - 4} className="t-cap" textAnchor="end">edge of normal</text>
@@ -432,14 +432,14 @@ function EnvChart({ a }: { a: Assessment }) {
   return (
     <svg className="an-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Envelope spectrum of the last card against the healthy cards, with tone cursors"
       onPointerLeave={() => { setHf(null); hideTip(); }}
-      onPointerMove={(e) => {
+      {...tipOn((e: React.PointerEvent) => {
         const r = e.currentTarget.getBoundingClientRect(), vx = ((e.clientX - r.left) * W) / r.width;
         const f = Math.max(0, Math.min(fmax, ((vx - L) / (W - L - R)) * fmax));
         const g = Math.round(f / ENV_DF);
         setHf(g * ENV_DF);
         const near = cursors.reduce((b, c) => (Math.abs(c[1] - f) < Math.abs(b[1] - f) ? c : b), cursors[0]);
         tipAt(e, `${(g * ENV_DF).toFixed(1)} Hz`, [`Last card ${a.envNow[g].toFixed(1)} dB`, `Healthy cards ${a.envBase[g].toFixed(1)} dB`, ...(Math.abs(near[1] - f) < Math.max(2, 0.03 * near[1]) ? [`At ${near[0]}, ${near[1].toFixed(1)} Hz`] : [])]);
-      }}>
+      })}>
       {cursors.filter(([, f]) => f < fmax).map(([name, f, hit]) => (
         <g key={name}>
           <line x1={X(f)} x2={X(f)} y1={T} y2={H - B} stroke={hit ? 'var(--act)' : '#656B72'} strokeWidth={hit ? 1.4 : 1} strokeDasharray={hit ? undefined : '2 2'} />

@@ -9,7 +9,7 @@ import { activeSetup, isDefault } from '@/lib/model/setup';
 import { FORECAST } from '@/lib/model/shed';
 import { inr, pct } from '@/lib/model/core';
 import { useWidth } from '@/lib/hooks';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
 import { Icon } from '@/components/shell/Icons';
 import { Count } from '@/components/shell/Count';
 import { Switch } from '@/components/shell/Switch';
@@ -181,7 +181,7 @@ function PitChart({ res }: { res: StudyResult }) {
         {shares.map((v, i) => (
           <rect key={i} x={r2(m.l + i * bw + 2)} y={Y(v)} width={r2(bw - 4)} height={r2(Y(0) - Y(v))}
             fill={i === 0 ? 'var(--act)' : i === 9 ? 'var(--ink-3)' : 'var(--ink)'}
-            onPointerMove={(e) => tipAt(e, `${pct(v)} of failures`, [i === 0 ? 'before P10: the forecast was too late' : i === 9 ? 'after P90: the forecast was too early' : `between P${i * 10} and P${i * 10 + 10}`])} />
+            {...tipOn((e: React.PointerEvent) => tipAt(e, `${pct(v)} of failures`, [i === 0 ? 'before P10: the forecast was too late' : i === 9 ? 'after P90: the forecast was too early' : `between P${i * 10} and P${i * 10 + 10}`]))} />
         ))}
         <line x1={m.l} x2={m.l + pw} y1={Y(0.1)} y2={Y(0.1)} stroke="var(--ink)" strokeDasharray="4 3" />
         <text x={m.l + pw} y={Y(0.1) - 6} className="t-cap" textAnchor="end">{M.honest10}</text>
@@ -219,7 +219,7 @@ function RunsChart({ runs }: { runs: FaultyRun[] }) {
             ))}
             <line x1={X(0)} x2={X(lead)} y1={Y(lead)} y2={Y(0)} stroke="var(--ink)" strokeWidth="1.5" />
             {run.checks.map((c) => (
-              <g key={c.k} onPointerMove={(e) => tipAt(e, `Day ${c.age.toFixed(1)} after detection`, [`Forecast P10 ${c.p10.toFixed(1)} · P50 ${c.p50.toFixed(1)} · P90 ${c.p90.toFixed(1)} d`, `Really left: ${c.remaining.toFixed(1)} d`])}>
+              <g key={c.k} {...tipOn((e: React.PointerEvent) => tipAt(e, `Day ${c.age.toFixed(1)} after detection`, [`Forecast P10 ${c.p10.toFixed(1)} · P50 ${c.p50.toFixed(1)} · P90 ${c.p90.toFixed(1)} d`, `Really left: ${c.remaining.toFixed(1)} d`]))}>
                 <rect x={X(c.age) - 6} y={m.t} width="12" height={ph} fill="transparent" />
                 <line x1={X(c.age)} x2={X(c.age)} y1={Y(c.p10)} y2={Y(c.p90)} stroke={c.pit <= 0.1 ? 'var(--act)' : 'var(--ink-3)'} strokeWidth="5" />
                 <rect x={X(c.age) - 3} y={Y(c.p50) - 1} width="6" height="2" fill="var(--paper-hi)" />
@@ -283,7 +283,7 @@ function PolicyCells({ res }: { res: StudyResult }) {
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Outcome of the repair policy for every simulated bearing" onPointerLeave={hideTip}>
           {res.runs.map((r, i) => (
             <rect key={r.id} x={(i % per) * pitch} y={Math.floor(i / per) * pitch} width={cell} height={cell} fill={fill[r.outcome]}
-              onPointerMove={(e) => tipAt(e, r.outcome === 'sunday' ? 'Repaired on a Sunday' : r.outcome === 'now' ? 'Stopped at the next shift change' : 'Broke down first', [`Bearing ${r.id + 1}: ${r.lead?.toFixed(1) ?? '–'} d of warning`, inr(r.cost)])} />
+              {...tipOn((e: React.PointerEvent) => tipAt(e, r.outcome === 'sunday' ? 'Repaired on a Sunday' : r.outcome === 'now' ? 'Stopped at the next shift change' : 'Broke down first', [`Bearing ${r.id + 1}: ${r.lead?.toFixed(1) ?? '–'} d of warning`, inr(r.cost)]))} />
           ))}
         </svg>
       </div>

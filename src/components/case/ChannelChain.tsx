@@ -5,7 +5,7 @@ import { COLS, N_PAST, cardLabel } from '@/lib/model/core';
 import { CHANNELS, REPAIR_CARD, offReason, type Machine } from '@/lib/model/shed';
 import type { AsOf } from '@/lib/model/replay';
 import { useWidth } from '@/lib/hooks';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
 import { Hatch } from '@/components/record/Hatch';
 import { columns, dayTicks, daysX } from '@/components/record/cards';
 import { activeKit, heroId } from '@/lib/model/setup';
@@ -42,7 +42,7 @@ export function ChannelChain({ m, approved, noteK, at }: { m: Machine; approved:
   };
   return (
     <div className="scroll-x" ref={wrap}>
-      <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={`${m.name} card chain by channel`} onPointerMove={tip} onPointerLeave={hideTip}>
+      <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={`${m.name} card chain by channel`} {...tipOn(tip)} onPointerLeave={hideTip}>
         <defs><Hatch id="hatch-c" /></defs>
         {dayTicks(pitch).map((d) => <text key={d.k} x={xs[d.k] + 1} y="24" className={`t-axis${d.sunday ? ' t-sun' : ''}`}>{d.text}</text>)}
         {m.cards.map((c) => (c.k > index

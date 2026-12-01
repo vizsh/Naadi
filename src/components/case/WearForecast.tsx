@@ -8,7 +8,8 @@ import { ACT_AT, N_PAST, WATCH_AT, cardLabel, cardStart, ist, monthName, pct } f
 import type { Machine } from '@/lib/model/shed';
 import type { AsOf } from '@/lib/model/replay';
 import { useWidth } from '@/lib/hooks';
-import { hideTip, tipAt } from '@/lib/store';
+import { hideTip, tipAt, tipOn } from '@/lib/store';
+import { pointAt, useChartKeys } from '@/lib/chart-keys';
 
 const GRID = 'rgba(64,108,98,.11)', GRID_B = 'rgba(64,108,98,.26)';
 
@@ -74,11 +75,19 @@ export function WearForecast({ m, repairT, at }: { m: Machine; repairT?: number;
     if (rec && !rec.off) lines.push(`Recorded later: ${rec.dS.toFixed(3)}`);
     tipAt(e, `P(failed by then) ${pct(r.cdf(dt))}`, lines);
   };
+  // the keyboard walks the chart a card (six hours) at a time, starting on the card being read
+  const keys = useChartKeys({
+    label: `${m.name} degradation over 14 days with a 12-day forecast${replay ? `, as known at card ${k + 1}` : ''}`,
+    count: days * 4 + 1,
+    start: k,
+    show: (i, el) => move(pointAt(el, mg.l + ((i + 0.5) / 4 / days) * pw, mg.t + 20)),
+    onLeave: () => setHx(null),
+  });
   const ticks = [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1];
   const fitX = at?.fitFrom ?? m.fitFrom;
   return (
     <div className="chart" ref={wrap}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${m.name} degradation over 14 days with a 12-day forecast${replay ? `, as known at card ${k + 1}` : ''}`} onPointerMove={move} onPointerLeave={() => { setHx(null); hideTip(); }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...keys} {...tipOn(move)} onPointerLeave={() => { setHx(null); hideTip(); }}>
         <defs><clipPath id={cid}><rect x={mg.l} y={mg.t} width={pw} height={ph} /></clipPath></defs>
         {Array.from({ length: days + 1 }, (_, t) => <line key={t} x1={X(t)} x2={X(t)} y1={mg.t} y2={mg.t + ph} stroke={GRID} />)}
         {ticks.map((d) => <line key={d} x1={mg.l} x2={mg.l + pw} y1={Y(d)} y2={Y(d)} stroke={[0.01, 0.1, 1].includes(d) ? GRID_B : GRID} />)}

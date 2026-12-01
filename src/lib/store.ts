@@ -111,13 +111,30 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
 }));
 
 // ---------------------------------------------------------------- tooltip
-export interface Tip { x: number; y: number; lead: string; lines: string[] }
+// A tip comes from a mouse (hover), from the keyboard (focus) or from a tap (pinned). A finger
+// has no hover, so a tap pins the tip until a second tap on the same point, Esc or a scroll.
+export type TipSource = 'hover' | 'focus' | 'pinned';
+export interface Tip { x: number; y: number; lead: string; lines: string[]; source: TipSource }
 interface TipState { tip: Tip | null; show: (t: Tip) => void; hide: () => void }
 export const useTip = create<TipState>((set) => ({
   tip: null,
   show: (tip) => set({ tip }),
   hide: () => set({ tip: null }),
 }));
-export const tipAt = (e: { clientX: number; clientY: number }, lead: string, lines: string[] = []) =>
-  useTip.getState().show({ x: e.clientX, y: e.clientY, lead, lines });
-export const hideTip = () => useTip.getState().hide();
+export const TIP_ID = 'naadi-tip';
+type TipEvent = { clientX: number; clientY: number; pointerType?: string; type?: string };
+export const tipAt = (e: TipEvent, lead: string, lines: string[] = []) => {
+  const now = useTip.getState().tip;
+  const source: TipSource = e.pointerType === 'touch' || e.pointerType === 'pen' ? 'pinned' : e.pointerType === 'keyboard' ? 'focus' : 'hover';
+  // a mouse passing over a pinned or focused tip leaves it alone
+  if (source === 'hover' && now && now.source !== 'hover') return;
+  if (source === 'pinned' && e.type === 'pointerdown' && now?.source === 'pinned' && now.lead === lead) return useTip.getState().hide();
+  // a finger dragging across a chart moves the pin rather than stacking taps
+  if (source === 'pinned' && e.type !== 'pointerdown' && now?.source !== 'pinned') return;
+  useTip.getState().show({ x: e.clientX, y: e.clientY, lead, lines, source });
+};
+/** Leaving a chart clears a hover tip; a pinned or focused one stays until it is dismissed. */
+export const hideTip = () => { if (useTip.getState().tip?.source === 'hover') useTip.getState().hide(); };
+export const clearTip = () => useTip.getState().hide();
+/** Pointer handlers for an element whose tip is drawn on move: a tap on a phone pins it. */
+export const tipOn = <E,>(f: (e: E) => void) => ({ onPointerMove: f, onPointerDown: f });
