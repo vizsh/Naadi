@@ -110,6 +110,9 @@ export class ShedEngine {
   private downAt: [number, number] | null = null;
   private hoverId: string | null = null;
   private disposed = false;
+  /** Called when the browser takes the GL context away, and when it gives it back. */
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
   private composer: EffectComposer | null = null;
   private hemi!: THREE.HemisphereLight;
   private sun!: THREE.DirectionalLight;
@@ -138,6 +141,10 @@ export class ShedEngine {
     r.setClearColor(PAPER, 1);
     r.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(r.domElement);
+    // a phone drops the GL context under memory pressure: stop drawing and tell the page,
+    // which offers a reload; three.js re-uploads everything if the browser gives it back
+    r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.stop(); this.onContextLost?.(); });
+    r.domElement.addEventListener('webglcontextrestored', () => { this.start(); this.onContextRestored?.(); });
     this.renderer = r;
 
     this.scene.fog = new THREE.Fog(PAPER, 30, 72);

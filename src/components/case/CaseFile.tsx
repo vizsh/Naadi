@@ -13,6 +13,7 @@ import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { useUi } from '@/lib/ui-text';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { Boundary } from '@/components/shell/Boundary';
 import { CostWindows } from '@/components/decide/CostWindows';
 import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
@@ -87,7 +88,7 @@ export function CaseFile({ id }: { id: string }) {
               <li><svg className="sw" viewBox="0 0 10 10"><rect width="10" height="10" fill="#b8bdb5" /></svg>{C.fallLeg[3]}</li>
             </ul>
           </div>
-          <Waterfall m={loom} k={index} rpm={model.measuredRpm} />
+          <Boundary name="Waterfall"><Waterfall m={loom} k={index} rpm={model.measuredRpm} /></Boundary>
         </div>
         <div className="region chain">
           <div className="region-head"><div>

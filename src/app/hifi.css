@@ -71,6 +71,9 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .flight-stage { position: sticky; top: 60px; height: calc(100svh - 60px); overflow: hidden; background: var(--paper); }
 .flight-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--reveal); }
 .flight-canvas.is-ready { opacity: 1; }
+/* the still under the canvas: the first paint on every device, and the whole hero where 3D cannot run */
+.flight-still { object-fit: cover; object-position: 50% 45%; }
+.flight-load { position: absolute; right: 20px; top: 20px; z-index: 3; }
 .flight-canvas canvas { display: block; }
 .flight-panel {
   position: absolute; left: clamp(20px, 4vw, 64px); bottom: clamp(20px, 6vh, 72px);
@@ -720,3 +723,25 @@ body:has(.landing) .backdrop { display: none; }
 .tip.is-pinned { box-shadow: 0 0 0 1px var(--paper-hi), 0 4px 14px rgba(23, 25, 28, .28); }
 /* a chart that takes focus gets the same ink ring as any control, inside its own box */
 .chart svg[tabindex]:focus-visible, .fall-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* ------------------------------------------------------------- stopped panels and lost 3D */
+/* the boundary's wrapper takes no box of its own, so grids and flex rows keep their children */
+.boundary { display: contents; }
+.stopped { display: grid; gap: 12px; justify-items: start; padding: 20px; border: 1px dashed var(--ink-3); border-radius: 2px; background: var(--paper-hi); }
+.stopped p { margin: 0; color: var(--ink-2); max-width: 44ch; }
+.stopped--3d { position: absolute; inset: auto 16px 16px 16px; z-index: 5; border-style: solid; }
+
+/* ------------------------------------------------------------- error, not found, loading */
+.page-fail-wrap { min-height: 70svh; display: grid; place-items: center; padding: 24px; }
+.page-fail { max-width: 560px; }
+.page-fail .actions { margin-top: 16px; }
+.skel { display: grid; gap: 14px; }
+.skel-line { height: 14px; width: 60%; background: var(--grid-line); border-radius: 1px; }
+.skel-line--h { height: 24px; width: 34%; }
+.skel-grid { display: grid; gap: 6px; margin-top: 8px; }
+.skel-row { display: flex; gap: 4px; align-items: center; }
+.skel-row i { width: 72px; height: 10px; margin-right: 8px; background: var(--grid-line); }
+.skel-row b { width: 18px; height: 18px; background: #E2E6DD; }
+/* a stepped breath, not a shimmer; nothing moves under reduced motion */
+@media (prefers-reduced-motion: no-preference) { .skel { animation: skel 1.6s steps(2, jump-none) infinite; } }
+@keyframes skel { 50% { opacity: .55; } }

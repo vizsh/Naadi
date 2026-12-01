@@ -13,6 +13,7 @@ import { STORY } from './text/story';
 import { LAB } from './text/lab';
 import { ANALYSE } from './text/analyse';
 import { MODEL } from './text/model';
+import { FAIL } from './text/fail';
 
 const en0 = {
   landing: {
@@ -190,10 +191,10 @@ const mr0: Base = {
 };
 
 // each surface's section is composed in, so the whole shape stays one type per language
-const en = { ...en0, ...OWNER.en, ...WORK.en, ...CASE.en, ...CASE2.en, ...STORY.en, ...LAB.en, ...ANALYSE.en, ...MODEL.en };
+const en = { ...en0, ...OWNER.en, ...WORK.en, ...CASE.en, ...CASE2.en, ...STORY.en, ...LAB.en, ...ANALYSE.en, ...MODEL.en, ...FAIL.en };
 export type UiText = typeof en;
-const hi: UiText = { ...hi0, ...OWNER.hi, ...WORK.hi, ...CASE.hi, ...CASE2.hi, ...STORY.hi, ...LAB.hi, ...ANALYSE.hi, ...MODEL.hi };
-const mr: UiText = { ...mr0, ...OWNER.mr, ...WORK.mr, ...CASE.mr, ...CASE2.mr, ...STORY.mr, ...LAB.mr, ...ANALYSE.mr, ...MODEL.mr };
+const hi: UiText = { ...hi0, ...OWNER.hi, ...WORK.hi, ...CASE.hi, ...CASE2.hi, ...STORY.hi, ...LAB.hi, ...ANALYSE.hi, ...MODEL.hi, ...FAIL.hi };
+const mr: UiText = { ...mr0, ...OWNER.mr, ...WORK.mr, ...CASE.mr, ...CASE2.mr, ...STORY.mr, ...LAB.mr, ...ANALYSE.mr, ...MODEL.mr, ...FAIL.mr };
 
 export const UI: Record<Lang, UiText> = { en, hi, mr };
 /** The interface text in the visitor's language. */

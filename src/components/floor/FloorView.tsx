@@ -6,6 +6,7 @@ import { CHANNELS } from '@/lib/model/shed';
 import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/shell/Icons';
+import { Boundary } from '@/components/shell/Boundary';
 import { CardRecord } from '@/components/record/CardRecord';
 import { ShedTwin } from '@/components/twin/ShedTwin';
 import { Readout } from './Readout';
@@ -31,6 +32,7 @@ export function FloorView() {
   const m = model.byId[selected] ?? model.loom;
   return (
     <section className="view-floor" aria-labelledby="h-cards">
+      <h1 className="sr-only">{t('nav.floor')}</h1>
       <div className="region cards">
         <div className="region-head">
           <div>
@@ -71,10 +73,12 @@ export function FloorView() {
         )}
       </div>
       <div className="floor-main">
+        <Boundary name="Shed twin">
         <ShedTwin machines={model.machines} index={index} selected={selected} shaftHz={(rpm ?? model.measuredRpm) / 60} onSelect={select} live={live}>
           {live && selected === 'LAB' ? <LiveReadout kind={live} /> : <Readout m={m} index={index} />}
           <ScrubBar machines={model.machines} index={index} onIndex={setIndex} />
         </ShedTwin>
+        </Boundary>
         <MachineGrid machines={model.machines} index={index} selected={selected} onSelect={select} />
       </div>
       <DecisionPanel model={model} />

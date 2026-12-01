@@ -3,10 +3,15 @@
 // Wide over the floor → down the aisle to the hero machine → its motor → x-ray at the drive-end
 // bearing. Four captions ride with it, each written from the model's own numbers. The headline is
 // the one authored entrance on the page. Reduced motion: the camera cuts between the four views.
+// A still of the shed is always drawn first (it is the page's largest paint); the 3D canvas fades
+// in over it only where it can run. No WebGL, a lost context or a failed load leaves the still,
+// and a cheap phone on slow data keeps it until the owner asks for the 3D shed.
 import { WatchItRun } from '@/components/tour/Tour';
 import { useUi } from '@/lib/ui-text';
 import { useNaadi } from '@/lib/store';
 import Link from 'next/link';
+import Image from 'next/image';
+import { hasWebGL, lowEnd } from '@/lib/device';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll } from 'motion/react';
 import { getModel } from '@/lib/model';
@@ -49,6 +54,10 @@ export function HeroShed() {
   const host = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(0);
   const [ready, setReady] = useState(false);
+  // still: no 3D (yet); offer: a low-end phone that may still ask for it
+  const [still, setStill] = useState(false);
+  const [offer, setOffer] = useState(false);
+  const [want3d, setWant3d] = useState(false);
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
 
   useEffect(() => {
@@ -73,11 +82,25 @@ export function HeroShed() {
       place(p);
       setStage(p < 0.22 ? 0 : p < 0.55 ? 1 : p < 0.86 ? 2 : 3);
     });
+    // the scroll stages advance either way; only the camera needs the engine
     (async () => {
-      const { ShedEngine } = await import('@/lib/twin/engine');
-      if (disposed || !host.current) return;
-      const high = window.innerWidth > 900 && (window.devicePixelRatio || 1) <= 2;
-      eng = new ShedEngine(host.current, { machines: model.machines, reducedMotion: reduced, onSelect: () => {}, onHover: () => {}, hero: true, quality: high ? 'high' : 'low' });
+      await Promise.resolve();
+      if (disposed) return;
+      if (!hasWebGL()) return setStill(true);
+      if (lowEnd() && !want3d) { setStill(true); setOffer(true); return; }
+      setStill(false);
+      try {
+        const { ShedEngine } = await import('@/lib/twin/engine');
+        if (disposed || !host.current) return;
+        const high = !lowEnd() && window.innerWidth > 900 && (window.devicePixelRatio || 1) <= 2;
+        eng = new ShedEngine(host.current, { machines: model.machines, reducedMotion: reduced, onSelect: () => {}, onHover: () => {}, hero: true, quality: high ? 'high' : 'low' });
+        eng.onContextLost = () => { setReady(false); setStill(true); };
+        eng.onContextRestored = () => { setStill(false); setReady(true); };
+      } catch (err) {
+        console.error('3D shed unavailable, showing the still:', err);
+        if (!disposed) setStill(true);
+        return;
+      }
       // the flight, from the hero machine's own position so every kind of shed works
       const f = eng.focusOf(model.loom.id);
       const c = (f?.center ?? [2.8, 0.9, 1.3]) as V3, de = (f?.de ?? c) as V3;
@@ -87,15 +110,17 @@ export function HeroShed() {
         { at: 0.72, pos: add(de, [1.5, 0.75, 2.1]), tgt: de },
         { at: 1, pos: add(de, [0.62, 0.34, 0.78]), tgt: add(de, [0.1, 0, 0]) },
       ];
+      if (disposed || !eng) return;
       place(scrollYProgress.get());
       setReady(true);
     })();
     return () => { disposed = true; unsub(); eng?.dispose(); };
-  }, [model, reduced, scrollYProgress]);
+  }, [model, reduced, scrollYProgress, want3d]);
 
   const L = model.loom, r = L.rul, cost = model.cost;
   const bpfo = (defectFactors().BPFO * model.measuredRpm) / 60;
   const U = useUi().landing;
+  const F = useUi().fail;
   const lang = useNaadi((s) => s.lang);
   const n = shed.machines.length, hero = heroName(), k = (L.ph?.alarm ?? 0) + 1;
   const whenTxt = cost.best.when.toLowerCase().startsWith('today') ? null : cost.best.when;
@@ -129,7 +154,11 @@ export function HeroShed() {
   return (
     <section className="flight" ref={section} aria-label="The shed, in 3D">
       <div className="flight-stage">
-        <div className={`flight-canvas${ready ? ' is-ready' : ''}`} ref={host} />
+        <Image className="flight-still" src="/landing/hero-shed.jpg" alt="" fill preload fetchPriority="high" sizes="100vw" />
+        <div className={`flight-canvas${ready && !still ? ' is-ready' : ''}`} ref={host} />
+        {offer && still && (
+          <button type="button" className="btn flight-load" onClick={() => { setOffer(false); setWant3d(true); }}><Icon name="play" />{F.load3d}</button>
+        )}
         <div className="flight-panel">
           <AnimatePresence mode="wait" initial={false}>
             {stage === 0 || !cap ? (

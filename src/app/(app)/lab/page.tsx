@@ -1,3 +1,4 @@
+import { Boundary } from '@/components/shell/Boundary';
 import type { Metadata } from 'next';
 import { LiveLab } from '@/components/lab/LiveLab';
 
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function LabPage() {
-  return <LiveLab />;
+  return <Boundary name="LiveLab"><LiveLab /></Boundary>;
 }

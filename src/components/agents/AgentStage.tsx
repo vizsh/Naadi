@@ -6,6 +6,7 @@ import type { AgentAnchors, AgentId, AgentsEngine } from '@/lib/agents3d/engine'
 import { AGENTS } from '@/lib/agents3d/engine';
 import { useReducedMotion } from '@/lib/hooks';
 import { useUi } from '@/lib/ui-text';
+import { Lost3d } from '@/components/shell/Boundary';
 
 interface Props {
   active: AgentId | null;
@@ -27,6 +28,8 @@ export function AgentStage({ active, from, done, call, runKey, gateShut, onAppro
   const gate = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [lost, setLost] = useState(false);
+  const [gen, setGen] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,6 +49,8 @@ export function AgentStage({ active, from, done, call, runKey, gateShut, onAppro
           },
         });
         engine.current = made;
+        made.onContextLost = () => setLost(true);
+        made.onContextRestored = () => setLost(false);
         setStatus('ready');
       } catch (err) {
         console.error('3D agents unavailable:', err);
@@ -53,9 +58,9 @@ export function AgentStage({ active, from, done, call, runKey, gateShut, onAppro
       }
     })();
     return () => { cancelled = true; made?.dispose(); engine.current = null; };
-    // built once per mount
+    // built once per mount, and again on Reload 3D
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [gen]);
 
   useEffect(() => { engine.current?.reset(); }, [runKey, status]);
   useEffect(() => { engine.current?.setActive(active, from); }, [active, from, status]);
@@ -83,6 +88,7 @@ export function AgentStage({ active, from, done, call, runKey, gateShut, onAppro
       </div>
       {status === 'loading' && <p className="reader-note" role="status">Bringing the agents in…</p>}
       {status === 'failed' && <p className="reader-note"><Agents3dNote /></p>}
+      {lost && <Lost3d onReload={() => { setLost(false); setStatus('loading'); setGen((g) => g + 1); }} />}
     </div>
   );
 }

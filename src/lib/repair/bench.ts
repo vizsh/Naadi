@@ -108,6 +108,9 @@ export class Bench {
   private pickables: THREE.Object3D[] = [];
   private ro: ResizeObserver;
   private raf = 0;
+  /** Called when the browser takes the GL context away, and when it gives it back. */
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
   private disposed = false;
   private tweens: Tween[] = [];
   private t0 = 0;
@@ -132,6 +135,10 @@ export class Bench {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0xf3f4ef, 1);
     host.appendChild(r.domElement);
+    // a phone drops the GL context under memory pressure: stop drawing and tell the page,
+    // which offers a reload; three.js re-uploads everything if the browser gives it back
+    r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(this.raf); this.raf = 0; this.onContextLost?.(); });
+    r.domElement.addEventListener('webglcontextrestored', () => { this.request(); this.onContextRestored?.(); });
     this.r = r;
     const pm = new THREE.PMREMGenerator(r);
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;

@@ -7,6 +7,7 @@ import { feedCardsNow, watchFeed, type FeedKind } from '@/lib/lab/live';
 import { useReducedMotion } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { Lost3d } from '@/components/shell/Boundary';
 import { useUi } from '@/lib/ui-text';
 import { activeShed } from '@/lib/model/setup';
 
@@ -34,6 +35,8 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const [labels, setLabels] = useState<PartLabel[]>([]);
   const [mode, setMode] = useState<TwinMode>('cards');
   const [perf, setPerf] = useState<TwinStats | null>(null);
+  const [lost, setLost] = useState(false);
+  const [gen, setGen] = useState(0);
   const selectRef = useRef(onSelect);
   useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
 
@@ -59,6 +62,8 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           },
         });
         engine.current = made;
+        made.onContextLost = () => setLost(true);
+        made.onContextRestored = () => setLost(false);
         // development builds expose the engine for debugging; production never does
         if (process.env.NODE_ENV !== 'production') (window as unknown as { __naadi: unknown }).__naadi = { engine: made };
         setStatus('ready');
@@ -72,9 +77,9 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
       made?.dispose();
       engine.current = null;
     };
-    // the engine is built once per mount; later state flows through the effects below
+    // the engine is built once per mount (and again on Reload 3D); later state flows through the effects below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [gen]);
 
   useEffect(() => { engine.current?.setIndex(index); }, [index, status]);
   // open on the whole shed; fly only when the selection changes after the engine is ready
@@ -126,6 +131,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   return (
     <div className={`shed-wrap${inspecting ? ' is-inspecting' : ''}`}>
       <div ref={host} className="shed" />
+      {lost && <Lost3d onReload={() => { setLost(false); setStatus('loading'); setGen((g) => g + 1); }} />}
       {children}
       <div className="shed-ui">
         <div className="seg" role="group" aria-label="Camera">

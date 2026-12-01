@@ -14,7 +14,7 @@ import { useUi } from '@/lib/ui-text';
 
 interface Turn { q: string; text?: string; source?: 'saved' | 'lyzr' | 'offline'; passages?: { title: string; source: string }[]; reason?: string; error?: string }
 
-const WHY: Record<string, string> = { 'not-configured': 'no Lyzr agent is set up on the server', cap: 'today’s call budget is used up', 'unchecked-number': 'the model’s answer used a number not in NAADI’s documents', auth: 'the Lyzr key was rejected', 'rate-limit': 'rate limited', network: 'could not reach Lyzr' };
+const WHY: Record<string, string> = { 'not-configured': 'no Lyzr agent is set up on the server', cap: 'today’s call budget is used up', 'unchecked-number': 'the model’s answer used a number not in NAADI’s documents', auth: 'the Lyzr key was rejected', 'rate-limit': 'rate limited', network: 'could not reach Lyzr', offline: 'no connection, answered on this device' };
 
 export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: string }) {
   const [open, setOpen] = useState(false);
@@ -45,10 +45,20 @@ export function AskNaadi({ page, step }: { page: 'case' | 'repair'; step?: strin
     setTurns((t) => [...t, { q: text }]);
     try {
       const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: text, lang, setup: setupToQuery(setup) }) });
+      if (!r.ok && r.status >= 500) throw new Error(`ask ${r.status}`);
       const j = (await r.json()) as Turn & { error?: string };
       setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, ...j } : x)));
     } catch {
-      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, error: 'Could not reach the server.' } : x)));
+      // no server (offline, or it failed): the same passages the server would have used,
+      // found and said on this device, so the owner still gets an answer
+      try {
+        const { machinePassage, offlineAnswer, retrieve } = await import('@/lib/ai/corpus');
+        const ps = retrieve(text, machinePassage(setupToQuery(setup)));
+        const local: Turn = { q: text, text: offlineAnswer(ps), source: 'offline', reason: 'offline', passages: ps.map((p) => ({ title: p.title, source: p.source })) };
+        setTurns((t) => t.map((x, i) => (i === t.length - 1 ? local : x)));
+      } catch {
+        setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, error: 'Could not reach the server.' } : x)));
+      }
     } finally {
       setBusy(false);
     }

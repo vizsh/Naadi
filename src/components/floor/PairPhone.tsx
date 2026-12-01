@@ -19,6 +19,17 @@ export function PairPhone() {
   const link = usePaired((s) => s.link, null);
   const error = usePaired((s) => s.error, null);
   const [qr, setQr] = useState('');
+  // a phone that stops sending (locked screen, no signal, battery) goes quiet rather than erroring;
+  // after 15 s without a card the banner says so, and the cards it sent stay on the floor
+  const lastAt = usePaired((s) => s.cards[s.cards.length - 1]?.at ?? 0, 0);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (status !== 'live') return;
+    const t = window.setInterval(() => setNow(Date.now()), 3000);
+    return () => window.clearInterval(t);
+  }, [status]);
+  const quiet = status === 'live' && now > 0 && lastAt > 0 && now - lastAt > 15000;
+  const F = useUi().fail;
   const url = id && key && typeof window !== 'undefined' ? pairLink(window.location.origin, id, key) : '';
 
   useEffect(() => { getFollower().resume(); }, []);
@@ -38,7 +49,7 @@ export function PairPhone() {
   if (status === 'live') return (
     <div className="pair pair-live" role="status">
       <Icon name="phone" />
-      <p><strong>{P.live(id ?? '', n, link === 'stream' ? P.streaming : P.polling, storage === 'upstash' ? P.shared : P.kept)}</strong></p>
+      <p><strong>{P.live(id ?? '', n, link === 'stream' ? P.streaming : P.polling, storage === 'upstash' ? P.shared : P.kept)}</strong>{quiet && <span className="pair-quiet"> {F.phoneGone}</span>}</p>
       <button type="button" className="btn-quiet" onClick={() => f.stop()}>{P.unpair}</button>
     </div>
   );

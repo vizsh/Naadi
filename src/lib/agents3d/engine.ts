@@ -56,6 +56,9 @@ export class AgentsEngine {
   private ro: ResizeObserver;
   private io: IntersectionObserver;
   private disposed = false;
+  /** Called when the browser takes the GL context away, and when it gives it back. */
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
   private plinthMat = new THREE.MeshStandardMaterial({ color: C.plinth, roughness: 0.95 });
   private plinthOn = new THREE.MeshStandardMaterial({ color: C.ink, roughness: 0.9 });
   private plinthDone = new THREE.MeshStandardMaterial({ color: 0xc9cfc6, roughness: 0.95 });
@@ -70,6 +73,10 @@ export class AgentsEngine {
     r.shadowMap.type = THREE.PCFShadowMap;
     r.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(r.domElement);
+    // a phone drops the GL context under memory pressure: stop drawing and tell the page,
+    // which offers a reload; three.js re-uploads everything if the browser gives it back
+    r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.stop(); this.onContextLost?.(); });
+    r.domElement.addEventListener('webglcontextrestored', () => { this.start(); this.onContextRestored?.(); });
     this.renderer = r;
 
     // a neutral room for reflections on steel and glass, as in the shed

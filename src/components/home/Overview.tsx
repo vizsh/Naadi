@@ -44,6 +44,7 @@ const CHAPTERS = [
 export function Overview() {
   const model = getModel();
   const { loom, cost } = model;
+  const { t } = useT();
   const fault = activeFault();
   const shed = activeShed();
   const S = useUi().story;
@@ -80,6 +81,7 @@ export function Overview() {
 
   return (
     <>
+    <h1 className="sr-only">{t('nav.story')}</h1>
     <div className="story" ref={story}>
       <div className="story-reader">
         <RecordColumn m={loom} k={k} approved={decision === 'approved'} />

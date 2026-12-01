@@ -15,6 +15,7 @@ import { verifyRecords } from '@/lib/ledger';
 import { useNaadi, type RepairRecord } from '@/lib/store';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { Lost3d } from '@/components/shell/Boundary';
 import { AskNaadi } from '@/components/ask/AskNaadi';
 import { useTranslated } from '@/lib/ai/useTranslated';
 import { stepStrings } from '@/lib/ai/strings';
@@ -41,6 +42,8 @@ export function RepairBench() {
 
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [lost, setLost] = useState(false);
+  const [gen, setGen] = useState(0);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [found, setFound] = useState<FindingId | null>(null);
   const [size, setSize] = useState<SizeId | null>(null);
@@ -67,12 +70,15 @@ export function RepairBench() {
       try {
         const { Bench: B } = await import('@/lib/repair/bench');
         if (gone || !host.current) return;
-        bench.current = new B(host.current, proc.damage, bearing.name, reduced);
+        const made = new B(host.current, proc.damage, bearing.name, reduced);
+        made.onContextLost = () => setLost(true);
+        made.onContextRestored = () => setLost(false);
+        bench.current = made;
         setStatus('ready');
       } catch { if (!gone) setStatus('failed'); }
     })();
     return () => { gone = true; bench.current?.dispose(); bench.current = null; };
-  }, [proc, bearing.name, reduced]);
+  }, [proc, bearing.name, reduced, gen]);
 
   // each step's pose, cumulative from the start, so jumping anywhere lands in the right place
   useEffect(() => {
@@ -184,6 +190,7 @@ export function RepairBench() {
               role="img" aria-label={`3D bench: ${step.title}. The parts this step works on are outlined.`} />
             {status === 'loading' && <p className="rp-note" role="status">{B.setting}</p>}
             {status === 'failed' && <p className="rp-note">{B.no3d}</p>}
+            {lost && <Lost3d onReload={() => { setLost(false); setStatus('loading'); setGen((g) => g + 1); }} />}
             {tag && hover && <div className="tag rp-tag" style={{ left: hover.x, top: hover.y }}><strong>{tag.name}</strong><span>{tag.detail}</span></div>}
             <p className="rp-chip mono">{R.stepOf(i + 1, steps.length)}</p>
             <p className="rp-hint">{R.hint}</p>

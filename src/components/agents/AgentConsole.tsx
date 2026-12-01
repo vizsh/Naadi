@@ -14,6 +14,7 @@ import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { Boundary } from '@/components/shell/Boundary';
 import { CostWindows } from '@/components/decide/CostWindows';
 import { Switch } from '@/components/shell/Switch';
 import { AgentStage } from './AgentStage';
@@ -57,7 +58,7 @@ function QuietRun() {
           <p className="sub">{A.quietRun(heroName())}</p>
         </div></div>
         <div className="reader-row">
-          <AgentStage active={null} from={null} done={['SE' as AgentId]} runKey={0} gateShut />
+          <Boundary name="Agent stage"><AgentStage active={null} from={null} done={['SE' as AgentId]} runKey={0} gateShut /></Boundary>
           <ol className="tape" aria-live="polite">
             <li><p><strong>Sentinel</strong> · <code>{'scoreCard(56, regime = "full load")'}</code></p>
               <p>{A.quietTape(A.nowHoles(L.now.n), L.now.dS.toFixed(3), holes)}</p></li>
@@ -177,6 +178,7 @@ function AgentRun() {
         </div>
         {change && <p className="plan-change step-in" role="status">{change}</p>}
         <div className="reader-row">
+          <Boundary name="Agent stage">
           <AgentStage
             active={active ? (MARK[steps[cursor].agent] as AgentId) : null}
             from={active && cursor > 0 ? (MARK[steps[cursor - 1].agent] as AgentId) : null}
@@ -186,6 +188,7 @@ function AgentRun() {
             gateShut={decision !== 'approved'}
             onApprove={latched ? approve : undefined}
           />
+          </Boundary>
           <ol className="tape" ref={tape} aria-live="polite">
             {!started && (
               <>

@@ -1,3 +1,4 @@
+import { Boundary } from '@/components/shell/Boundary';
 import type { Metadata } from 'next';
 import { Cluster } from '@/components/cluster/Cluster';
 
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ClusterPage() {
-  return <Cluster />;
+  return <Boundary name="Cluster"><Cluster /></Boundary>;
 }

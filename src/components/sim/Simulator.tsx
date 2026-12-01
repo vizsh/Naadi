@@ -12,6 +12,7 @@ import { synth, play, stop as stopSound } from '@/lib/audio/synth';
 import { useReducedMotion } from '@/lib/hooks';
 import { Spectrum } from '@/components/case/Spectrum';
 import { Icon } from '@/components/shell/Icons';
+import { Boundary } from '@/components/shell/Boundary';
 import type { SimBearing } from '@/lib/sim/bearing';
 import { useUi } from '@/lib/ui-text';
 
@@ -33,6 +34,8 @@ export function Simulator() {
   const reduced = useReducedMotion();
   const host = useRef<HTMLDivElement>(null);
   const bench = useRef<SimBearing | null>(null);
+  const [no3d, setNo3d] = useState(false);
+  const Fx = useUi().fail;
   const fault = FAULTS[kind];
   const s = sev / 100;
 
@@ -45,9 +48,15 @@ export function Simulator() {
   useEffect(() => {
     let gone = false;
     (async () => {
-      const { SimBearing } = await import('@/lib/sim/bearing');
-      if (gone || !host.current) return;
-      bench.current = new SimBearing(host.current, reduced);
+      try {
+        const { SimBearing } = await import('@/lib/sim/bearing');
+        if (gone || !host.current) return;
+        bench.current = new SimBearing(host.current, reduced);
+      } catch (err) {
+        // no WebGL: the spectrum and the ranking below still answer the question
+        console.error('3D bearing unavailable:', err);
+        if (!gone) setNo3d(true);
+      }
     })();
     return () => { gone = true; bench.current?.dispose(); bench.current = null; };
   }, [reduced]);
@@ -104,6 +113,7 @@ export function Simulator() {
         <div className="region sim-stage-wrap">
           <div className="sim-stage">
             <div ref={host} className="sim-canvas" role="img" aria-label={`3D bearing ${bearing.name} with ${fault.label.toLowerCase()} at ${sev}% severity, turning 40 times slower than life`} />
+            {no3d && <p className="rp-note">{Fx.no3d}</p>}
             <p className="sim-chip mono">{bearing.name} · {tone} · {S.slow}</p>
             {(fault.family === 'bpfo' || fault.family === 'bpfi') && <p className="sim-hint">{S.flash}</p>}
           </div>
@@ -126,7 +136,7 @@ export function Simulator() {
           <h2>{S.specH}</h2>
           <p className="sub">{S.specP}</p>
         </div></div>
-        <Spectrum spec={spec} rpm={rpm} callout={top.db >= 3} />
+        <Boundary name="Simulator spectrum"><Spectrum spec={spec} rpm={rpm} callout={top.db >= 3} /></Boundary>
         <p className="fine">{S.synthetic} <Link className="link" href="/machine/L03">{S.caseFile}<Icon name="right" /></Link></p>
       </div>
     </section>

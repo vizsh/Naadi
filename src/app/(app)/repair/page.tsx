@@ -1,3 +1,4 @@
+import { Boundary } from '@/components/shell/Boundary';
 import type { Metadata } from 'next';
 import { RepairBench } from '@/components/repair/RepairBench';
 
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RepairPage() {
-  return <RepairBench />;
+  return <Boundary name="RepairBench"><RepairBench /></Boundary>;
 }
