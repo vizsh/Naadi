@@ -157,6 +157,8 @@ export class ShedEngine {
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: Math.PI * 0.47, minDistance: 1.2, maxDistance: 42, screenSpacePanning: true });
     // the hero is driven by the page scroll: orbiting would swallow the wheel
     if (opts.hero) this.controls.enabled = false;
+    // the arrow keys pan the view when its frame has keyboard focus (the page gives it tabindex)
+    else this.controls.listenToKeyEvents(host);
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0xd6d9d0, 1.2);
     this.scene.add(this.hemi);
@@ -1225,10 +1227,11 @@ export class ShedEngine {
   /** the people modelled in Blender, with a slow breath and sway so the floor feels occupied */
   private people: { obj: THREE.Object3D; phase: number; baseY: number; rotY: number }[] = [];
 
-  /** The weaver and the mechanic (scripts/blender/naadi_people.py), in place of the stand-in figure. */
+  /** The weaver (scripts/blender/naadi_people.py), in place of the stand-in figure. */
   private async loadPeople(loader: { loadAsync: (u: string) => Promise<{ scene: THREE.Group }> }) {
-    const [weaver, mechanic] = await Promise.all(['worker_weaver', 'worker_mechanic'].map((n) => loader.loadAsync(`/models/${n}.glb`).then((g) => g.scene).catch(() => null)));
-    if (this.disposed || (!weaver && !mechanic)) return;
+    // one weaver at the loom; a second figure at the hero motor blocked it from every camera angle
+    const weaver = await loader.loadAsync('/models/worker_weaver.glb').then((g) => g.scene).catch(() => null);
+    if (this.disposed || !weaver) return;
     const prep = (o: THREE.Object3D) => {
       o.traverse((c) => {
         const m = c as THREE.Mesh;
@@ -1248,17 +1251,6 @@ export class ShedEngine {
       this.scene.add(w);
       this.figure.visible = false;
       this.people.push({ obj: w, phase: 0.3, baseY: w.position.y, rotY: w.rotation.y });
-    }
-    // the mechanic stands at the hero machine's drive end, the motor NAADI is listening to
-    const target = this.focusOf(heroId());
-    if (mechanic && target) {
-      const mc = prep(mechanic);
-      const [x, , z] = target.de;
-      mc.position.set(x + 0.55, 0, z + 0.75);
-      mc.lookAt(x, 0, z);
-      mc.rotateY(Math.PI);
-      this.scene.add(mc);
-      this.people.push({ obj: mc, phase: 1.7, baseY: 0, rotY: mc.rotation.y });
     }
   }
 

@@ -7,11 +7,11 @@
 //   'save-all' every page and model, only when the owner presses "Save NAADI for offline"
 // Pages are network-first (fresh when online, cached when not); Next's hashed assets and the
 // models are cache-first. The API is never cached.
-const VERSION = 'naadi-v7';
+const VERSION = 'naadi-v8';
 const SHELL = ['/naadi.svg', '/manifest.webmanifest'];
 const MACHINES = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08'];
 const PAGES = ['/', '/floor', '/agents', '/lab', '/analyse', '/cluster', '/repair', '/simulate', '/story', '/rulebook', '/model', ...MACHINES.map((m) => '/machine/' + m)];
-const MODELS = ['loom', 'motor', 'chakki', 'pump', 'worker_weaver', 'worker_mechanic'].map((m) => `/models/${m}.glb`);
+const MODELS = ['loom', 'motor', 'chakki', 'pump', 'worker_weaver'].map((m) => `/models/${m}.glb`);
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

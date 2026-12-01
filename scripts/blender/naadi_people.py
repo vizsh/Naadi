@@ -83,6 +83,37 @@ def ellipsoid(name, at, scale, mat, seg=32):
     return ob
 
 
+def tube(name, rings, mat, seg=40):
+    """A garment as a stack of elliptical rings, open at the bottom: (z, rx, ry, y) per ring, top last.
+    Smoother and straighter than a skin modifier for cloth that hangs from the shoulders."""
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    loops = []
+    for (z, rx, ry, y) in rings:
+        loops.append([bm.verts.new((rx * math.cos(2 * math.pi * k / seg), y + ry * math.sin(2 * math.pi * k / seg), z)) for k in range(seg)])
+    for a, b in zip(loops, loops[1:]):
+        for k in range(seg):
+            bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]))
+    bm.faces.new(list(reversed(loops[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    sol = ob.modifiers.new('cloth', 'SOLIDIFY')
+    sol.thickness = 0.008
+    sub = ob.modifiers.new('smooth', 'SUBSURF')
+    sub.levels = 1
+    sub.render_levels = 1
+    bpy.ops.object.shade_smooth()
+    ob.select_set(False)
+    me.materials.append(mat)
+    return ob
+
+
 def lerp(a, b, t):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
 
@@ -96,7 +127,8 @@ def person(kind):
     weaver = kind == 'weaver'
     SKIN = material('skin', (0.47, 0.32, 0.22), 0.55, 0.2)
     HAIR = material('hair', (0.06, 0.05, 0.05), 0.5)
-    TOP = material('top', (0.86, 0.83, 0.74) if weaver else (0.17, 0.26, 0.38), 0.85, 0.4)
+    TOP = material('top', (0.80, 0.78, 0.70) if weaver else (0.17, 0.26, 0.38), 0.9, 0.35)
+    TRIM = material('trim', (0.62, 0.58, 0.49), 0.85, 0.2)
     BOTTOM = material('bottom', (0.30, 0.29, 0.27) if weaver else (0.33, 0.34, 0.33), 0.85, 0.3)
     SANDAL = material('sandal', (0.22, 0.14, 0.09), 0.7)
 
@@ -108,19 +140,49 @@ def person(kind):
     else:       # standing, arms easy, a mechanic listening to a motor
         el, wr, tip = (0.225, 0.02, 1.13), (0.245, -0.03, 0.87), (0.25, -0.04, 0.78)
         lean = 0.0
-    sleeve_end = lerp(el, wr, 0.05 if weaver else 0.15) if weaver else lerp(sh, el, 1.0)
+    sleeve_end = lerp(el, wr, 0.8) if weaver else lerp(sh, el, 1.0)
 
     parts = []
     # trousers: waist, hips, knees, ankles
     hipL, kneeL, ankleL = (0.095, 0.0, 0.9), (0.1, -0.015, 0.5), (0.1, 0.0, 0.11)
-    tv = [(0, 0, 1.02), hipL, kneeL, ankleL, mirror(hipL), mirror(kneeL), mirror(ankleL)]
+    waist, wr_ = (0, 0, 1.02), (0.145, 0.1)
+    if weaver:  # kept inside the kurta, so nothing pokes through it at the waist or hips
+        hipL, waist, wr_ = (0.08, 0.0, 0.86), (0, 0, 0.94), (0.11, 0.075)
+    tv = [waist, hipL, kneeL, ankleL, mirror(hipL), mirror(kneeL), mirror(ankleL)]
+    hr = 0.07 if weaver else 0.088
     parts.append(skin_body('trousers', tv, [(0, 1), (1, 2), (2, 3), (0, 4), (4, 5), (5, 6)],
-                           [(0.145, 0.1), 0.088, 0.062, 0.05, 0.088, 0.062, 0.05], BOTTOM))
-    # the top: a long kurta that flares over the thighs, or a tucked work shirt
-    hem = (0.0, 0.0, 0.66 if weaver else 0.96)
-    top_v = [hem, (0, 0, 1.0), (0, lean, 1.3), (0, lean, 1.44), sh, sleeve_end, mirror(sh), mirror(sleeve_end)]
-    top_r = [(0.2, 0.15) if weaver else (0.15, 0.1), (0.155, 0.105), (0.18, 0.115), (0.16, 0.09), 0.064, 0.05, 0.064, 0.05]
-    parts.append(skin_body('top', top_v, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (3, 6), (6, 7)], top_r, TOP))
+                           [wr_, hr, 0.062, 0.05, hr, 0.062, 0.05], BOTTOM))
+    # the top: a straight-cut kurta to the knee with full sleeves, or a tucked work shirt
+    if weaver:
+        # the body of the kurta on its own, so it hangs straight instead of ballooning into the arms
+        # hem just below the knee, a slight A-line over the hips, close at the waist and chest,
+        # sloping in to the shoulders and the collar
+        rings = [(0.58, 0.178, 0.13, 0.0), (0.72, 0.17, 0.124, 0.0), (0.9, 0.162, 0.116, 0.0), (1.02, 0.152, 0.104, lean * 0.4),
+                 (1.18, 0.16, 0.108, lean * 0.7), (1.32, 0.168, 0.11, lean), (1.4, 0.16, 0.098, lean), (1.45, 0.1, 0.07, lean), (1.47, 0.06, 0.055, lean)]
+        parts.append(tube('kurta', rings, TOP))
+        # each sleeve: a shoulder cap, the elbow, ending just above the wrist
+        for side in (lambda q: q, mirror):
+            v = [side((0.1, lean, 1.43)), side(sh), side(el), side(sleeve_end)]
+            parts.append(skin_body('sleeve', v, [(0, 1), (1, 2), (2, 3)], [0.07, 0.058, 0.048, 0.04], TOP))
+        # a band collar and a short button placket, in a darker thread
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.056, depth=0.034, location=(0, lean * 0.9, 1.47))
+        col = bpy.context.active_object
+        bpy.ops.object.shade_smooth()
+        col.data.materials.append(TRIM)
+        parts.append(col)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, lean - 0.106, 1.36))
+        pl = bpy.context.active_object
+        pl.scale = (0.022, 0.006, 0.17)
+        pl.rotation_euler = (math.radians(-6), 0, 0)
+        pl.data.materials.append(TRIM)
+        parts.append(pl)
+        for bz in (1.42, 1.36, 1.3):
+            parts.append(ellipsoid('button', (0, lean - 0.111, bz), (0.006, 0.004, 0.006), HAIR, 12))
+    else:
+        hem = (0.0, 0.0, 0.96)
+        top_v = [hem, (0, 0, 1.0), (0, lean, 1.3), (0, lean, 1.44), sh, sleeve_end, mirror(sh), mirror(sleeve_end)]
+        top_r = [(0.15, 0.1), (0.155, 0.105), (0.18, 0.115), (0.16, 0.09), 0.064, 0.05, 0.064, 0.05]
+        parts.append(skin_body('top', top_v, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (3, 6), (6, 7)], top_r, TOP))
     # skin: neck, forearms and hands, feet
     fore_start = sleeve_end
     sv = [(0, lean, 1.42), (0, lean * 0.6, 1.58),
@@ -201,5 +263,6 @@ def person(kind):
     print(f'NAADI exported {path}: {len(body.data.vertices)} vertices before decimation, {os.path.getsize(path) // 1024} KB')
 
 
-for kind in ('weaver', 'mechanic'):
+# the mechanic stood in front of the hero machine from every camera angle; the shed keeps the weaver only
+for kind in ('weaver',):
     person(kind)

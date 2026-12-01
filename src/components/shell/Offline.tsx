@@ -22,7 +22,7 @@ const SAVED = 'naadi-saved-all';
 /** The models this page's shed draws: its machine kinds, the motor, and the people unless the phone is light. */
 function shedModels() {
   const kinds = [...new Set(activeShed().machines.map((m) => m.kind))];
-  return [...kinds, 'motor', ...(lowEnd() ? [] : ['worker_weaver', 'worker_mechanic'])].map((k) => `/models/${k}.glb`);
+  return [...kinds, 'motor', ...(lowEnd() ? [] : ['worker_weaver'])].map((k) => `/models/${k}.glb`);
 }
 
 function onWorkerMessage(e: MessageEvent) {
@@ -32,7 +32,7 @@ function onWorkerMessage(e: MessageEvent) {
   else if (d.type === 'saved') { try { localStorage.setItem(SAVED, VERSION_TAG); } catch { /* private mode */ } setSw('saved'); }
 }
 // the worker's cache version: a new worker starts from an empty cache, so "saved" is per version
-const VERSION_TAG = 'naadi-v7';
+const VERSION_TAG = 'naadi-v8';
 
 export function saveAllForOffline() {
   const sw = navigator.serviceWorker?.controller;
