@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RULES, ruleSound, ruleSpectrum, type Rule } from '@/lib/rulebook';
 import { CHANNELS } from '@/lib/model/shed';
 import { play, stop } from '@/lib/audio/synth';
@@ -16,6 +16,13 @@ export function Rulebook() {
   const [playing, setPlaying] = useState<string | null>(null);
   const rule = RULES.find((r) => r.id === id)!;
   const families = [...new Set(RULES.map((r) => r.family))];
+  // /rulebook#BRG-OR-01 opens that rule (the command palette links here)
+  useEffect(() => {
+    const read = () => { const h = decodeURIComponent(window.location.hash.slice(1)); if (RULES.some((r) => r.id === h)) setId(h); };
+    const raf = requestAnimationFrame(read);
+    window.addEventListener('hashchange', read);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('hashchange', read); };
+  }, []);
   const hear = async (r: Rule) => {
     if (playing === r.id) { stop(); setPlaying(null); return; }
     const s = ruleSound(r);

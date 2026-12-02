@@ -39,8 +39,10 @@ test.describe('floor drawer', () => {
 
   test('the record works inside the drawer', async ({ page }) => {
     await page.goto('/floor');
+    // under a parallel run the 3D takes a while; the drawer is the subject here, not the shed
+    await expect(page.locator('.shed-loading')).toHaveCount(0, { timeout: 30000 });
     await page.locator('.drawer-handle').click();
-    await expect(page.locator('#record-body .dd')).toBeVisible();
+    await expect(page.locator('#record-body .dd')).toBeVisible({ timeout: 15000 });
     await page.locator('#record-body button[aria-expanded]', { hasText: 'Table' }).click();
     await expect(page.locator('#record-body table')).toBeVisible();
   });

@@ -12,6 +12,7 @@ import { stopLive, useLab, useFeedKind, useFeedCards } from '@/lib/lab/live';
 import { getFollower } from '@/lib/pair/pair';
 import { NetStatus } from './Offline';
 import { SoundSwitch } from './Sound';
+import { SearchButton } from './PaletteHost';
 import { useUi } from '@/lib/ui-text';
 
 const LANGS: { id: Lang; label: string }[] = [
@@ -90,6 +91,7 @@ export function Header() {
         {edge.r && <button type="button" className="tabs-arrow is-r" aria-label={t('nav.later')} onClick={() => nudge(1)}><Icon name="right" /></button>}
       </div>
       <div className="bar-end">
+        <SearchButton />
         <LiveChip onLab={path.startsWith('/lab')} />
         <NetStatus />
         <SoundSwitch />

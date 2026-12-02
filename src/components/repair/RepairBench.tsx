@@ -107,6 +107,13 @@ export function RepairBench() {
   const iRef = useRef(i);
   useEffect(() => { iRef.current = i; }, [i]);
   useEffect(() => { goRef.current = goTo; });
+  // /repair#step-<id> opens that step (the command palette links here)
+  useEffect(() => {
+    const read = () => { const m = /^#step-(.+)$/.exec(window.location.hash); const j = m ? steps.findIndex((x) => x.id === m[1]) : -1; if (j >= 0) goRef.current(j); };
+    const raf = requestAnimationFrame(read);
+    window.addEventListener('hashchange', read);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('hashchange', read); };
+  }, [steps]);
 
   // read the step aloud
   useEffect(() => {

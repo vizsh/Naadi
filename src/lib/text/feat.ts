@@ -1,6 +1,15 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  palette: {
+    open: 'Search', label: 'Go to anything', placeholder: 'A machine, a view, a rule, a step or an action',
+    empty: 'Nothing matches. Try a machine (Loom 03), a rule (BPFO) or a word from a note.', recent: 'Recent',
+    groups: { action: 'Do', machine: 'Machines', note: 'Notes from the floor', view: 'Views', rule: 'Rules', step: 'Repair steps' },
+    actions: { replay: 'Replay the fortnight', case: 'Open the case file', listen: 'Listen to the shed', passport: 'Print the machine passport', approve: 'Go to the repair decision', drawer: 'Open the card record' },
+    otherShed: (shed: string) => `switches to the ${shed}`,
+    note: (who: string) => `${who}'s note`,
+    keys: '↑↓ to move · Enter to go · Esc to close',
+  },
   sound: { label: 'Interface sounds', on: 'Sounds on', off: 'Sounds off' },
   listen: {
     name: 'नाडी परीक्षा', listen: 'Listen', stop: 'Stop listening', demod: 'Demodulate', slow: 'Slow ×20', mute: 'Mute', unmute: 'Sound on',

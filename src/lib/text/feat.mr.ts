@@ -2,6 +2,15 @@ import type { FeatText } from './feat';
 
 // needs native review: Marathi, machine-drafted
 const mr: FeatText = {
+  palette: {
+    open: 'शोधा', label: 'काहीही उघडा', placeholder: 'मशीन, पान, नियम, पायरी किंवा काम',
+    empty: 'काहीच सापडले नाही. एखादी मशीन (Loom 03), नियम (BPFO) किंवा नोंदीतील शब्द वापरून पाहा.', recent: 'अलीकडचे',
+    groups: { action: 'करा', machine: 'मशीन', note: 'मजल्यावरील नोंदी', view: 'पाने', rule: 'नियम', step: 'दुरुस्तीच्या पायऱ्या' },
+    actions: { replay: 'पंधरवडा पुन्हा चालवा', case: 'केस फाइल उघडा', listen: 'शेड ऐका', passport: 'मशीन पासपोर्ट छापा', approve: 'दुरुस्तीच्या निर्णयाकडे जा', drawer: 'कार्ड नोंद उघडा' },
+    otherShed: (shed) => `${shed} वर बदलते`,
+    note: (who) => `${who} ची नोंद`,
+    keys: '↑↓ हलवा · Enter उघडा · Esc बंद',
+  },
   sound: { label: 'इंटरफेसचे आवाज', on: 'आवाज चालू', off: 'आवाज बंद' },
   listen: {
     name: 'नाडी परीक्षा', listen: 'ऐका', stop: 'ऐकणे थांबवा', demod: 'डीमॉड्युलेट', slow: 'हळू ×20', mute: 'आवाज बंद', unmute: 'आवाज चालू',

@@ -40,6 +40,7 @@ export function StatusIcon({ state, size = 16 }: { state: State; size?: number }
 
 const P: Record<string, React.ReactNode> = {
   play: <path d="M5 3.2v9.6L12.6 8z" fill="currentColor" />,
+  search: <path d="M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.3 10.3l3.4 3.4" fill="none" stroke="currentColor" strokeWidth="1.5" />,
   pause: <path d="M4.5 3.5h2.4v9H4.5zM9.1 3.5h2.4v9H9.1z" fill="currentColor" />,
   stop: <path d="M4 4h8v8H4z" fill="currentColor" />,
   check: <path d="M3 8.4l3.1 3.1L13 4.6" fill="none" stroke="currentColor" strokeWidth="1.7" />,
