@@ -20,8 +20,16 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:model
+      - run: npm run check:baseline
       - run: npm run test:analyse
       - run: npm run test:ledger
       - run: npm run test:ai
       - run: npm run check:i18n
       - run: npm run build
+      # end-to-end: every route on a desktop and a phone, axe ratcheted against e2e/axe-baseline.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

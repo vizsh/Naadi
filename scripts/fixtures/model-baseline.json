@@ -1,0 +1,1108 @@
+{
+  "powerloom": {
+    "quiet": false,
+    "measuredRpm": 1437,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 21308,
+      "planned": 1280,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20028,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 5080,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 1280,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1870.826,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 21308,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-OR-01",
+        "p": 0.885664334
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.096100731
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.007972801
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.006150447
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.002876717
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.000888398
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.000312404
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.000034169
+      }
+    ]
+  },
+  "flourmill": {
+    "quiet": false,
+    "measuredRpm": 1451,
+    "states": {
+      "C01": "normal",
+      "C02": "normal",
+      "C03": "act",
+      "C04": "normal",
+      "C05": "watch",
+      "C06": "normal",
+      "P01": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.184273471,
+      "se": 0.002773532,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 6.861048725,
+      "p50": 8.498176882,
+      "p90": 10.399299556,
+      "cdf7": 0.123
+    },
+    "costs": {
+      "unplanned": 16732,
+      "planned": 1620,
+      "perH": 630,
+      "best": "thu",
+      "saving": 15112,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 4140,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 1620,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0,
+          "E": 1620,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 16732,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-OR-01",
+        "p": 0.885664334
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.096100731
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.007972801
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.006150447
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.002876717
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.000888398
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.000312404
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.000034169
+      }
+    ]
+  },
+  "pumphouse": {
+    "quiet": false,
+    "measuredRpm": 2903,
+    "states": {
+      "P01": "normal",
+      "P02": "normal",
+      "P03": "act",
+      "P04": "normal",
+      "P05": "normal",
+      "P06": "watch",
+      "P07": "normal",
+      "P08": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.240617206,
+      "se": 0.00262741,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 3.735717015,
+      "p50": 4.612678982,
+      "p90": 5.635162378,
+      "cdf7": 0.995
+    },
+    "costs": {
+      "unplanned": 17740,
+      "planned": 1350,
+      "perH": 720,
+      "best": "thu",
+      "saving": 16390,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 4230,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 1350,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.6545,
+          "E": 12077.255,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 17740,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-OR-01",
+        "p": 0.885664334
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.096100731
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.007972801
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.006150447
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.002876717
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.000888398
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.000312404
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.000034169
+      }
+    ]
+  },
+  "powerloom/or": {
+    "quiet": false,
+    "measuredRpm": 1437,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 21308,
+      "planned": 1280,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20028,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 5080,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 1280,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1870.826,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 21308,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-OR-01",
+        "p": 0.885664334
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.096100731
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.007972801
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.006150447
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.002876717
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.000888398
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.000312404
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.000034169
+      }
+    ]
+  },
+  "powerloom/ir": {
+    "quiet": false,
+    "measuredRpm": 1437,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 21308,
+      "planned": 1280,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20028,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 5080,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 1280,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1870.826,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 21308,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-IR-01",
+        "p": 0.781926601
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.1303211
+      },
+      {
+        "id": "BRG-OR-01",
+        "p": 0.062554128
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.015445464
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.006095442
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.003011865
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.000529559
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.000115841
+      }
+    ]
+  },
+  "powerloom/unb": {
+    "quiet": false,
+    "measuredRpm": 1436,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 20940,
+      "planned": 850,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20090,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 4650,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 850,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1442.655,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 20940,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "UNB-01",
+        "p": 0.504234784
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.200906047
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.181815427
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.055680975
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.023999636
+      },
+      {
+        "id": "BRG-OR-01",
+        "p": 0.01472705
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.012272541
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.00636354
+      }
+    ]
+  },
+  "powerloom/aln": {
+    "quiet": false,
+    "measuredRpm": 1437,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 21372,
+      "planned": 1220,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20152,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 5020,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 1220,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1814.484,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 21372,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "ALN-02",
+        "p": 0.570608998
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.173784502
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.158888687
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.032458689
+      },
+      {
+        "id": "BRG-OR-01",
+        "p": 0.025739967
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.021449973
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.009442528
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.007626657
+      }
+    ]
+  },
+  "powerloom/lub": {
+    "quiet": false,
+    "measuredRpm": 1437,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 20892,
+      "planned": 520,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20372,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 4320,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 520,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1120.974,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 20892,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.743247069
+      },
+      {
+        "id": "BRG-OR-01",
+        "p": 0.119259301
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.061158616
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.022651339
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.021454054
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.018930048
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.010193103
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.003106469
+      }
+    ]
+  },
+  "powerloom/lsn": {
+    "quiet": false,
+    "measuredRpm": 1436,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.209357923,
+      "se": 0.003095969,
+      "n": 27
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.363777434,
+      "p50": 6.639183125,
+      "p90": 8.132490399,
+      "cdf7": 0.6285
+    },
+    "costs": {
+      "unplanned": 21116,
+      "planned": 860,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20256,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 4660,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 860,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0.0295,
+          "E": 1457.552,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 21116,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "LSN-01",
+        "p": 0.734628361
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.227294015
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.017113902
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.010799037
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.004016581
+      },
+      {
+        "id": "BRG-OR-01",
+        "p": 0.003808313
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.002262655
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.000077136
+      }
+    ]
+  },
+  "powerloom/none": {
+    "quiet": true,
+    "measuredRpm": 1438,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "normal",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": null,
+    "fit": null,
+    "rul": null,
+    "costs": {
+      "unplanned": 20700,
+      "planned": 0,
+      "perH": 950,
+      "best": "thu",
+      "saving": 20700,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 3800,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 0,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "sun",
+          "F": 0,
+          "E": 0,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 20700,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-OR-01",
+        "p": 0.18
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.17
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.16
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.14
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.1
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.1
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.08
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.07
+      }
+    ]
+  },
+  "powerloom/unscheduled-phone": {
+    "quiet": false,
+    "measuredRpm": 1437,
+    "states": {
+      "L01": "normal",
+      "L02": "normal",
+      "L03": "act",
+      "L04": "normal",
+      "L05": "watch",
+      "L06": "normal",
+      "C01": "normal",
+      "P01": "normal",
+      "P02": "watch"
+    },
+    "changePoint": {
+      "onset": 17,
+      "alarm": 23
+    },
+    "fit": {
+      "b": 0.206053014,
+      "se": 0.00656308,
+      "n": 26
+    },
+    "rul": {
+      "n": 2000,
+      "p10": 5.409766064,
+      "p50": 6.760280382,
+      "p90": 8.357139188,
+      "cdf7": 0.5855
+    },
+    "costs": {
+      "unplanned": 21308,
+      "planned": 1280,
+      "perH": 950,
+      "best": "sun",
+      "saving": 19467.216,
+      "windows": [
+        {
+          "id": "now",
+          "F": 0,
+          "E": 5080,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "thu",
+          "F": 0,
+          "E": 5080,
+          "feasible": true,
+          "lostH": 4
+        },
+        {
+          "id": "sun",
+          "F": 0.028,
+          "E": 1840.784,
+          "feasible": true,
+          "lostH": 0
+        },
+        {
+          "id": "rtf",
+          "F": 1,
+          "E": 21308,
+          "feasible": true,
+          "lostH": 0
+        }
+      ]
+    },
+    "posterior": [
+      {
+        "id": "BRG-OR-01",
+        "p": 0.921276257
+      },
+      {
+        "id": "BRG-LUB-02",
+        "p": 0.055980328
+      },
+      {
+        "id": "LSN-01",
+        "p": 0.011610735
+      },
+      {
+        "id": "BRG-IR-01",
+        "p": 0.006397752
+      },
+      {
+        "id": "ALN-02",
+        "p": 0.003222571
+      },
+      {
+        "id": "MTR-RB-01",
+        "p": 0.000995206
+      },
+      {
+        "id": "UNB-01",
+        "p": 0.000454951
+      },
+      {
+        "id": "SNS-00",
+        "p": 0.0000622
+      }
+    ]
+  }
+}
