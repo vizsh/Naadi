@@ -53,7 +53,11 @@ interface NaadiState {
   setRpm: (r: number) => void;
   setScenario: (s: Partial<Scenario>) => void;
   setUseNote: (v: boolean) => void;
+  /** the card record's drawer over the shed on a desktop: closed, half or full */
+  drawer: Drawer;
+  setDrawer: (d: Drawer) => void;
 }
+export type Drawer = 'closed' | 'half' | 'full';
 
 // The owner's decision, the what-ifs, the language and the decision log survive a reload and
 // work offline: they are kept in this browser's localStorage. Rehydration waits for the client
@@ -74,6 +78,8 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   setSetup: (p) => set((st) => ({ setup: { ...st.setup, ...p }, decision: 'open', index: N_PAST - 1, selected: SHEDS[{ ...st.setup, ...p }.shed].hero, rpm: null, labOnFloor: false })),
   setLabOnFloor: (labOnFloor) => set((st) => ({ labOnFloor, selected: !labOnFloor && st.selected === 'LAB' ? SHEDS[st.setup.shed].hero : st.selected })),
   setLang: (lang) => set({ lang }),
+  drawer: 'closed',
+  setDrawer: (drawer) => set({ drawer }),
   setIndex: (index) => set({ index }),
   select: (selected) => set({ selected }),
   decide: (decision) => set((st) => {
@@ -99,7 +105,7 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   name: 'naadi-v1',
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
-  partialize: (st) => ({ lang: st.lang, decision: st.decision, scenario: st.scenario, useNote: st.useNote, log: st.log, repairs: st.repairs, setup: st.setup }),
+  partialize: (st) => ({ lang: st.lang, decision: st.decision, scenario: st.scenario, useNote: st.useNote, log: st.log, repairs: st.repairs, setup: st.setup, drawer: st.drawer }),
   // a setup saved before a choice existed (the shed) or holding one that no longer does is read back
   // through the same codec as a link, so anything unknown falls back to the demo's default
   merge: (saved, cur) => {

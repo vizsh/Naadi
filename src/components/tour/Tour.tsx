@@ -53,9 +53,9 @@ const SCENES = (): Scene[] => {
     { id: 'open', chapter: [0, 'A powerloom shed, a fortnight'] },
     { id: 'home', path: '/', run: async (c) => { await c.go('/'); await c.scroll(0); await c.wait(1800); await c.scroll(window.innerHeight * 0.9, 0); } },
     { id: 'ch1', chapter: [1, 'The shed'] },
-    { id: 'floor', path: '/floor', run: async (c) => { await c.go('/floor'); const rec = await c.find('.view-floor .cards'); await c.scroll(rec, 70); await c.point(rec, -0.25, -0.1); await c.wait(2600); const l = document.querySelector('.view-floor .legend'); if (l) await c.point(l, 0.1, 0); } },
+    { id: 'floor', path: '/floor', run: async (c) => { await c.go('/floor'); /* on a desktop the record is a drawer over the shed: pull it up first */ if (window.matchMedia('(min-width: 1100px)').matches) { useNaadi.getState().setDrawer('half'); await c.wait(300); } const rec = await c.find('.view-floor .cards'); await c.scroll(rec, 70); await c.point(rec, -0.25, -0.1); await c.wait(2600); const l = document.querySelector('.view-floor .legend'); if (l) await c.point(l, 0.1, 0); } },
     { id: 'ch2', chapter: [2, 'The warning'] },
-    { id: 'replay', path: '/floor', run: async (c) => { const btn = await c.find('[data-tour="replay"]'); await c.point(btn); await c.press(btn); } },
+    { id: 'replay', path: '/floor', run: async (c) => { useNaadi.getState().setDrawer('closed'); const btn = await c.find('[data-tour="replay"]'); await c.point(btn); await c.press(btn); } },
     { id: 'vibration', path: '/floor', run: async (c) => {
       const shed = await c.find('.shed-wrap'); await c.scroll(shed, 60);
       const vib = await c.find('[data-tour="mode-vibration"]'); await c.point(vib); await c.press(vib);

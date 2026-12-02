@@ -17,6 +17,7 @@ import { ScrubBar } from './ScrubBar';
 import { DecisionPanel } from './DecisionPanel';
 import { MachineGrid } from './MachineGrid';
 import { DecisionDock } from './DecisionDock';
+import { RecordDrawer } from './RecordDrawer';
 import { useUi } from '@/lib/ui-text';
 
 export function FloorView() {
@@ -30,9 +31,15 @@ export function FloorView() {
   // on a phone a row in the record opens that machine's case; on a desktop it selects it in the shed
   const pickRow = (id: string) => { if (window.matchMedia('(max-width: 720px)').matches && model.byId[id]) router.push(`/machine/${id}`); else select(id); };
   const m = model.byId[selected] ?? model.loom;
+  const D = useUi().drawer;
+  const states = model.machines.map((x) => x.cards[Math.min(index, x.cards.length - 1)]?.state ?? x.now.state);
+  const summary = D.summary(model.machines.length, states.filter((s) => s === 'act').length, states.filter((s) => s === 'watch').length, Math.min(index, model.machines[0].cards.length - 1) + 1);
   return (
     <section className="view-floor" aria-labelledby="h-cards">
       <h1 className="sr-only">{t('nav.floor')}</h1>
+      <div className="floor-main">
+        {/* first on a phone (the record above the shed); a drawer over the shed on a desktop */}
+      <RecordDrawer summary={summary}>
       <div className="region cards">
         <div className="region-head">
           <div>
@@ -72,13 +79,15 @@ export function FloorView() {
           </div>
         )}
       </div>
-      <div className="floor-main">
+      </RecordDrawer>
         <Boundary name="Shed twin">
         <ShedTwin machines={model.machines} index={index} selected={selected} shaftHz={(rpm ?? model.measuredRpm) / 60} onSelect={select} live={live}>
           {live && selected === 'LAB' ? <LiveReadout kind={live} /> : <Readout m={m} index={index} />}
           <ScrubBar machines={model.machines} index={index} onIndex={setIndex} />
         </ShedTwin>
         </Boundary>
+      </div>
+      <div className="floor-grid">
         <MachineGrid machines={model.machines} index={index} selected={selected} onSelect={select} />
       </div>
       <DecisionPanel model={model} />

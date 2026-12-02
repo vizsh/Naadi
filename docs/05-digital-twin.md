@@ -124,3 +124,14 @@ The engine builds the procedural shed first and paints it. Then it loads the fil
 The line under the shed reports frames per second, frame time, draw calls and the ambient-occlusion state. Small screens and very dense displays start on the light tier: no ambient-occlusion pass, no ink edges, a 1024 shadow map. The high tier steps down to the same when frames run slower than 30 ms for two seconds. Static meshes are merged per material.
 
 Measured only on the development PC so far: about 135 fps and about 1,000 draw calls on the high tier at 1440 × 900, and about 164 fps and about 420 draw calls on the light tier at a phone-sized window. A real phone has not been timed; [docs/16](16-frontend-brief.md#7-status) says how.
+
+## The floor's layout
+
+From 1100 px wide the shed is the first screen of `/floor`: its height is fixed up front
+(`100svh` less the header and the setup row), so nothing moves when the 3D arrives. The card record
+is a drawer over the shed's lower edge, above the replay bar. Its handle shows the whole floor in one
+line ("9 machines · 1 act · 2 watch · card 56"); a click, Enter or Space, the arrow keys or a drag
+pulls it to half or full height, R toggles it from anywhere, and Esc closes it. Everything in the
+record works the same inside it. The decision column stays beside the shed, so Approve is on the
+first screen. Below 1100 px there is no drawer: the record sits above the shed, as before.
+

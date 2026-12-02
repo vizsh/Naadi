@@ -10,5 +10,6 @@ import { mr as lab_ } from './lab.mr';
 import { mr as analyse_ } from './analyse.mr';
 import { mr as model_ } from './model.mr';
 import { mr as fail_ } from './fail.mr';
+import { mr as feat_ } from './feat.mr';
 
-export const MR: UiText = { ...mr0, ...owner_, ...work_, ...case_, ...case2_, ...story_, ...lab_, ...analyse_, ...model_, ...fail_ };
+export const MR: UiText = { ...mr0, ...owner_, ...work_, ...case_, ...case2_, ...story_, ...lab_, ...analyse_, ...model_, ...fail_, ...feat_ };
