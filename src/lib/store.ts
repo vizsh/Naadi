@@ -59,6 +59,9 @@ interface NaadiState {
   /** the stethoscope is on the shed (not kept: sound never resumes by itself) */
   listening: boolean;
   setListening: (v: boolean) => void;
+  /** the quiet sound layer: card punch, relay on approve, the power-cut dip (off unless chosen) */
+  soundOn: boolean;
+  setSoundOn: (v: boolean) => void;
 }
 export type Drawer = 'closed' | 'half' | 'full';
 
@@ -85,6 +88,8 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   setDrawer: (drawer) => set({ drawer }),
   listening: false,
   setListening: (listening) => set({ listening }),
+  soundOn: false,
+  setSoundOn: (soundOn) => set({ soundOn }),
   setIndex: (index) => set({ index }),
   select: (selected) => set({ selected }),
   decide: (decision) => set((st) => {
@@ -110,7 +115,7 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   name: 'naadi-v1',
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
-  partialize: (st) => ({ lang: st.lang, decision: st.decision, scenario: st.scenario, useNote: st.useNote, log: st.log, repairs: st.repairs, setup: st.setup, drawer: st.drawer }),
+  partialize: (st) => ({ lang: st.lang, decision: st.decision, scenario: st.scenario, useNote: st.useNote, log: st.log, repairs: st.repairs, setup: st.setup, drawer: st.drawer, soundOn: st.soundOn }),
   // a setup saved before a choice existed (the shed) or holding one that no longer does is read back
   // through the same codec as a link, so anything unknown falls back to the demo's default
   merge: (saved, cur) => {

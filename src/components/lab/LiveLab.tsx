@@ -47,6 +47,9 @@ export function LiveLab() {
   const last = snap.cards[snap.cards.length - 1];
   const state = snap.phase !== 'watching' ? null : last?.state ?? 'normal';
   const L = useUi().lab;
+  // each card the Lab punches is a punch in the sound layer (if it is on)
+  const nCards = snap.cards.length;
+  useEffect(() => { if (nCards) window.dispatchEvent(new Event('naadi:punch')); }, [nCards]);
   // a blocked microphone gets its own line: the fix is in the browser, not in NAADI
   const denied = !!snap.error && /NotAllowed|denied|permission/i.test(snap.error);
 

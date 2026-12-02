@@ -2,6 +2,7 @@ import type { FeatText } from './feat';
 
 // needs native review: Hindi, machine-drafted
 const hi: FeatText = {
+  sound: { label: 'इंटरफ़ेस की आवाज़ें', on: 'आवाज़ें चालू', off: 'आवाज़ें बंद' },
   listen: {
     name: 'नाडी परीक्षा', listen: 'सुनें', stop: 'सुनना बंद करें', demod: 'डीमॉड्यूलेट', slow: 'धीमा ×20', mute: 'आवाज़ बंद', unmute: 'आवाज़ चालू',
     machines: 'सुनने के लिए मशीनें', chest: 'स्टेथोस्कोप',

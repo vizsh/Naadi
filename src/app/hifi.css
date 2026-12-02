@@ -858,3 +858,10 @@ body:has(.landing) .backdrop { display: none; }
   .stetho-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .stetho-caption { font-size: 12.5px; padding: 6px 8px; }
 }
+
+/* the sound layer's switch: an icon in the header (its words stay for screen readers), a full
+   button in the phone's More sheet */
+.bar-end .sound-switch { display: inline-flex; align-items: center; gap: 6px; }
+.bar-end .sound-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sound-switch[aria-pressed="true"] { color: var(--ink); }
+.msheet .sound-switch { width: 100%; justify-content: center; gap: 8px; }

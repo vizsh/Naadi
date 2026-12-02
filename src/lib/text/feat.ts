@@ -1,6 +1,7 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  sound: { label: 'Interface sounds', on: 'Sounds on', off: 'Sounds off' },
   listen: {
     name: 'नाडी परीक्षा', listen: 'Listen', stop: 'Stop listening', demod: 'Demodulate', slow: 'Slow ×20', mute: 'Mute', unmute: 'Sound on',
     machines: 'Machines to listen to', chest: 'Stethoscope',

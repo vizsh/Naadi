@@ -12,6 +12,7 @@ import { useT } from '@/lib/i18n';
 import { SHEDS } from '@/lib/model/sheds';
 import type { Lang } from '@/lib/model/core';
 import { Icon } from './Icons';
+import { SoundSwitch } from './Sound';
 
 const ICON: Record<string, string> = { 'nav.floor': 'table', 'nav.case': 'eye', 'nav.agents': 'person', 'nav.repair': 'wrench' };
 const LANGS: [Lang, string][] = [['en', 'EN'], ['hi', 'हिं'], ['mr', 'मरा']];
@@ -71,6 +72,7 @@ export function MobileNav() {
         <div className="seg lang msheet-lang" role="group" aria-label={t('nav.language')}>
           {LANGS.map(([id, label]) => <button key={id} type="button" lang={id} aria-pressed={lang === id} onClick={() => setLang(id)}>{label}</button>)}
         </div>
+        <SoundSwitch className="btn" />
         <button type="button" className="btn msheet-close" onClick={close}>{t('nav.close')}</button>
       </dialog>
     </>

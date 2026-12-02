@@ -11,6 +11,7 @@ import { Icon, StatusIcon } from './Icons';
 import { stopLive, useLab, useFeedKind, useFeedCards } from '@/lib/lab/live';
 import { getFollower } from '@/lib/pair/pair';
 import { NetStatus } from './Offline';
+import { SoundSwitch } from './Sound';
 import { useUi } from '@/lib/ui-text';
 
 const LANGS: { id: Lang; label: string }[] = [
@@ -91,6 +92,7 @@ export function Header() {
       <div className="bar-end">
         <LiveChip onLab={path.startsWith('/lab')} />
         <NetStatus />
+        <SoundSwitch />
         <div className="seg lang" role="group" aria-label="Language">
           {LANGS.map((l) => (
             <button key={l.id} type="button" lang={l.id} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
