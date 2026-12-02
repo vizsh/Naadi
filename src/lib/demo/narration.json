@@ -95,6 +95,17 @@
    }
   },
   {
+   "id": "listen",
+   "caption": "Now listen. The stethoscope rests on Loom 03's drive-end bearing, slowed twenty times: each khat is a ball striking the spall, at the rate the bearing's own geometry gives.",
+   "speak": "Now listen. The stethoscope rests on Loom 03's drive-end bearing, slowed twenty times: each khat is a ball striking the spall, at the rate the bearing's own geometry gives.",
+   "hi": {
+    "caption": "अब सुनिए। स्टेथोस्कोप Loom 03 की ड्राइव-एंड बेयरिंग पर है, बीस गुना धीमा: हर खट एक गेंद का दरार से टकराना है, उसी दर पर जो बेयरिंग की बनावट बताती है।"
+   },
+   "mr": {
+    "caption": "आता ऐका. स्टेथोस्कोप Loom 03 च्या ड्राइव्ह-एंड बेअरिंगवर आहे, वीस पट हळू: प्रत्येक खट म्हणजे एक चेंडू तड्यावर आदळणे, बेअरिंगच्या रचनेने ठरलेल्या दराने."
+   }
+  },
+  {
    "id": "ch3",
    "caption": "Chapter three. The evidence.",
    "speak": "Chapter three. The evidence.",

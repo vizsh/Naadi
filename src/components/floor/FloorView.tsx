@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getModel } from '@/lib/model';
+import { NOTE_K, workerNote } from '@/lib/model/decide';
 import { CHANNELS } from '@/lib/model/shed';
 import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
@@ -32,6 +33,10 @@ export function FloorView() {
   const pickRow = (id: string) => { if (window.matchMedia('(max-width: 720px)').matches && model.byId[id]) router.push(`/machine/${id}`); else select(id); };
   const m = model.byId[selected] ?? model.loom;
   const D = useUi().drawer;
+  const Li = useUi().listen;
+  const listening = useNaadi((s) => s.listening);
+  // while listening, the record marks when NAADI heard the change and when the worker did
+  const marks = listening && model.loom.ph ? [{ k: model.loom.ph.alarm, label: Li.naadi(model.loom.ph.alarm + 1) }, { k: NOTE_K, label: Li.worker(workerNote().who, NOTE_K + 1), note: true }] : undefined;
   const states = model.machines.map((x) => x.cards[Math.min(index, x.cards.length - 1)]?.state ?? x.now.state);
   const summary = D.summary(model.machines.length, states.filter((s) => s === 'act').length, states.filter((s) => s === 'watch').length, Math.min(index, model.machines[0].cards.length - 1) + 1);
   return (
@@ -83,7 +88,7 @@ export function FloorView() {
         <Boundary name="Shed twin">
         <ShedTwin machines={model.machines} index={index} selected={selected} shaftHz={(rpm ?? model.measuredRpm) / 60} onSelect={select} live={live}>
           {live && selected === 'LAB' ? <LiveReadout kind={live} /> : <Readout m={m} index={index} />}
-          <ScrubBar machines={model.machines} index={index} onIndex={setIndex} />
+          <ScrubBar machines={model.machines} index={index} onIndex={setIndex} marks={marks} />
         </ShedTwin>
         </Boundary>
       </div>

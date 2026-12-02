@@ -114,3 +114,85 @@ export function stop() {
   playing = null;
   try { p.stop(); } catch { /* already stopped */ }
 }
+
+// ---------------------------------------------------------------- the stethoscope (docs/23 §1)
+// Additive: nothing above changes. A phone speaker cannot play the fault frequency itself (85.9 Hz
+// is below what most can reproduce), so the stethoscope plays what a damaged bearing really sounds
+// like: short rings of the housing near 3.2 kHz, one per impact, repeating at the fault rate.
+
+/** Impacts per second for a fault family at this shed's speed; null when it makes no single knock. */
+export function faultRate(family: Family, rpm = trueRpm()): number | null {
+  const fr = rpm / 60, F = defectFactors();
+  if (family === 'bpfo') return F.BPFO * fr;
+  if (family === 'bpfi') return F.BPFI * fr;
+  if (family === 'shaft1' || family === 'harmonics') return fr;
+  if (family === 'shaft2') return 2 * fr;
+  return null; // broadband: a rub, not a knock
+}
+
+/** Where the knocks fall, in seconds: exactly 1/rate apart, `slow` times further apart when slowed.
+ *  With `dur` a whole number of intervals (loopLength) the next loop's first knock keeps the spacing. */
+export function knockTimes(rate: number, dur: number, slow = 1): number[] {
+  const out: number[] = [];
+  const p = slow / rate;
+  for (let i = 0; 0.02 + i * p < dur + 0.02 - p / 2; i++) out.push(0.02 + i * p);
+  return out;
+}
+
+/** A loop about `target` seconds long holding a whole number of knock intervals. */
+export function loopLength(family: Family, slow = 1, rpm = trueRpm(), target = 4): number {
+  const rate = faultRate(family, rpm);
+  if (rate === null) return target;
+  const p = slow / rate;
+  return Math.ceil(target / p) * p;
+}
+
+/**
+ * One machine's fault, on its own and at full strength (the stethoscope sets its level from the
+ * model's severity). Each knock rings at the same pitch however far apart they are, so slowing
+ * them ×20 makes "khat … khat" without lowering the sound. An inner-race knock swells and fades as
+ * the spall turns through the load zone; a rub is a high hiss; looseness rings the base lower.
+ */
+export function knocks(family: Family, dur = 4, slow = 1, rpm = trueRpm(), seed = 21): Float32Array {
+  const n = Math.floor(dur * SR);
+  const x = new Float32Array(n);
+  const rng = mulberry32(seed);
+  const rate = faultRate(family, rpm);
+  const fr = rpm / 60;
+  if (rate === null) {
+    let prev = 0, hp = 0;
+    for (let i = 0; i < n; i++) { const w = gauss(rng); hp = 0.82 * (hp + w - prev); prev = w; x[i] = 0.3 * hp * (0.85 + 0.15 * Math.sin(2 * Math.PI * (fr / slow) * (i / SR))); }
+  } else {
+    const [hz, decay] = family === 'harmonics' ? [900, 0.0022] : family === 'shaft1' || family === 'shaft2' ? [1400, 0.0012] : [3200, 0.00055];
+    for (const t of knockTimes(rate, dur, slow)) {
+      // the inner race's load zone, in the machine's own time (so it slows with the knocks)
+      const zone = family === 'bpfi' ? 0.25 + 0.75 * Math.max(0, Math.cos(2 * Math.PI * fr * (t / slow))) : 1;
+      ringAt(x, Math.floor(t * SR), zone * (0.85 + 0.3 * rng()), hz, decay);
+    }
+  }
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[i]));
+  const g = peak ? 0.8 / peak : 0;
+  for (let i = 0; i < n; i++) x[i] *= g;
+  return x;
+}
+
+/** A running machine's hum: mains magnetostriction, its shaft and the floor's broadband noise. */
+export function hum(dur = 4, rpm = trueRpm(), seed = 31): Float32Array {
+  const n = Math.floor(dur * SR);
+  const x = new Float32Array(n);
+  const rng = mulberry32(seed);
+  const fr = rpm / 60;
+  // whole cycles of every tone over the buffer, so the loop has no click
+  const c = (f: number) => Math.round(f * dur) / dur;
+  const f100 = c(100), f200 = c(200), f1 = c(fr);
+  let lp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    lp += 0.08 * (gauss(rng) - lp);
+    x[i] = 0.32 * Math.sin(2 * Math.PI * f100 * t) + 0.12 * Math.sin(2 * Math.PI * f200 * t + 0.4) + 0.08 * Math.sin(2 * Math.PI * f1 * t) + 0.5 * lp + 0.02 * gauss(rng);
+  }
+  return x;
+}
+
+export const SAMPLE_RATE = SR;

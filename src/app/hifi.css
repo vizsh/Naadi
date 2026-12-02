@@ -807,3 +807,54 @@ body:has(.landing) .backdrop { display: none; }
 @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
   .drawer:not(.is-dragging) .drawer-body { transition: max-height 220ms steps(4, end); }
 }
+
+/* ------------------------------------------------------------- नाडी परीक्षा: the stethoscope */
+.stetho { position: absolute; inset: 0; z-index: 7; pointer-events: none; outline: none; }
+.stetho:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.shed-wrap.is-listening .shed canvas { cursor: none; }
+@media (pointer: coarse) { .shed-wrap.is-listening .shed canvas { cursor: auto; } }
+.stetho-piece { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; pointer-events: none; will-change: transform; }
+.stetho-piece.is-touch { pointer-events: auto; touch-action: none; cursor: grab; }
+/* a generous hit area for a thumb, invisible */
+.stetho-piece.is-touch::before { content: ''; position: absolute; inset: -16px; }
+.stetho-scope { position: absolute; left: 62px; top: 2px; width: 180px; height: 52px; background: rgba(249, 250, 246, 0.94); box-shadow: 0 0 0 1px var(--grid-line); border-radius: 2px; }
+.stetho-piece:not(.is-resting) .stetho-scope { opacity: 0.45; }
+.stetho-panel { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); display: grid; gap: 6px; pointer-events: auto; }
+.stetho-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 8px 10px; pointer-events: auto;
+  background: var(--paper-hi); box-shadow: 0 0 0 1px var(--grid-line), 0 6px 16px rgba(23, 25, 28, 0.08); border-radius: 2px;
+}
+.stetho-bar > strong { font: 700 15px/1 var(--deva); margin-right: auto; }
+.stetho-bar .btn-quiet[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+.stetho-list { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.stetho-list button { min-width: 36px; min-height: 30px; padding: 2px 6px; border: 1px solid var(--grid-line); background: var(--paper); font: 500 12px/1 var(--mono); color: var(--ink-2); border-radius: 2px; cursor: pointer; }
+.stetho-list button[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+.stetho-caption {
+  margin: 0; padding: 8px 10px; display: grid; gap: 3px; font-size: 13.5px; line-height: 1.35; color: var(--ink);
+  background: rgba(249, 250, 246, 0.92); box-shadow: 0 0 0 1px var(--grid-line); border-radius: 2px;
+}
+.stetho-tags { font-size: 12px; color: var(--ink-3); }
+.stetho-moment { font-weight: 650; color: var(--act); }
+.stetho-moment q { font-family: var(--deva); font-weight: 600; color: var(--ink); }
+@media (max-width: 720px) {
+  .stetho-panel { left: 8px; right: 8px; width: auto; transform: none; }
+}
+@media (pointer: coarse) { .stetho-list button { min-width: 44px; min-height: 44px; } }
+
+/* the scrub bar's moments while listening: NAADI's alarm and the worker's note */
+.scrub-mark { position: absolute; top: -6px; width: 2px; height: 28px; background: var(--ink); pointer-events: none; }
+.scrub-mark.is-note { background: var(--act); }
+.scrub-mark span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 12px/1.2 var(--sans); color: var(--ink); background: var(--paper-hi); padding: 1px 4px; }
+/* the shed's controls sit above its canvas on every layout (on a phone the canvas box is positioned
+   and later in the page, and used to cover them) */
+.shed-ui { z-index: 4; }
+/* on a phone the stethoscope's panel stays one row of controls and one scrolling row of machines,
+   so most of the shed is left for the chest-piece */
+@media (max-width: 720px) {
+  .stetho-panel { top: 6px; gap: 4px; }
+  .stetho-bar { padding: 6px 8px; gap: 2px 4px; }
+  .stetho-bar > strong { font-size: 14px; width: 100%; }
+  .stetho-bar .btn-quiet { font-size: 13px; padding: 0 6px; }
+  .stetho-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .stetho-caption { font-size: 12.5px; padding: 6px 8px; }
+}

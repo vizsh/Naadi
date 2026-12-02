@@ -62,6 +62,16 @@ const SCENES = (): Scene[] => {
       await c.wait(5200);
       document.querySelector<HTMLElement>('[data-tour="mode-cards"]')?.click();
     } },
+    // the stethoscope: the tour began with a click, so sound may play; it rests on the hero's
+    // drive-end bearing, slowed ×20, for two seconds, then stops listening
+    { id: 'listen', path: '/floor', run: async (c) => {
+      const btn = await c.find('[data-tour="listen"]'); await c.point(btn); await c.press(btn);
+      await c.find('.stetho', 8000);
+      await c.wait(400);
+      window.dispatchEvent(new CustomEvent('naadi:stethoscope', { detail: { id, slow: true } }));
+      await c.wait(2000);
+      useNaadi.getState().setListening(false);
+    } },
     { id: 'ch3', chapter: [3, 'The evidence'] },
     { id: 'spectrum', path: `/machine/${id}`, run: async (c) => { await c.go(`/machine/${id}`); const spec = await c.find('.view-case .spec'); await c.scroll(spec, 70); await c.point(spec, 0, -0.05); } },
     { id: 'waterfall', path: `/machine/${id}`, run: async (c) => {

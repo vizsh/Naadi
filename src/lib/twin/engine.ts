@@ -332,6 +332,24 @@ export class ShedEngine {
     const de = rig.motor ? rig.motor.group.localToWorld(rig.motor.deLocal.clone()) : rig.center.clone();
     return { center: rig.center.toArray() as [number, number, number], de: de.toArray() as [number, number, number] };
   }
+  // ---- for the stethoscope (docs/23 §1): read-only views of the camera and the floor
+  /** The machine under a point on the screen, as a click would pick it. */
+  pickAt(clientX: number, clientY: number): string | null { return this.pick({ clientX, clientY } as MouseEvent); }
+  /** Where the camera stands and which way it looks: the listener's pose. */
+  cameraPose() {
+    const fwd = new THREE.Vector3();
+    this.camera.getWorldDirection(fwd);
+    return { pos: this.camera.position.toArray() as [number, number, number], fwd: fwd.toArray() as [number, number, number], up: this.camera.up.toArray() as [number, number, number] };
+  }
+  /** A machine's centre on the floor. */
+  positionOf(id: string) { const rig = this.rigs.get(id); return rig ? (rig.center.toArray() as [number, number, number]) : null; }
+  /** A world point on the canvas, in CSS pixels from its top left; null behind the camera. */
+  toScreen(p: [number, number, number]) {
+    const v = new THREE.Vector3(...p).project(this.camera);
+    if (v.z > 1) return null;
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return { x: ((v.x + 1) / 2) * r.width, y: ((1 - v.y) / 2) * r.height };
+  }
   /** Debug aid for background tabs: draw one frame without the loop. */
   renderOnce(time = 1200) { this.resize(); this.fly = null; this.frame(time); }
 

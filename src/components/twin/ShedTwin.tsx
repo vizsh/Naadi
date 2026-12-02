@@ -11,6 +11,12 @@ import { Lost3d } from '@/components/shell/Boundary';
 import { lowEnd } from '@/lib/device';
 import { useUi } from '@/lib/ui-text';
 import { activeShed } from '@/lib/model/setup';
+import { useNaadi } from '@/lib/store';
+import dynamic from 'next/dynamic';
+import { Boundary } from '@/components/shell/Boundary';
+
+// the stethoscope and its sound code load only when Listen is pressed
+const Stethoscope = dynamic(() => import('./Stethoscope').then((m) => m.Stethoscope), { ssr: false });
 
 interface Props {
   machines: Machine[];
@@ -29,6 +35,11 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const reduced = useReducedMotion();
   const { st } = useT();
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const listening = useNaadi((s) => s.listening);
+  const setListening = useNaadi((s) => s.setListening);
+  const Li = useUi().listen;
+  // leaving the floor stops the sound
+  useEffect(() => () => useNaadi.getState().setListening(false), []);
   const [hover, setHover] = useState<{ id: string; x: number; y: number; reading: ModeReading | null } | null>(null);
   const [cam, setCam] = useState<CameraView>('shed');
   const [inspecting, setInspecting] = useState<string | null>(null);
@@ -132,13 +143,19 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const lc = liveCards ? liveCards[liveCards.length - 1] : null;
 
   return (
-    <div className={`shed-wrap${inspecting ? ' is-inspecting' : ''}`}>
+    <div className={`shed-wrap${inspecting ? ' is-inspecting' : ''}${listening ? ' is-listening' : ''}`}>
       {/* focusable so the arrow keys can pan it; the hint shows on keyboard focus only */}
       <div ref={host} className="shed kbd-frame" tabIndex={0} role="group" aria-label={K.label} aria-describedby="shed-kbd" />
       <p id="shed-kbd" className="kbd-hint">{K.hint}</p>
       {lost && <Lost3d onReload={() => { setLost(false); setStatus('loading'); setGen((g) => g + 1); }} />}
       {children}
+      {listening && status !== 'loading' && (
+        <Boundary name="Stethoscope"><Stethoscope engineRef={engine} hostRef={host} ready={status === 'ready'} machines={machines} index={index} /></Boundary>
+      )}
       <div className="shed-ui">
+        <div className="seg" role="group" aria-label={Li.name}>
+          <button type="button" data-tour="listen" aria-pressed={listening} onClick={() => setListening(!listening)}><Icon name="speaker" /> <span lang="hi">{Li.name}</span> · {listening ? Li.stop : Li.listen}</button>
+        </div>
         <div className="seg" role="group" aria-label="Camera">
           {(['shed', 'looms', 'utilities'] as CameraView[]).map((v) => (
             <button key={v} type="button" aria-pressed={cam === v && !inspecting} onClick={() => goCam(v)}>

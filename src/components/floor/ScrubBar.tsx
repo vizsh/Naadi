@@ -12,7 +12,8 @@ import { Hatch } from '@/components/record/Hatch';
 const RANK: Record<State, number> = { off: 0, normal: 1, watch: 2, act: 3 };
 const FILL: Record<State, string> = { off: 'url(#strip-hatch)', normal: '#E2E6DD', watch: 'var(--watch)', act: 'var(--act)' };
 
-export function ScrubBar({ machines, index, onIndex, inline = false }: { machines: Machine[]; index: number; onIndex: (k: number) => void; inline?: boolean }) {
+export interface ScrubMark { k: number; label: string; note?: boolean }
+export function ScrubBar({ machines, index, onIndex, inline = false, marks }: { machines: Machine[]; index: number; onIndex: (k: number) => void; inline?: boolean; marks?: ScrubMark[] }) {
   const track = useRef<HTMLDivElement>(null);
   const W = useWidth(track);
   const reduced = useReducedMotion();
@@ -60,6 +61,7 @@ export function ScrubBar({ machines, index, onIndex, inline = false }: { machine
             ))}
           </svg>
         )}
+        {W > 0 && marks?.map((m) => <i key={m.k} className={`scrub-mark${m.note ? ' is-note' : ''}`} style={{ left: 4 + m.k * step - 1 }}><span>{m.label}</span></i>)}
         <label className="sr-only" htmlFor={inline ? 'card-index-c' : 'card-index'}>Card index</label>
         <input id={inline ? 'card-index-c' : 'card-index'} type="range" min={0} max={N_PAST - 1} step={1} value={index} aria-valuetext={`Card ${index + 1} of ${N_PAST}, ${cardLabel(index)}`} onChange={(e) => onIndex(Number(e.target.value))} />
       </div>

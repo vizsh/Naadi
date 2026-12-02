@@ -56,6 +56,9 @@ interface NaadiState {
   /** the card record's drawer over the shed on a desktop: closed, half or full */
   drawer: Drawer;
   setDrawer: (d: Drawer) => void;
+  /** the stethoscope is on the shed (not kept: sound never resumes by itself) */
+  listening: boolean;
+  setListening: (v: boolean) => void;
 }
 export type Drawer = 'closed' | 'half' | 'full';
 
@@ -80,6 +83,8 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   setLang: (lang) => set({ lang }),
   drawer: 'closed',
   setDrawer: (drawer) => set({ drawer }),
+  listening: false,
+  setListening: (listening) => set({ listening }),
   setIndex: (index) => set({ index }),
   select: (selected) => set({ selected }),
   decide: (decision) => set((st) => {
