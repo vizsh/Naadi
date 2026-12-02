@@ -887,3 +887,52 @@ body:has(.landing) .backdrop { display: none; }
 .palette-empty { margin: 16px; color: var(--ink-2); font-size: 14px; }
 .palette-keys { margin: 0; padding: 8px 16px; border-top: 1px solid var(--grid-line); font-size: 12px; color: var(--ink-3); }
 @media (pointer: coarse) { .palette-item { min-height: 48px; } .palette-keys { display: none; } }
+
+/* ------------------------------------------------------------- the machine passport (A5) */
+.passport { display: grid; gap: 14px; justify-items: center; }
+.passport-tools { width: min(560px, 100%); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.passport-sheet {
+  page: passport; width: min(560px, 100%); padding: 26px 28px 22px; display: grid; gap: 14px;
+  background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--grid-line), 0 10px 26px rgba(23, 25, 28, 0.08); border-radius: 2px;
+}
+.pp-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.pp-kicker { margin: 0 0 6px; font: 600 12px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.pp-head h1 { margin: 0; font: 760 26px/1.1 var(--sans); letter-spacing: -0.02em; }
+.pp-head h1 .mono { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.pp-plate { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.pp-qr { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.pp-qr img { width: 92px; height: 92px; image-rendering: pixelated; }
+.pp-qr figcaption { font-size: 12px; color: var(--ink-3); text-align: center; max-width: 12ch; line-height: 1.2; }
+.pp-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.pp-facts div { display: grid; gap: 1px; }
+.pp-facts dt { font: 600 12px/1.2 var(--sans); color: var(--ink-3); }
+.pp-facts dd { margin: 0; font-size: 13.5px; }
+.passport-sheet h2 { margin: 0 0 6px; font: 700 14px/1.2 var(--sans); display: flex; align-items: center; gap: 6px; }
+.passport-sheet section p { margin: 2px 0; font-size: 13.5px; line-height: 1.4; }
+.pp-record svg { width: 100%; height: auto; display: block; }
+.pp-repairs ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+.pp-foot { border-top: 1px solid var(--grid-line); padding-top: 8px; font-size: 12px; color: var(--ink-2); }
+.pp-foot .tag-demo { font: 600 12px/1 var(--sans); padding: 2px 5px; border: 1px solid var(--ink-2); margin-right: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+@page passport { size: A5 portrait; margin: 8mm; }
+@media print {
+  /* only the passport: the app's header, setup bar, bottom nav, dock and overlays stay on screen */
+  body:has(.passport) > :not(main), body:has(.passport) main > :not(.passport), .passport-tools { display: none !important; }
+  body:has(.passport) { background: #fff; }
+  body:has(.passport) main { padding: 0 !important; margin: 0 !important; }
+  .passport-sheet { width: auto; padding: 0; box-shadow: none; gap: 10px; }
+  .pp-head h1 { font-size: 22px; }
+  .pp-qr img { width: 84px; height: 84px; }
+}
+/* figures inside a sentence in any language: the sans face's tabular digits, not the mono face
+   (which has no Devanagari) */
+.pp-num { font-variant-numeric: tabular-nums; font-weight: 600; }
+/* on a desktop the stethoscope's panel sits low on the left of the shed, clear of the machine's
+   readout (top left) and the shed's controls (top right), above the record drawer's handle */
+@media (min-width: 721px) {
+  .stetho-panel { top: auto; left: 14px; transform: none; bottom: 84px; }
+}
+@media (min-width: 1100px) {
+  .stetho-panel { bottom: calc(var(--scrub-h, 66px) + 66px); }
+}
+.search-btn kbd { white-space: nowrap; }

@@ -40,6 +40,7 @@ export function CaseFile({ id }: { id: string }) {
   const index = useNaadi((s) => s.index);
   const setIndex = useNaadi((s) => s.setIndex);
   const { cs: C, cx: X } = useUi();
+  const Pp = useUi().palette.actions.passport;
   if (id !== heroId() || model.quiet) return m ? <OtherMachine id={id} /> : <NotInShed id={id} />;
   const { cost, post, postNoNote, loom } = model;
   const r = loom.rul!, fit = loom.fit!;
@@ -63,7 +64,7 @@ export function CaseFile({ id }: { id: string }) {
             <span>{X.status(`${post[0].name}, ${(post[0].p * 100).toFixed(1)}%`, pct(r.cdf(7)), inr(cost.saving))}</span>
           </p>
         </div>
-        <div className="case-actions"><DecisionActions cost={cost} showFine={false} /><Link className="link" href="/repair">{C.walk}<Icon name="right" /></Link></div>
+        <div className="case-actions"><DecisionActions cost={cost} showFine={false} /><Link className="link" href="/repair">{C.walk}<Icon name="right" /></Link><Link className="link" href={`/machine/${id}/passport`}>{Pp}<Icon name="right" /></Link></div>
       </div>
       <div className="region case-replay" aria-label={X.replayAria}>
         <ScrubBar machines={[loom]} index={index} onIndex={setIndex} inline />
@@ -293,6 +294,7 @@ function OtherMachine({ id }: { id: string }) {
   const at = asOf(m, index);
   const holes = m.cards.reduce((a, c) => a + c.n, 0);
   const { cs: C, cx: X } = useUi();
+  const Pp = useUi().palette.actions.passport;
   return (
     <section className="view-case" aria-labelledby="case-title">
       <div className="region case-head">
@@ -304,6 +306,7 @@ function OtherMachine({ id }: { id: string }) {
             <span>{m.prof ? `${m.prof.label}, ${Math.round((m.prof.p ?? 0) * 100)}% · ${m.prof.rule}` : X.isolated(holes)}</span>
           </p>
         </div>
+        <Link className="link" href={`/machine/${id}/passport`}>{Pp}<Icon name="right" /></Link>
         {model.quiet ? <Link className="link" href="/floor">{C.nothingShed}<Icon name="right" /></Link> : <Link className="link" href={`/machine/${heroId()}`}>{C.heroAct(heroName())}<Icon name="right" /></Link>}
       </div>
       <div className="region case-replay" aria-label={X.replayAriaOther}>

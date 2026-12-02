@@ -245,7 +245,7 @@ export function Stethoscope({ engineRef, hostRef, ready, machines, index }: { en
         </div>
       </div>
       <p className="stetho-caption" aria-live="polite">
-        {focus ? <><b>{where}</b>: {what}{fm?.id === hero && !onBearing && fam ? ` · ${L.away}` : ''}</> : coarse ? L.touch : L.hint}
+        <span>{focus ? <><b>{where}</b>: {what}{fm?.id === hero && !onBearing && fam ? ` · ${L.away}` : ''}</> : coarse ? L.touch : L.hint}</span>
         <span className="stetho-tags">{tags}</span>
         {moment && <span className="stetho-moment">{moment}{index === NOTE_K && <> · <q lang="mr">{note.mr}</q> ({note.en})</>}</span>}
       </p>

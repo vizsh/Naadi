@@ -1,6 +1,18 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  passport: {
+    title: 'Machine passport', print: 'Print', back: 'Back to the case file',
+    place: 'Shed', motor: 'Motor', de: 'Drive-end bearing', nde: 'Non-drive-end bearing', bpfo: 'Outer-race tone at this speed',
+    record: (n: number) => `The fortnight: ${n} cards, one every six hours`, now: 'Now',
+    forecast: (p10: string, p50: string, p90: string) => `Time to failure: P10 ${p10} · P50 ${p50} · P90 ${p90} days`,
+    best: (when: string, cost: string) => `Recommended: ${when}, about ${cost}`,
+    inside: 'Inside its normal: nothing to repair.',
+    repairs: 'Repairs on this device', noRepairs: 'No repair recorded on this device yet.',
+    repair: (date: string, job: string, found: string, min: number) => `${date} · ${job} · found: ${found} · ${min} min`,
+    log: 'Decision log', logOk: (n: number) => `${n} sealed entries, verified`, logBroken: 'Edited after it was sealed', logEmpty: 'No decision yet on this device.',
+    tip: 'Last seal', scan: 'Scan to open this machine', demo: 'Every reading, name and price here is synthetic.',
+  },
   palette: {
     open: 'Search', label: 'Go to anything', placeholder: 'A machine, a view, a rule, a step or an action',
     empty: 'Nothing matches. Try a machine (Loom 03), a rule (BPFO) or a word from a note.', recent: 'Recent',
