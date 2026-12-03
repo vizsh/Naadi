@@ -1,5 +1,6 @@
 'use client';
 // React host for the imperative twin engine: mounts once, forwards state, draws HTML overlays.
+import { CAMERA_EVENT, takeCamera } from '@/lib/pair/camera';
 import { useEffect, useRef, useState } from 'react';
 import type { Machine } from '@/lib/model/shed';
 import type { CameraView, ModeReading, PartLabel, ShedEngine, TwinMode, TwinStats } from '@/lib/twin/engine';
@@ -184,6 +185,14 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   };
   const toggleExplode = () => { engine.current?.explode(!exploded); setExploded(!exploded); };
   const goCam = (v: CameraView) => { engine.current?.view(v); setCam(v); setInspecting(null); setExploded(false); };
+  // the paired phone can move the camera: a view it asked for waits until the shed is ready
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const on = () => { const v = takeCamera(); if (v) goCam(v); };
+    on();
+    window.addEventListener(CAMERA_EVENT, on);
+    return () => window.removeEventListener(CAMERA_EVENT, on);
+  });
   const hm = hover ? machines.find((m) => m.id === hover.id) : null;
   const hc = hm ? hm.cards[index] : null;
   const liveCards = live && hover?.id === 'LAB' ? feedCardsNow(live) : null;

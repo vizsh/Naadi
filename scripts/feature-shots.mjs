@@ -43,6 +43,32 @@ for (const lang of ['en', 'hi']) {
       await sm.screenshot({ path: `${out}/feat-kampan-sim-${tag}.png` });
       await sm.close();
     }
+    if (want('remote')) {
+      // two screens: the phone's remote (its own browser context, as its own device) and the
+      // laptop's decision log after the phone approved
+      const ctx = await browser.createBrowserContext();
+      const pairing = await (await fetch(`${base}/api/v1/devices`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Paired phone', kind: 'phone' }) })).json();
+      const lap = await open(lang, w, '/floor');
+      await lap.evaluate((p) => sessionStorage.setItem('naadi-paired', JSON.stringify(p)), pairing);
+      await lap.goto(`${base}/agents`, { waitUntil: 'load' });
+      await wait(3000);
+      const ph = await ctx.newPage();
+      await ph.setViewport({ width: w, height: w < 720 ? 812 : 900, isMobile: w < 720, hasTouch: w < 720, deviceScaleFactor: w < 720 ? 2 : 1 });
+      await ph.goto(`${base}/floor`, { waitUntil: 'load' });
+      await ph.evaluate((l) => localStorage.setItem('naadi-v1', JSON.stringify({ state: { lang: l }, version: 0 })), lang);
+      await ph.goto(`${base}/lab?pair=${pairing.device.id}.${pairing.key}`, { waitUntil: 'load' });
+      await ph.waitForSelector('.remote');
+      await ph.evaluate(() => { const r = document.querySelector('.remote'); window.scrollTo(0, r.getBoundingClientRect().top + scrollY - 70); });
+      await ph.evaluate(() => document.querySelector('.remote .btn.primary').click());
+      await wait(1500);
+      await ph.screenshot({ path: `${out}/feat-remote-phone-${tag}.png` });
+      await wait(3000);
+      await lap.evaluate(() => { const r = document.querySelector('.dlog'); window.scrollTo(0, r.getBoundingClientRect().top + scrollY - (innerWidth < 720 ? 200 : 300)); });
+      await wait(500);
+      await lap.screenshot({ path: `${out}/feat-remote-screen-${tag}.png` });
+      await lap.close();
+      await ctx.close();
+    }
     if (want('how')) {
       const hw = await open(lang, w, '/how');
       await hw.screenshot({ path: `${out}/feat-how-${tag}.png` });

@@ -3,7 +3,7 @@
 // edge (an ESP32, a logger, scripts/device-sim.mjs). Raw audio and vibration never travel: a
 // device sends cards (eight holes, a distance, a state, a time), about 60 bytes each.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { Device, StoredCard } from './store';
+import type { ControlType, Device, StoredCard } from './store';
 
 export const CHANNELS = 8;
 export const MAX_CARDS_PER_POST = 50;
@@ -52,6 +52,25 @@ export function parseCard(x: unknown, now: number): StoredCard | string {
     out.features = (c.features as number[]).map((f) => Math.round(f * 1000) / 1000);
   }
   return out;
+}
+
+const CONTROLS = new Set<ControlType>(['select', 'camera', 'listen', 'approve', 'undo']);
+/** Validates a command from the phone; returns an error string or the command. */
+export function parseControl(x: unknown): { type: ControlType; arg?: string } | string {
+  if (!x || typeof x !== 'object') return 'a command must be an object';
+  const c = x as Record<string, unknown>;
+  if (typeof c.type !== 'string' || !CONTROLS.has(c.type as ControlType)) return 'type must be select, camera, listen, approve or undo';
+  if (c.arg !== undefined && (typeof c.arg !== 'string' || !/^[A-Za-z0-9_-]{1,24}$/.test(c.arg))) return 'arg, when sent, must be a short id (letters, digits, - or _)';
+  if ((c.type === 'select' || c.type === 'camera' || c.type === 'listen') && c.arg === undefined) return `${c.type} needs an arg`;
+  return { type: c.type as ControlType, ...(c.arg !== undefined ? { arg: c.arg as string } : {}) };
+}
+// commands: a few taps a second at most, from one phone
+const ctlHits = new Map<string, number[]>();
+export function controlLimited(id: string, now = Date.now()) {
+  const list = (ctlHits.get(id) ?? []).filter((t) => now - t < 10_000);
+  list.push(now);
+  ctlHits.set(id, list);
+  return list.length > 30;
 }
 
 // a sliding window per device: enough for a card every 2 s with retries, not for a flood

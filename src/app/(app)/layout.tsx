@@ -3,6 +3,7 @@ import { SetupBar } from '@/components/shell/Setup';
 import { MobileNav } from '@/components/shell/MobileNav';
 import { SoundCues } from '@/components/shell/Sound';
 import { PaletteHost } from '@/components/shell/PaletteHost';
+import { RemoteHandler } from '@/components/remote/RemoteHandler';
 
 // The app's shell: the header with every view, the demo setup row, and the page. The landing
 // page at / has none of this; it is the front door, not a room inside.
@@ -15,6 +16,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       <MobileNav />
       <SoundCues />
       <PaletteHost />
+      <RemoteHandler />
     </>
   );
 }

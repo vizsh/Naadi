@@ -1,5 +1,6 @@
 // GET /api/v1/stream?device=<id>&since=<seq>: Server-Sent Events of a device's cards.
-// Events: `device` (its public record, when it changes), `cards` (new cards, oldest first) and a
+// Events: `device` (its public record, when it changes), `cards` (new cards, oldest first),
+// `control` (commands from the paired phone sent since the stream opened, never older ones) and a
 // comment every 15 s to keep proxies from closing the line. The stream ends after about 55 s;
 // EventSource reconnects by itself and resumes from the last card through Last-Event-ID.
 // It reads the store once a second, so it works the same in memory and on Upstash.
@@ -17,6 +18,9 @@ export async function GET(req: Request) {
   const first = await s.getDevice(id).catch(() => null);
   if (!first) return json({ error: 'unknown device' }, 404);
   let since = Number(req.headers.get('last-event-id') ?? url.searchParams.get('since') ?? 0) || 0;
+  // commands start from now: a reconnecting stream must never replay an old approval
+  const latest = await s.controls(id).catch(() => []);
+  let ctlSince = Number(url.searchParams.get('csince') ?? 0) || (latest.length ? latest[latest.length - 1].seq : 0);
 
   const enc = new TextEncoder();
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -35,6 +39,8 @@ export async function GET(req: Request) {
         try {
           const cards = await s.cards(id, since);
           if (cards.length) { since = cards[cards.length - 1].seq; send('cards', cards, since); }
+          const ctl = await s.controls(id, ctlSince);
+          if (ctl.length) { ctlSince = ctl[ctl.length - 1].seq; send('control', ctl); }
           if (++ticks % 5 === 0) {
             const d = await s.getDevice(id);
             const now = d ? JSON.stringify(publicDevice(d)) : 'null';

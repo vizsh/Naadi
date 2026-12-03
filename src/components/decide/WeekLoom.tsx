@@ -141,7 +141,7 @@ export function WeekLoom({ compact = false }: { compact?: boolean }) {
             <circle cx="0" cy={M.t + PH + 21} r="3.2" fill="var(--ink)" />
             <text x="0" y={M.t + PH + 60} textAnchor="middle" className="t-cap">{T.card}</text>
             {/* a generous hit area for a thumb */}
-            <rect x="-26" y={M.t} width="52" height={PH + 60} fill="transparent" />
+            <rect x="-32" y={M.t} width="64" height={PH + 60} fill="transparent" />
           </g>
         </svg>
       </div>

@@ -26,6 +26,19 @@ Audio and raw vibration never leave the device.
 
 Anyone with the pairing code can read the device's cards (that is how a screen follows a phone); only the holder of the key can send them.
 
+## The phone drives the screen
+
+The paired phone can also send commands to the screen (`POST /api/v1/devices/{id}/control`, with the
+same key): show a machine, move the camera, put the stethoscope on or take it off, approve the
+repair or undo it. The screen picks them up as `control` events on its stream, or by polling
+`GET /api/v1/devices/{id}/control?since=` when it cannot hold one. It acts on each command once
+(the seqs it has seen are kept for the browser session) and only within 30 s of it being sent, and
+a stream or a poll starts from the newest command already held, so a reload never replays an old
+approval. The phone changes nothing on the screen directly: the screen does it, and seals an
+approval or undo into its own decision log with `by: { name, device }` (see [docs/30](30-two-screens.md)).
+
+Reading commands needs only the pairing code, like reading cards; sending needs the key.
+
 ## Limits and checks
 
 | Check | Answer |
@@ -34,6 +47,8 @@ Anyone with the pairing code can read the device's cards (that is how a screen f
 | More than 50 cards in a post, a malformed card, a time in the future | `400`, naming the card and the field |
 | Body over 64 kB | `413` |
 | More than 20 posts in 10 s from one device | `429` with `Retry-After` |
+| More than 30 commands in 10 s from one device; an unknown command, a missing or malformed `arg` | `429` with `Retry-After`; `400` |
+| Commands kept per device | the newest 50 |
 | Cards kept per device | the newest 500 (about 17 minutes at a card every 2 s, or 125 days at a card every 6 h) |
 | A device untouched for 7 days | forgotten |
 

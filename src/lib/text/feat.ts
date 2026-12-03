@@ -86,6 +86,18 @@ const en = {
     worker: (who: string, k: number) => `${who} heard it here · card ${k}`,
     marks: 'Moments on the record',
   },
+  remote: {
+    h: 'Drive the shed screen', sub: 'Your taps go to the screen this phone is paired with. The screen does the work; an approval is sealed into its own decision log, naming this phone.',
+    machine: 'Show a machine', camera: 'Camera', listen: 'Stethoscope', on: 'Listen', off: 'Stop listening',
+    decide: 'The repair', approve: 'Approve repair', undo: 'Undo',
+    estimate: (when: string, cost: string) => `As this phone works it out: ${when}, expected ${cost}. The screen seals the window and cost it computes itself.`,
+    none: 'Nothing to approve: no machine is wearing out in this fortnight.',
+    state: { sending: 'Sending to the screen…', sent: 'The screen has it', failed: 'Not sent: no connection, or the pairing ended. Try again.' } as Record<string, string>,
+    word: { select: 'show', camera: 'camera', listen: 'stethoscope', approve: 'approve', undo: 'undo' } as Record<string, string>,
+    // on the screen
+    did: { select: (m: string, who: string) => `${who} showed ${m}`, camera: (v: string, who: string) => `${who} moved the camera: ${v}`, listen: (on: boolean, who: string) => `${who} ${on ? 'put the stethoscope on' : 'took the stethoscope off'}`, approve: (who: string) => `Approved from ${who}. Sealed in this screen’s decision log.`, undo: (who: string) => `Undone from ${who}. Sealed in this screen’s decision log.`, already: (who: string) => `${who} asked again; nothing changed.`, nothing: (who: string) => `${who} asked to approve, but nothing here needs a repair.` },
+    from: (name: string, id: string) => `${name} ${id}`,
+  },
   drawer: {
     summary: (n: number, act: number, watch: number, card: number) => `${n} machines · ${act} act · ${watch} watch · card ${card}`,
     open: 'Open the card record', close: 'Close the card record', more: 'Show more of the record',

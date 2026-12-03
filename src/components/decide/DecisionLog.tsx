@@ -22,7 +22,7 @@ export function DecisionLog() {
   if (!log.length) return <p className="fine">{L.empty}</p>;
 
   const download = () => {
-    const blob = new Blob([JSON.stringify({ about: 'NAADI decision log. Each hash is SHA-256 over [prev, at, decision, window, expected, powerCut, partInStock, shed, machine] as JSON.', check, entries: log }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ about: 'NAADI decision log. Each hash is SHA-256 over [prev, at, decision, window, expected, powerCut, partInStock, shed, machine] as JSON, with [by.name, by.device] appended when the paired phone asked for the decision.', check, entries: log }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `naadi-decision-log-${new Date().toISOString().slice(0, 10)}.json`;
@@ -39,7 +39,7 @@ export function DecisionLog() {
             <li key={e.at}>
               <span className="mono">{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} {d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
               <b>{L.word[e.decision] ?? WORD[e.decision]}</b>
-              <span>{e.window.split(',')[0]} · {e.expected}{!e.scenario.powerCut ? ` · ${L.cutOff}` : ''}{!e.scenario.partInStock ? ` · ${L.noStock}` : ''}</span>
+              <span>{e.window.split(',')[0]} · {e.expected}{!e.scenario.powerCut ? ` · ${L.cutOff}` : ''}{!e.scenario.partInStock ? ` · ${L.noStock}` : ''}{e.by ? <> · <span className="dlog-by" data-device={e.by.device}>{L.by(e.by.name, e.by.device)}</span></> : null}</span>
               <span className="dlog-seal mono" title={e.hash ? `SHA-256 ${e.hash}\nover the previous seal ${e.prev}` : 'Written before entries were sealed'}>{e.hash ? `#${e.hash.slice(0, 8)}` : 'unsealed'}</span>
             </li>
           );

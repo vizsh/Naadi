@@ -51,10 +51,14 @@ export function sha256(text: string): string {
 export const GENESIS = '0'.repeat(64);
 
 /** The fields an entry is sealed over, in a fixed order. */
-export interface Sealable { at: string; decision: string; window: string; expected: string; scenario: { powerCut: boolean; partInStock: boolean }; shed?: string; machine?: string; prev?: string; hash?: string }
+/** Who asked for a decision made on another device: the paired phone's name and id. The screen
+ *  that seals the entry writes this; the phone only sends the request. */
+export interface Requester { name: string; device: string }
+export interface Sealable { at: string; decision: string; window: string; expected: string; scenario: { powerCut: boolean; partInStock: boolean }; shed?: string; machine?: string; by?: Requester; prev?: string; hash?: string }
 
+// `by` is sealed only when present, so every entry written before it existed still verifies
 export const sealInput = (e: Sealable, prev: string) =>
-  JSON.stringify([prev, e.at, e.decision, e.window, e.expected, e.scenario.powerCut, e.scenario.partInStock, e.shed ?? '', e.machine ?? '']);
+  JSON.stringify([prev, e.at, e.decision, e.window, e.expected, e.scenario.powerCut, e.scenario.partInStock, e.shed ?? '', e.machine ?? '', ...(e.by ? [e.by.name, e.by.device] : [])]);
 
 /** Seal a new entry onto the chain. */
 export function seal<T extends Sealable>(e: T, prev: string): T & { prev: string; hash: string } {

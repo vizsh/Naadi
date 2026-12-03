@@ -485,7 +485,7 @@ main, .bar, .setup-wrap { position: relative; }
 /* the landing is one continuous sheet: no warp showing between sections */
 body:has(.landing) .backdrop { display: none; }
 .ld-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 clamp(16px, 3vw, 40px); background: linear-gradient(180deg, rgba(243, 244, 239, .94), rgba(243, 244, 239, .7)); backdrop-filter: blur(8px); box-shadow: 0 1px 0 rgba(64, 108, 98, .14); }
-.ld-brand { display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); text-decoration: none; font: 720 18px/1 var(--sans); letter-spacing: .04em; }
+.ld-brand { display: inline-flex; align-items: baseline; gap: 8px; min-width: 44px; justify-content: center; color: var(--ink); text-decoration: none; font: 720 18px/1 var(--sans); letter-spacing: .04em; }
 .ld-brand .deva { font-family: var(--font-anek-deva), var(--sans); font-size: 22px; letter-spacing: 0; }
 .ld-nav { display: flex; gap: 22px; }
 .ld-nav a { color: var(--ink-2); text-decoration: none; font-size: 14.5px; }
@@ -996,3 +996,19 @@ body:has(.landing) .backdrop { display: none; }
 .k2h-fig { margin: 8px 0 4px; max-width: 720px; }
 .k2h-trace, .k2h-card { width: 100%; height: auto; display: block; }
 .k2h-step .btn-quiet { justify-self: start; display: inline-flex; gap: 6px; align-items: center; }
+
+/* two screens (docs/23 §6): the phone's remote, and the screen's line saying what it did */
+.remote { display: grid; gap: 14px; padding: 16px; }
+.remote h2 { margin: 0; font-size: 18px; }
+.remote .sub { margin: 0; }
+.remote-row { display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.remote-row h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.remote-row .fine { margin: 0; }
+.remote-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.remote-btns button { min-height: 44px; }
+.remote-state { margin: 0; font-size: 14px; }
+.remote-state.is-failed { box-shadow: inset 3px 0 0 var(--act); padding-left: 10px; }
+.remote-note { position: fixed; left: 50%; bottom: 16px; z-index: 40; transform: translateX(-50%); max-width: min(560px, calc(100vw - 32px)); margin: 0; padding: 10px 14px; background: var(--ink); color: var(--paper-hi); font-size: 14px; line-height: 1.45; visibility: hidden; }
+.remote-note.is-on { visibility: visible; }
+.dlog .dlog-by { color: var(--ink-2); }
+@media (max-width: 760px) { .remote-note { bottom: 72px; } }

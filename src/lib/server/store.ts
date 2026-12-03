@@ -7,6 +7,12 @@
 
 export interface Device { id: string; name: string; kind: 'phone' | 'device'; keyHash: string; createdAt: number; lastSeen: number | null; threshold: number | null }
 export interface StoredCard { seq: number; at: number; holes: boolean[]; state: 'normal' | 'watch' | 'act'; d: number; features?: number[] }
+/** A command from the paired phone to the shed screen (docs/23 §6). The screen acts on it, and an
+ *  approval is sealed into the screen's own decision log: the phone only asks. */
+export type ControlType = 'select' | 'camera' | 'listen' | 'approve' | 'undo';
+export interface StoredControl { seq: number; at: number; type: ControlType; arg?: string }
+/** Commands kept per device: the screen only acts on recent ones. */
+export const KEEP_CONTROLS = 50;
 
 /** Cards kept per device: about 17 minutes at a card every 2 s, or 125 days at a card every 6 h. */
 export const KEEP = 500;
@@ -21,12 +27,17 @@ export interface Store {
   addCards(id: string, cards: StoredCard[]): Promise<number>;
   /** Cards with seq greater than `since`, oldest first. */
   cards(id: string, since?: number): Promise<StoredCard[]>;
+  /** Appends a command with the next seq, keeping the newest KEEP_CONTROLS; returns it. */
+  addControl(id: string, c: Omit<StoredControl, 'seq'>): Promise<StoredControl>;
+  /** Commands with seq greater than `since`, oldest first. */
+  controls(id: string, since?: number): Promise<StoredControl[]>;
 }
 
 // ------------------------------------------------------------------ memory
-type Mem = { devices: Map<string, Device>; cards: Map<string, StoredCard[]> };
+type Mem = { devices: Map<string, Device>; cards: Map<string, StoredCard[]>; controls?: Map<string, StoredControl[]> };
 const g = globalThis as unknown as { __naadiStore?: Mem };
 const mem: Mem = (g.__naadiStore ??= { devices: new Map(), cards: new Map() });
+mem.controls ??= new Map();
 
 const memory: Store = {
   mode: 'memory',
@@ -42,6 +53,13 @@ const memory: Store = {
     return list.length;
   },
   async cards(id, since = 0) { return (mem.cards.get(id) ?? []).filter((c) => c.seq > since); },
+  async addControl(id, c) {
+    const list = mem.controls!.get(id) ?? [];
+    const out = { ...c, seq: (list[list.length - 1]?.seq ?? 0) + 1 };
+    mem.controls!.set(id, list.concat(out).slice(-KEEP_CONTROLS));
+    return out;
+  },
+  async controls(id, since = 0) { return (mem.controls!.get(id) ?? []).filter((c) => c.seq > since); },
 };
 
 // ------------------------------------------------------------------ upstash
@@ -72,6 +90,18 @@ function upstash(url: string, token: string): Store {
     async cards(id, since = 0) {
       const [v] = await run([['LRANGE', `naadi:cards:${id}`, 0, -1]]);
       return (Array.isArray(v) ? v : []).map((s) => JSON.parse(String(s)) as StoredCard).filter((c) => c.seq > since);
+    },
+    async addControl(id, c) {
+      // INCR gives every command its own seq, even from two instances at once
+      const [seq] = await run([['INCR', `naadi:ctlseq:${id}`], ['EXPIRE', `naadi:ctlseq:${id}`, TTL_S]]);
+      const out = { ...c, seq: Number(seq) };
+      const key = `naadi:ctl:${id}`;
+      await run([['RPUSH', key, JSON.stringify(out)], ['LTRIM', key, -KEEP_CONTROLS, -1], ['EXPIRE', key, TTL_S]]);
+      return out;
+    },
+    async controls(id, since = 0) {
+      const [v] = await run([['LRANGE', `naadi:ctl:${id}`, 0, -1]]);
+      return (Array.isArray(v) ? v : []).map((s) => JSON.parse(String(s)) as StoredControl).filter((c) => c.seq > since);
     },
   };
 }

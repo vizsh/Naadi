@@ -2,68 +2,363 @@
   "openapi": "3.1.0",
   "info": {
     "title": "NAADI device API",
-    "version": "1.0.0",
-    "description": "Pair a device, send its cards and follow them live. A device is a phone running the Live Lab or anything that computes NAADI's eight channel scores on the edge. Raw audio and vibration never travel: a card is eight holes, a distance, a state and a time. See docs/18-devices-and-api.md."
+    "version": "1.1.0",
+    "description": "Pair a device, send its cards and follow them live, and let a paired phone drive the shed screen. A device is a phone running the Live Lab or anything that computes NAADI's eight channel scores on the edge. Raw audio and vibration never travel: a card is eight holes, a distance, a state and a time. See docs/18-devices-and-api.md."
   },
-  "servers": [{ "url": "/" }],
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
   "components": {
-    "securitySchemes": { "deviceKey": { "type": "http", "scheme": "bearer", "description": "The key returned once by POST /api/v1/devices. Only its SHA-256 is stored." } },
+    "securitySchemes": {
+      "deviceKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The key returned once by POST /api/v1/devices. Only its SHA-256 is stored."
+      }
+    },
     "schemas": {
       "Device": {
         "type": "object",
-        "required": ["id", "name", "kind", "createdAt"],
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "createdAt"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z2-9]{8}$", "description": "The pairing code" },
-          "name": { "type": "string", "maxLength": 40 },
-          "kind": { "type": "string", "enum": ["phone", "device"] },
-          "createdAt": { "type": "integer", "description": "ms since epoch" },
-          "lastSeen": { "type": ["integer", "null"] },
-          "threshold": { "type": ["number", "null"], "description": "The device's own distance threshold, from its learned normal" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$",
+            "description": "The pairing code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "device"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "ms since epoch"
+          },
+          "lastSeen": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "threshold": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The device's own distance threshold, from its learned normal"
+          }
         }
       },
       "Card": {
         "type": "object",
-        "required": ["seq", "at", "holes", "state", "d"],
+        "required": [
+          "seq",
+          "at",
+          "holes",
+          "state",
+          "d"
+        ],
         "properties": {
-          "seq": { "type": "integer", "minimum": 1, "description": "Rises with every card from this device; cards at or below the last held seq are skipped" },
-          "at": { "type": "integer", "description": "ms since epoch; not more than 5 minutes ahead of the server" },
-          "holes": { "type": "array", "items": { "type": "boolean" }, "minItems": 8, "maxItems": 8, "description": "One per channel: Level, Impulse, Low, Low-mid, Mid, High, Tonality, Brightness" },
-          "state": { "type": "string", "enum": ["normal", "watch", "act"] },
-          "d": { "type": "number", "minimum": 0, "description": "The card's mean Mahalanobis distance from the learned normal" },
-          "features": { "type": "array", "items": { "type": "number" }, "minItems": 8, "maxItems": 8, "description": "Optional: the eight channel scores" }
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rises with every card from this device; cards at or below the last held seq are skipped"
+          },
+          "at": {
+            "type": "integer",
+            "description": "ms since epoch; not more than 5 minutes ahead of the server"
+          },
+          "holes": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 8,
+            "maxItems": 8,
+            "description": "One per channel: Level, Impulse, Low, Low-mid, Mid, High, Tonality, Brightness"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "watch",
+              "act"
+            ]
+          },
+          "d": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The card's mean Mahalanobis distance from the learned normal"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 8,
+            "maxItems": 8,
+            "description": "Optional: the eight channel scores"
+          }
         }
       },
-      "Error": { "type": "object", "properties": { "error": { "type": "string" } } }
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Control": {
+        "type": "object",
+        "required": [
+          "seq",
+          "at",
+          "type"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rises with every command for this device"
+          },
+          "at": {
+            "type": "integer",
+            "description": "ms since epoch, set by the server"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "select",
+              "camera",
+              "listen",
+              "approve",
+              "undo"
+            ]
+          },
+          "arg": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,24}$",
+            "description": "select: a machine id (e.g. L03); camera: shed, looms or utilities; listen: on or off; none for approve and undo"
+          }
+        }
+      }
     }
   },
   "paths": {
     "/api/health": {
       "get": {
         "summary": "Liveness, storage mode and configured integrations",
-        "responses": { "200": { "description": "Up", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "storage": { "type": "object", "properties": { "mode": { "type": "string", "enum": ["memory", "upstash"] }, "shared": { "type": "boolean" } } }, "integrations": { "type": "object" }, "version": { "type": "string" } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "storage": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "memory",
+                            "upstash"
+                          ]
+                        },
+                        "shared": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "integrations": {
+                      "type": "object"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/devices": {
       "post": {
         "summary": "Pair a device; returns its id and its key, once",
-        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "name": { "type": "string", "maxLength": 40 }, "kind": { "type": "string", "enum": ["phone", "device"] } } } } } },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "device"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "201": { "description": "Paired", "content": { "application/json": { "schema": { "type": "object", "properties": { "device": { "$ref": "#/components/schemas/Device" }, "key": { "type": "string" }, "storage": { "type": "string" } } } } } },
-          "503": { "description": "Storage unavailable", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "201": {
+            "description": "Paired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "device": {
+                      "$ref": "#/components/schemas/Device"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/ingest": {
       "post": {
         "summary": "Send a device's cards",
-        "security": [{ "deviceKey": [] }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["device", "cards"], "properties": { "device": { "type": "string" }, "threshold": { "type": "number" }, "cards": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/components/schemas/Card" } } } } } } },
+        "security": [
+          {
+            "deviceKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "device",
+                  "cards"
+                ],
+                "properties": {
+                  "device": {
+                    "type": "string"
+                  },
+                  "threshold": {
+                    "type": "number"
+                  },
+                  "cards": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "$ref": "#/components/schemas/Card"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Accepted", "content": { "application/json": { "schema": { "type": "object", "properties": { "accepted": { "type": "integer" }, "skipped": { "type": "integer" }, "held": { "type": "integer" }, "storage": { "type": "string" } } } } } },
-          "400": { "description": "Invalid body or card", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "401": { "description": "Unknown device or wrong key (the same answer for both)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "413": { "description": "Body over 64 kB" },
-          "429": { "description": "More than 20 posts in 10 seconds", "headers": { "Retry-After": { "schema": { "type": "integer" } } } }
+          "200": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "integer"
+                    },
+                    "skipped": {
+                      "type": "integer"
+                    },
+                    "held": {
+                      "type": "integer"
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown device or wrong key (the same answer for both)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 64 kB"
+          },
+          "429": {
+            "description": "More than 20 posts in 10 seconds",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -71,29 +366,271 @@
       "get": {
         "summary": "A device and its cards after a sequence number (polling)",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "since", "in": "query", "schema": { "type": "integer", "default": 0 } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Cards, oldest first", "content": { "application/json": { "schema": { "type": "object", "properties": { "device": { "$ref": "#/components/schemas/Device" }, "cards": { "type": "array", "items": { "$ref": "#/components/schemas/Card" } }, "storage": { "type": "string" } } } } } },
-          "404": { "description": "Unknown device" }
+          "200": {
+            "description": "Cards, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "device": {
+                      "$ref": "#/components/schemas/Device"
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Card"
+                      }
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown device"
+          }
         }
       }
     },
     "/api/v1/stream": {
       "get": {
         "summary": "Server-Sent Events of a device's cards",
-        "description": "Events: `device` (its public record, when it changes) and `cards` (new cards, oldest first; the event id is the last seq). A comment every 15 s keeps the line open; the stream ends after about 55 s and EventSource resumes from Last-Event-ID.",
+        "description": "Events: `device` (its public record, when it changes) and `cards` (new cards, oldest first; the event id is the last seq). A comment every 15 s keeps the line open; the stream ends after about 55 s and EventSource resumes from Last-Event-ID. Also sends `control` events: commands from the paired phone sent after the stream opened (or after `csince`), never older ones.",
         "parameters": [
-          { "name": "device", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "since", "in": "query", "schema": { "type": "integer", "default": 0 } }
+          {
+            "name": "device",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "csince",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Resume commands after this seq; without it, commands start from the newest already held"
+          }
         ],
-        "responses": { "200": { "description": "An event stream", "content": { "text/event-stream": {} } }, "404": { "description": "Unknown device" } }
+        "responses": {
+          "200": {
+            "description": "An event stream",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "404": {
+            "description": "Unknown device"
+          }
+        }
       }
     },
     "/api/narrate": {
-      "get": { "summary": "Whether the narrator is configured", "responses": { "200": { "description": "{ enabled, model }" } } },
-      "post": { "summary": "Phrase the owner's note from computed facts (docs/12)", "responses": { "200": { "description": "{ text, model, numbers } or { fallback }" }, "400": { "description": "Invalid input" } } }
+      "get": {
+        "summary": "Whether the narrator is configured",
+        "responses": {
+          "200": {
+            "description": "{ enabled, model }"
+          }
+        }
+      },
+      "post": {
+        "summary": "Phrase the owner's note from computed facts (docs/12)",
+        "responses": {
+          "200": {
+            "description": "{ text, model, numbers } or { fallback }"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{id}/control": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "The paired phone sends a command to the shed screen",
+        "description": "Authenticated with the pairing key. At most 30 commands every 10 seconds per device. The screen acts on each command once, and only within 30 seconds of it being sent. An approve or undo is sealed into the screen's own decision log by the screen, naming the phone's device; the phone only asks.",
+        "security": [
+          {
+            "deviceKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "select",
+                      "camera",
+                      "listen",
+                      "approve",
+                      "undo"
+                    ]
+                  },
+                  "arg": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted; the screen picks it up from its stream or by polling",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "$ref": "#/components/schemas/Control"
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid command",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown device or wrong key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many commands",
+            "headers": {
+              "retry-after": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Commands after a seq, oldest first (the screen's polling fallback)",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "controls": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Control"
+                      }
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

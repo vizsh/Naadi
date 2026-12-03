@@ -48,6 +48,7 @@ const en = {
     hashBad: ' This browser’s SHA-256 disagrees with the page’s; do not trust the check here.',
     broken: (i: number) => `Broken at entry ${i}: it was changed, removed or reordered after it was written.`,
     kept: 'Kept on this device only.', download: 'Download the log', clear: 'Clear the log',
+    by: (name: string, device: string) => `asked from ${name} ${device}, sealed here`,
   },
   panel: {
     nothing: 'nothing to act on', keep: 'Nothing to repair.', keepRun: 'Keep running.',

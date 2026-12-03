@@ -3,7 +3,7 @@
 // the case file's speed control and the what-if scenario the agents plan against.
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { GENESIS, seal, sealRecord } from './ledger';
+import { GENESIS, seal, sealRecord, type Requester } from './ledger';
 import { N_PAST, inr, type Lang } from './model/core';
 import { BASE_SCENARIO, costs, type Scenario } from './model/decide';
 import { getModel } from './model';
@@ -24,6 +24,8 @@ export interface LogEntry {
   at: string; decision: Decision; window: string; expected: string; scenario: Scenario;
   /** the shed kind and machine decided on, and the entry's seal on the chain (see ledger.ts) */
   shed?: string; machine?: string; prev?: string; hash?: string;
+  /** set when the paired phone asked for this decision: sealed with it by this device */
+  by?: Requester;
 }
 
 interface NaadiState {
@@ -49,7 +51,8 @@ interface NaadiState {
   setLang: (l: Lang) => void;
   setIndex: (k: number) => void;
   select: (id: string) => void;
-  decide: (d: Decision) => void;
+  /** `by`: the paired phone that asked, when the request came from there */
+  decide: (d: Decision, by?: Requester) => void;
   setRpm: (r: number) => void;
   setScenario: (s: Partial<Scenario>) => void;
   setUseNote: (v: boolean) => void;
@@ -97,14 +100,14 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   setKitGuide: (kitGuide) => set({ kitGuide }),
   setIndex: (index) => set({ index }),
   select: (selected) => set({ selected }),
-  decide: (decision) => set((st) => {
+  decide: (decision, by) => set((st) => {
     if (decision === st.decision) return {};
     const L = getModel().loom;
     if (!L.rul) return st; // nothing to decide in a healthy fortnight
     const best = costs(L.rul, st.scenario).best;
     const last = st.log[st.log.length - 1];
     // sealed onto the chain: SHA-256 over this entry and the previous seal
-    const entry: LogEntry = seal({ at: new Date().toISOString(), decision, window: best.when, expected: inr(best.E), scenario: st.scenario, shed: st.setup.shed, machine: L.id }, last?.hash ?? GENESIS);
+    const entry: LogEntry = seal({ at: new Date().toISOString(), decision, window: best.when, expected: inr(best.E), scenario: st.scenario, shed: st.setup.shed, machine: L.id, ...(by ? { by } : {}) }, last?.hash ?? GENESIS);
     return { decision, log: [...st.log.slice(-39), entry] };
   }),
   clearLog: () => set({ log: [] }),

@@ -25,6 +25,13 @@ check('a reordered pair breaks it', verify([log[1], log[0], log[2]]).ok === fals
 check('rolling off the oldest keeps it valid', verify(log.slice(1)).ok);
 check('entries from before sealing are counted, not failed', (() => { const v = verify([{ ...raw[0] }, ...log]); return v.ok && v.legacy === 1 && v.sealed === 3; })());
 
+// a decision requested from the paired phone: who asked is sealed with it
+const byPhone = seal({ ...raw[0], at: '2026-11-30T09:03:00.000Z', by: { name: 'Paired phone', device: 'k7m2q9xa' } }, log[2].hash);
+check('a decision from the paired phone verifies on the chain', verify([...log, byPhone]).ok && verify([...log, byPhone]).sealed === 4);
+check('changing who asked breaks the seal', verify([...log, { ...byPhone, by: { name: 'Paired phone', device: 'zzzzzzzz' } }]).brokenAt === 3);
+check('removing who asked breaks the seal', verify([...log, { ...byPhone, by: undefined }]).brokenAt === 3);
+check('entries without `by` seal exactly as before', seal(raw[0], GENESIS).hash === sha256(JSON.stringify([GENESIS, raw[0].at, raw[0].decision, raw[0].window, raw[0].expected, true, true, 'powerloom', 'L03'])));
+
 // repair records: any object, sealed over its canonical JSON
 type Rec = { at: string; found: string; minutes: number; prev?: string; hash?: string };
 const recs: Rec[] = [];
