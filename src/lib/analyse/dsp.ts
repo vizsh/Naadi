@@ -123,6 +123,13 @@ function toGrid(re: Float64Array, im: Float64Array, n: number, sr: number) {
 /** Envelope spectrum of a segment, in dB on the fixed grid: band-pass the high band where
  *  impacts ring the housing, take the Hilbert envelope, and look at its spectrum. */
 export function envelopeSpectrum(x: ArrayLike<number>, start: number, n: number, sr: number, band: [number, number] = [1000, Math.min(0.45 * sr, 12000)]): Float32Array {
+  return envelopeSteps(x, start, n, sr, band).spectrum;
+}
+
+/** The same computation with its steps kept, for the knock-to-hole explainer (docs/23 §5): the
+ *  band-passed signal (the analytic signal's real part), the Hilbert envelope, and the envelope
+ *  spectrum. envelopeSpectrum returns this spectrum, so the steps are the real ones. */
+export function envelopeSteps(x: ArrayLike<number>, start: number, n: number, sr: number, band: [number, number] = [1000, Math.min(0.45 * sr, 12000)]) {
   const re = new Float64Array(n), im = new Float64Array(n);
   let mean = 0;
   for (let i = 0; i < n; i++) mean += x[start + i] ?? 0;
@@ -137,14 +144,16 @@ export function envelopeSpectrum(x: ArrayLike<number>, start: number, n: number,
     im[k] = keep ? 2 * im[k] : 0;
   }
   fft(re, im, true);
+  const banded = Float64Array.from(re);
   // the envelope, de-meaned and Hann-windowed
   const env = new Float64Array(n), ei = new Float64Array(n);
   let em = 0;
   for (let i = 0; i < n; i++) { env[i] = Math.hypot(re[i], im[i]); em += env[i]; }
+  const envelope = Float64Array.from(env);
   em /= n;
   for (let i = 0; i < n; i++) env[i] = (env[i] - em) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)));
   fft(env, ei);
-  return toGrid(env, ei, n, sr);
+  return { banded, envelope, spectrum: toGrid(env, ei, n, sr) };
 }
 
 /** How far a tone stands out of the envelope spectrum at f: the peak within ±1.5% (at least

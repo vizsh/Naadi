@@ -984,3 +984,15 @@ body:has(.landing) .backdrop { display: none; }
 .kit-label strong { white-space: normal; }
 .kit-label.is-not { transform: translate(calc(-100% + 16px), calc(-100% - 14px)); }
 .kit-label.is-not::after { left: calc(100% - 16px); }
+
+/* ------------------------------------------------------------- from a knock to a hole */
+.view-k2h { display: grid; gap: 16px; }
+.k2h-head .sub { max-width: 72ch; }
+.k2h-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.k2h-step { display: grid; gap: 6px; }
+.k2h-n { margin: 0; color: var(--ink-3); font-size: 12px; }
+.k2h-step h2 { margin: 0; }
+.k2h-step .sub { max-width: 70ch; margin: 0; }
+.k2h-fig { margin: 8px 0 4px; max-width: 720px; }
+.k2h-trace, .k2h-card { width: 100%; height: auto; display: block; }
+.k2h-step .btn-quiet { justify-self: start; display: inline-flex; gap: 6px; align-items: center; }

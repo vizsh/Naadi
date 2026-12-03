@@ -45,6 +45,7 @@ export function CaseFile({ id }: { id: string }) {
   const X = { ...X0, loomTitle: Lm.title };
   const Pp = useUi().palette.actions.passport;
   const Kq = useUi().kit.title;
+  const Hw = useUi().how.link;
   if (id !== heroId() || model.quiet) return m ? <OtherMachine id={id} /> : <NotInShed id={id} />;
   const { cost, post, postNoNote, loom } = model;
   const r = loom.rul!, fit = loom.fit!;
@@ -82,6 +83,7 @@ export function CaseFile({ id }: { id: string }) {
           <BearingRegion model={model} severity={at.severity} />
           <h3>{X.hear}</h3>
           <Listen />
+          <p><Link className="link" href="/how">{Hw}<Icon name="right" /></Link></p>
         </div>
         <div className="region fall">
           <div className="region-head">

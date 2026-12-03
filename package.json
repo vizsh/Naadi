@@ -20,6 +20,7 @@
     "test:stethoscope": "tsx scripts/check-stethoscope.ts",
     "test:motion": "tsx scripts/check-motion.ts",
     "test:loom": "tsx scripts/check-loom.ts",
+    "test:how": "tsx scripts/check-how.ts",
     "check:touch": "node scripts/check-touch.mjs",
     "check:i18n": "tsx scripts/check-i18n.ts",
     "check:baseline": "tsx scripts/check-baseline.ts",

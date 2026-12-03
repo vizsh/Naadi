@@ -43,6 +43,14 @@ for (const lang of ['en', 'hi']) {
       await sm.screenshot({ path: `${out}/feat-kampan-sim-${tag}.png` });
       await sm.close();
     }
+    if (want('how')) {
+      const hw = await open(lang, w, '/how');
+      await hw.screenshot({ path: `${out}/feat-how-${tag}.png` });
+      await hw.evaluate(() => { const st = document.querySelectorAll('.k2h-step')[6]; window.scrollTo(0, st.getBoundingClientRect().top + scrollY - 70); });
+      await wait(500);
+      await hw.screenshot({ path: `${out}/feat-how-peak-${tag}.png` });
+      await hw.close();
+    }
     if (want('kit')) {
       const kp = await open(lang, w, '/kit');
       await kp.screenshot({ path: `${out}/feat-kit-${tag}.png`, fullPage: w < 720 });

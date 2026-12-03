@@ -89,26 +89,30 @@ export function synth(kind: SoundKind, dur = 3.2, family: Family = activeFault()
   return x;
 }
 
-let ctx: AudioContext | null = null;
 let playing: AudioBufferSourceNode | null = null;
+let releasePlay: (() => void) | null = null;
 
+/** Play a sound once through the app's one AudioContext (lib/audio/context.ts), after a tap. */
 export async function play(data: Float32Array, onEnd?: () => void, sampleRate = SR) {
-  ctx = ctx ?? new AudioContext();
+  const { audio, hold } = await import('./context');
+  const { ctx, out } = audio();
   if (ctx.state === 'suspended') await ctx.resume();
   stop();
+  releasePlay = hold();
   const buf = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate });
   buf.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
   const src = ctx.createBufferSource();
   const gain = ctx.createGain();
   gain.gain.value = 0.55;
   src.buffer = buf;
-  src.connect(gain).connect(ctx.destination);
-  src.onended = () => { if (playing === src) playing = null; onEnd?.(); };
+  src.connect(gain).connect(out);
+  src.onended = () => { if (playing === src) { playing = null; releasePlay?.(); releasePlay = null; } onEnd?.(); };
   src.start();
   playing = src;
 }
 
 export function stop() {
+  releasePlay?.(); releasePlay = null;
   if (!playing) return;
   const p = playing;
   playing = null;

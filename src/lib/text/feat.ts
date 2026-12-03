@@ -1,6 +1,20 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  how: {
+    title: 'From a knock to a hole', link: 'From a knock to a hole: the signal, step by step',
+    note: 'This page runs NAADI’s own signal processing, the code that reads your recordings on Your data, on a signal synthesised from the model for this shed. The demo shed’s own spectra come from the model directly, not from this signal.',
+    hear: 'Hear this step', step: (k: number) => `Step ${k}`,
+    s1: { t: 'A ball strikes the spall', p: (balls: number, bearing: string) => `Each of the ${balls} balls of the ${bearing} rolls over the damaged patch on the outer race, once per pass. Slowed 40 times.` },
+    s2: { t: 'A stress wave rings the housing', p: (hz: string) => `Each strike rings the cast-iron housing near ${hz} kHz for a millisecond or two, then dies away. One strike, 5 ms.` },
+    s3: { t: 'The sensor twitches', p: (ms: number) => `What the accelerometer on the housing sends: the motor's 100 Hz hum, the shaft, the floor's noise, and the strikes buried in them. ${ms} ms of it.` },
+    s4: { t: 'Band-pass 1 to 12 kHz', p: () => 'Keep only the band where the housing rings. The hum and the shaft are gone; the strikes stand out as bursts.' },
+    s5: { t: 'The Hilbert envelope', p: () => 'Trace the outline of the bursts: one pulse per strike. This is what demodulation means.' },
+    s6: { t: 'Its spectrum', p: (hz: string) => `How often the pulses come: a peak at ${hz} Hz and its harmonics.` },
+    s7: { t: 'The peak meets the physics', p: (bpfo: string, db: string, base: string) => `The bearing's own geometry at this speed says outer-race strikes come at BPFO = ${bpfo} Hz. The peak stands ${db} dB over its floor; on the healthy motor, ${base} dB.` },
+    s8: { t: 'A hole in the card', p: (k: number) => `When the envelope channel stays out of its learned normal, the card is punched. Loom 03's card ${k}, from the model: the envelope hole is the one marked.` },
+    raw: 'raw', band: 'band-passed', env: 'envelope', time: 'time', freq: 'Hz',
+  },
   kit: {
     title: 'Where does the kit go?', guide: 'Where the kit goes',
     kit: 'Clip the kit on the drive-end housing: the cast-iron bell at the pulley end, which holds the bearing. The sensor faces down, into the bearing. Not on the fan cowl at the other end: there it hears the fan, not the bearing.',

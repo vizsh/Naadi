@@ -27,6 +27,7 @@ jobs:
       - run: npm run test:stethoscope
       - run: npm run test:motion
       - run: npm run test:loom
+      - run: npm run test:how
       - run: npm run check:i18n
       - run: npm run build
       # end-to-end: every route on a desktop and a phone, axe ratcheted against e2e/axe-baseline.json

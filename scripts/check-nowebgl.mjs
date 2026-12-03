@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core';
 import { existsSync } from 'node:fs';
 
 const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:3001';
-const ROUTES = ['/', '/floor', '/machine/L03', '/machine/L01', '/agents', '/repair', '/simulate', '/lab', '/analyse', '/cluster', '/rulebook', '/model', '/story', '/kit', '/no-such-page'];
+const ROUTES = ['/', '/floor', '/machine/L03', '/machine/L01', '/agents', '/repair', '/simulate', '/lab', '/analyse', '/cluster', '/rulebook', '/model', '/story', '/kit', '/how', '/no-such-page'];
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium-browser'].filter(Boolean).find((p) => existsSync(p));
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--disable-webgl', '--disable-webgl2', '--disable-3d-apis'] });
 let bad = 0;
