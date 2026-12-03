@@ -10,13 +10,20 @@ export interface Rul {
   /** curvature of ln d per day² when the forecast uses it, else 0 */
   aMed: number;
   q: (p: number) => number; cdf: (t: number) => number;
+  /** only when asked for (rul's `paths` option): the first few simulated futures */
+  paths?: FuturePath[];
 }
+/** One simulated future: d(t) = d·e^{b·t + a·t²} from now, failing (d = 1) at t days. */
+export interface FuturePath { d: number; b: number; a: number; t: number }
+/** A future's degradation index t days from now. */
+export const pathAt = (p: FuturePath, t: number) => p.d * Math.exp(p.b * t + p.a * t * t);
 
 /** Monte Carlo time to failure: d(t) = d_now·e^{b·t + a·t²} reaches 1, with b log-normal around the
  *  fit and, when the forecast found significant curvature, a normal around its estimate (a ≥ 0). */
-export function rul(dNow: number, { bMed, bSigma, aMed = 0, aSd = 0, dSd = 0.015, n = 2000, seed = 7 }: { bMed: number; bSigma: number; aMed?: number; aSd?: number; dSd?: number; n?: number; seed?: number }): Rul {
+export function rul(dNow: number, { bMed, bSigma, aMed = 0, aSd = 0, dSd = 0.015, n = 2000, seed = 7, paths = 0 }: { bMed: number; bSigma: number; aMed?: number; aSd?: number; dSd?: number; n?: number; seed?: number; paths?: number }): Rul {
   const rr = mulberry32(seed);
   const out = new Float64Array(n);
+  const kept: FuturePath[] = [];
   for (let i = 0; i < n; i++) {
     const b = bMed * Math.exp(bSigma * gauss(rr));
     const d = Math.max(0.02, dNow + dSd * gauss(rr));
@@ -24,6 +31,8 @@ export function rul(dNow: number, { bMed, bSigma, aMed = 0, aSd = 0, dSd = 0.015
     // the curvature draw only happens when there is curvature, so plain forecasts are unchanged
     const a = aMed > 0 ? Math.max(0, aMed + aSd * gauss(rr)) : 0;
     out[i] = a > 1e-9 ? (-b + Math.sqrt(b * b + 4 * a * L)) / (2 * a) : L / b;
+    // opt-in: keep the first few draws whole; the draws themselves, and so every percentile, are unchanged
+    if (i < paths) kept.push({ d, b, a, t: out[i] });
   }
   out.sort();
   const q = (p: number) => out[Math.min(n - 1, Math.max(0, Math.floor(p * n)))];
@@ -32,7 +41,9 @@ export function rul(dNow: number, { bMed, bSigma, aMed = 0, aSd = 0, dSd = 0.015
     while (lo < hi) { const mid = (lo + hi) >> 1; if (out[mid] <= t) lo = mid + 1; else hi = mid; }
     return lo / n;
   };
-  return { n, q, cdf, p10: q(0.1), p50: q(0.5), p90: q(0.9), bMed, bSigma, dNow, aMed };
+  const r: Rul = { n, q, cdf, p10: q(0.1), p50: q(0.5), p90: q(0.9), bMed, bSigma, dNow, aMed };
+  if (paths > 0) r.paths = kept;
+  return r;
 }
 
 // ---------------------------------------------------------------- rupees

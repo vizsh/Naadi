@@ -1,6 +1,19 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  loom: {
+    title: 'The week loom', open: 'See the week',
+    sub: (name: string, n: number) => `The next twelve days as cloth: shifts are dense weave, the Sunday off is loose, a scheduled power cut is a gap. Each thread is one of ${n} futures NAADI simulated for ${name}; it knots where that future breaks down. Drag the repair card along the week.`,
+    legend: { work: 'Shift', sunday: 'Sunday off', cut: 'Power cut', thread: 'One simulated future', knot: 'Breaks down' },
+    card: 'Repair', slider: 'When to repair',
+    risk: 'Chance it breaks down first', cost: 'Expected cost', lost: 'Output lost',
+    hours: (h: number) => `${h} h`,
+    sample: (k: number, n: number) => `${k} of these ${n} threads break down before the card`,
+    part: (d: number) => `The part arrives in ${d} days: no repair before then.`,
+    books: (when: string) => `Approve books the agents’ priced window: ${when}. This loom is for comparing; nothing is sent from here.`,
+    live: (when: string, risk: string, cost: string, lost: string) => `Repair ${when}: ${risk} chance it breaks down first, expected ${cost}, ${lost} of output lost`,
+    noForecast: 'Nothing is wearing out, so there are no futures to draw.',
+  },
   kampan: {
     name: 'कंपन', toggle: 'Vibration ×400', tag: 'Motion ×400, slowed ×40: the shape from the fault’s physics, the size from the model’s severity',
     look: { knock: 'The drive-end housing knocks: check the bearing', 'knock-zone': 'The drive-end housing knocks, louder once a turn: check the bearing', orbit: 'The shaft swings in a circle: check the pulley’s balance', rock: 'The coupling rocks end to end: check the alignment', rattle: 'The base rattles on its bolts: check the foot bolts', shiver: 'The housing shivers: check the grease', still: 'Barely moving: inside its normal' },

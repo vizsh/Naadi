@@ -29,6 +29,8 @@ import { Waterfall } from './Waterfall';
 import dynamic from 'next/dynamic';
 
 // Ask NAADI is a closed button until pressed; its sheet and corpus load after the page
+// the week loom: forty futures through the next twelve days, a repair to drag along them
+const WeekLoom = dynamic(() => import('@/components/decide/WeekLoom').then((m) => m.WeekLoom), { ssr: false });
 const AskNaadi = dynamic(() => import('@/components/ask/AskNaadi').then((m) => m.AskNaadi), { ssr: false });
 import { DecisionDock } from '@/components/floor/DecisionDock';
 
@@ -39,7 +41,8 @@ export function CaseFile({ id }: { id: string }) {
   const decision = useNaadi((s) => s.decision);
   const index = useNaadi((s) => s.index);
   const setIndex = useNaadi((s) => s.setIndex);
-  const { cs: C, cx: X } = useUi();
+  const { cs: C, cx: X0, loom: Lm } = useUi();
+  const X = { ...X0, loomTitle: Lm.title };
   const Pp = useUi().palette.actions.passport;
   if (id !== heroId() || model.quiet) return m ? <OtherMachine id={id} /> : <NotInShed id={id} />;
   const { cost, post, postNoNote, loom } = model;
@@ -158,6 +161,10 @@ export function CaseFile({ id }: { id: string }) {
           <p className="fine">{activeKit().price
             ? X.kit(activeOrders().note, inr(activeKit().price), inr(cost.saving), (cost.saving / activeKit().price).toFixed(1))
             : X.phone(activeOrders().note)}</p>
+        </div>
+        <div className="region loom-region">
+          <h2>{X.loomTitle}</h2>
+          <Boundary name="Week loom"><WeekLoom /></Boundary>
         </div>
         <div className="region trace">
           <div className="region-head"><div>

@@ -169,7 +169,7 @@ export function fitStart(cards: Card[], onset: number): number | null {
 
 export interface Forecast { start: number; fit: Growth; rul: Rul; /** the curvature fit, when it was significant and used */ curve: Curve | null }
 /** Growth fit from the wear regime, then Monte Carlo time to failure from the last scored card. */
-export function forecast(cards: Card[], ph: PageHinkley, { n = 2000, seed = 7, prior = FORECAST.prior, curvature = true } = {}): Forecast | null {
+export function forecast(cards: Card[], ph: PageHinkley, { n = 2000, seed = 7, prior = FORECAST.prior, curvature = true, paths = 0 } = {}): Forecast | null {
   const start = fitStart(cards, ph.onset);
   if (start === null) return null;
   const scored = cards.filter((c) => !c.off);
@@ -181,10 +181,10 @@ export function forecast(cards: Card[], ph: PageHinkley, { n = 2000, seed = 7, p
   const inFit = scored.filter((c) => c.k >= start).length;
   const cv = curvature && inFit >= FORECAST.curveMin ? fitCurve(cards, start) : null;
   if (cv && cv.a > 0 && cv.z > FORECAST.curveZ && cv.b > 0.02) {
-    const r = rul(dNow, { bMed: cv.b, bSigma: Math.hypot((FORECAST.seInflate * cv.seB) / cv.b, prior), aMed: cv.a, aSd: FORECAST.seInflate * cv.seA, n, seed });
+    const r = rul(dNow, { bMed: cv.b, bSigma: Math.hypot((FORECAST.seInflate * cv.seB) / cv.b, prior), aMed: cv.a, aSd: FORECAST.seInflate * cv.seA, n, seed, paths });
     return { start, fit, rul: r, curve: cv };
   }
-  const r = rul(dNow, { bMed: fit.b, bSigma: Math.hypot((FORECAST.seInflate * fit.se) / fit.b, prior), n, seed });
+  const r = rul(dNow, { bMed: fit.b, bSigma: Math.hypot((FORECAST.seInflate * fit.se) / fit.b, prior), n, seed, paths });
   return { start, fit, rul: r, curve: null };
 }
 

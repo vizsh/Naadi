@@ -12,6 +12,11 @@ import { DecisionActions } from '@/components/decide/DecisionActions';
 import { Count } from '@/components/shell/Count';
 import { useUi } from '@/lib/ui-text';
 import { activeFault, activeShed, heroId, heroName } from '@/lib/model/setup';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import { Boundary } from '@/components/shell/Boundary';
+
+const WeekLoomLazy = dynamic(() => import('@/components/decide/WeekLoom').then((m) => m.WeekLoom), { ssr: false });
 
 export function DecisionPanel({ model }: { model: NaadiModel }) {
   const index = useNaadi((s) => s.index);
@@ -65,6 +70,7 @@ export function DecisionPanel({ model }: { model: NaadiModel }) {
       </p>
       <CostWindows cost={cost} compact />
       <DecisionActions cost={cost} />
+      <WeekDisclosure />
 
       <h2 className="h-gap">{t('h.why')}</h2>
       <Posterior rows={model.post} limit={3} />
@@ -73,5 +79,18 @@ export function DecisionPanel({ model }: { model: NaadiModel }) {
 
       {watch}
     </aside>
+  );
+}
+
+/** The week loom under the decision, closed by default: the decision stays one look; the week is
+ *  there for whoever wants to compare. It loads only when opened. */
+function WeekDisclosure() {
+  const T = useUi().loom;
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="loom-details" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>{T.open}</summary>
+      {open && <Boundary name="Week loom"><WeekLoomLazy compact /></Boundary>}
+    </details>
   );
 }

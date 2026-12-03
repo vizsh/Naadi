@@ -43,6 +43,23 @@ for (const lang of ['en', 'hi']) {
       await sm.screenshot({ path: `${out}/feat-kampan-sim-${tag}.png` });
       await sm.close();
     }
+    if (want('loom')) {
+      // the week loom: on the case file with the card dragged to Sunday (some futures knot first),
+      // and under the floor's decision
+      const c = await open(lang, w, '/machine/L03');
+      await c.evaluate(() => { const l = document.querySelector('.loom-region'); window.scrollTo(0, l.getBoundingClientRect().top + scrollY - 70); });
+      await wait(1200);
+      await c.evaluate(() => document.querySelector('.loom-card').focus());
+      for (let i = 0; i < 3; i++) await c.keyboard.down('Shift'), await c.keyboard.press('ArrowRight'), await c.keyboard.up('Shift');
+      await wait(400);
+      await c.screenshot({ path: `${out}/feat-loom-${tag}.png` });
+      await c.close();
+      const f = await open(lang, w, '/floor');
+      await f.evaluate(() => { const d = document.querySelector('.loom-details'); d.open = true; d.dispatchEvent(new Event('toggle')); window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 260); });
+      await wait(1500);
+      await f.screenshot({ path: `${out}/feat-loom-floor-${tag}.png` });
+      await f.close();
+    }
     if (!want('core')) { console.log('shot', tag); continue; }
     // the floor: the shed first on a desktop
     let p = await open(lang, w, '/floor');
