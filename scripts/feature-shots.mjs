@@ -21,9 +21,29 @@ async function open(lang, w, path) {
   return page;
 }
 
+const ONLY = process.env.FEAT ? process.env.FEAT.split(',') : null;
+const want = (f) => !ONLY || ONLY.includes(f);
 for (const lang of ['en', 'hi']) {
   for (const w of [1440, 375]) {
     const tag = `${lang}-${w}`;
+    if (want('kampan')) {
+      // कंपन: the inspected hero motor with its vibration on, and the simulator's sketch
+      const k = await open(lang, w, '/floor');
+      if (w < 720) await k.evaluate(() => { const s = document.querySelector('.shed-wrap .shed'); window.scrollBy(0, s.getBoundingClientRect().top - 70); });
+      await k.evaluate(() => [...document.querySelectorAll('.shed-ui button')].find((b) => b.getAttribute('aria-pressed') !== null && b.querySelector('use[href="#i-eye"], svg') && /Inspect|निरीक्षण|motor/i.test(b.textContent))?.click());
+      await wait(2500);
+      await k.evaluate(() => document.querySelector('[data-tour="kampan"]').click());
+      await wait(1500);
+      await k.screenshot({ path: `${out}/feat-kampan-${tag}.png` });
+      await k.close();
+      const sm = await open(lang, w, '/simulate');
+      await sm.evaluate(() => [...document.querySelectorAll('.sim-faults button')].find((b) => /LSN-01/.test(b.textContent))?.click());
+      await sm.evaluate(() => { const m = document.querySelector('.sim-motion'); window.scrollTo(0, m.getBoundingClientRect().top + scrollY - 90); });
+      await wait(900);
+      await sm.screenshot({ path: `${out}/feat-kampan-sim-${tag}.png` });
+      await sm.close();
+    }
+    if (!want('core')) { console.log('shot', tag); continue; }
     // the floor: the shed first on a desktop
     let p = await open(lang, w, '/floor');
     await p.screenshot({ path: `${out}/feat-floor-${tag}.png` });

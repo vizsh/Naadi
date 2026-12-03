@@ -11,7 +11,8 @@ import type { ShedEngine } from '@/lib/twin/engine';
 import type { Machine } from '@/lib/model/shed';
 import { NOTE_K, workerNote } from '@/lib/model/decide';
 import { severityAt } from '@/lib/model/replay';
-import { activeFault, activeSetup, heroId, type Family } from '@/lib/model/setup';
+import { heroId } from '@/lib/model/setup';
+import { familyOf } from '@/lib/twin/family';
 import { ShedSound } from '@/lib/audio/shed-sound';
 import { faultRate } from '@/lib/audio/synth';
 import { trueRpm } from '@/lib/model/physics';
@@ -20,12 +21,7 @@ import { lowEnd } from '@/lib/device';
 import { useNaadi } from '@/lib/store';
 import { useUi } from '@/lib/ui-text';
 
-/** The other machines' faults, by the rule their profile cites, as the sound they make. */
-const RULE_FAMILY: Record<string, Family> = { 'PMP-CAV-01': 'broadband', 'BLT-02': 'shaft1', 'MTR-RB-01': 'shaft2' };
-export function familyOf(m: Machine): Family | null {
-  if (m.id === heroId()) return activeSetup().fault === 'none' ? null : activeFault().family;
-  return m.prof ? RULE_FAMILY[m.prof.rule] ?? null : null;
-}
+export { familyOf };
 
 const DWELL = 400; // ms the chest-piece must hold still to rest on a machine
 const NEAR = 70; // px from the drive-end bearing that counts as on it

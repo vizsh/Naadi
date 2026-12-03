@@ -14,7 +14,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { N_PAST, mulberry32, type State } from '@/lib/model/core';
 import { defectFactors, trueRpm } from '@/lib/model/physics';
 import { offReason, type Machine } from '@/lib/model/shed';
-import { activeBearing, activeFault, activeShed, heroId } from '@/lib/model/setup';
+import { activeBearing, activeFault, activeShed, heroId, type Family } from '@/lib/model/setup';
+import { motionAt } from './motion';
 
 const PAPER = 0xf3f4ef;
 const COL = {
@@ -64,6 +65,10 @@ interface MotorRig {
   frame: THREE.Mesh[];
   len: number;
   r: number;
+  /** the shaft's stub at the drive end, and (for कंपन) the motor's resting place and its ghost */
+  shaft: THREE.Object3D;
+  groupHome?: THREE.Vector3;
+  ghost?: THREE.Group;
 }
 interface LoomAnim {
   phase: number; rate: number;
@@ -96,6 +101,9 @@ export class ShedEngine {
   private inspecting: string | null = null;
   private exploded = 0; // 0..1
   private explodeTarget = 0;
+  // कंपन (docs/23 §3): the inspected motor's vibration, slowed and enlarged, and its display clock
+  private motion: { family: Family | null; sev: number } | null = null;
+  private motionT = 0;
   private fly: { t0: number; dur: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3 } | null = null;
   private running = false;
   private lastW = 0;
@@ -248,7 +256,8 @@ export class ShedEngine {
   /** X-ray a machine's motor and reveal its drive-end bearing; null returns to the shed. */
   inspect(id: string | null) {
     const prev = this.inspecting ? this.rigs.get(this.inspecting) : null;
-    if (prev?.motor) this.setXray(prev.motor, false);
+    if (prev?.motor) { this.setXray(prev.motor, false); if (prev.motor.ghost) prev.motor.ghost.visible = false; this.restMotor(prev.motor); }
+    this.motion = null;
     this.explodeTarget = 0;
     this.inspecting = null;
     if (!id) { this.paint(); return false; }
@@ -264,6 +273,45 @@ export class ShedEngine {
     return true;
   }
   explode(on: boolean) { if (this.inspecting) this.explodeTarget = on ? 1 : 0; }
+  /** कंपन: play the inspected motor's vibration for a fault family at a severity (0–1); null stops it. */
+  setMotion(m: { family: Family | null; sev: number } | null) {
+    this.motion = m;
+    const rig = this.inspecting ? this.rigs.get(this.inspecting) : null;
+    if (rig?.motor) {
+      const mo = rig.motor;
+      if (m && !mo.ghost) mo.ghost = this.ghostOf(mo);
+      if (mo.ghost) mo.ghost.visible = !!m;
+      if (!m) this.restMotor(mo);
+    }
+  }
+  /** A faint ink outline of the motor at rest, left in place while the motor moves. */
+  private ghostOf(mo: MotorRig) {
+    const ghost = new THREE.Group();
+    const mat = new THREE.LineBasicMaterial({ color: COL.ink, transparent: true, opacity: 0.28, depthTest: false });
+    mo.group.updateMatrixWorld(true);
+    const inv = mo.group.matrixWorld.clone().invert();
+    const take = (o: THREE.Object3D) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry || m.userData.noEdges) return;
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), mat);
+      e.matrixAutoUpdate = false;
+      e.matrix.copy(inv).multiply(m.matrixWorld);
+      e.renderOrder = 3;
+      ghost.add(e);
+    };
+    for (const m of [...mo.frame, mo.bell, mo.cowl, mo.box]) take(m);
+    take(mo.shaft);
+    ghost.position.copy(mo.group.position);
+    ghost.quaternion.copy(mo.group.quaternion);
+    ghost.scale.copy(mo.group.scale);
+    ghost.visible = false;
+    mo.group.parent?.add(ghost);
+    return ghost;
+  }
+  private restMotor(mo: MotorRig) {
+    if (mo.groupHome) mo.group.position.copy(mo.groupHome);
+    mo.shaft.position.copy(mo.home.get(mo.shaft)!);
+  }
   get isInspecting() { return this.inspecting; }
   canInspect(id: string) { return !!this.rigs.get(id)?.motor; }
   /** Screen positions of the motor's parts while inspecting, for HTML leader labels. */
@@ -934,7 +982,8 @@ export class ShedEngine {
     const home = new Map<THREE.Object3D, THREE.Vector3>();
     for (const o of [bell, cowl, box, bearing]) home.set(o, o.position.clone());
     const frame = merged.filter((m) => m.material !== plate.material);
-    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led, frame, len, r };
+    home.set(shaft, shaft.position.clone());
+    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led, frame, len, r, shaft };
   }
 
   /** The motor nameplate, drawn once per shed: maker line, rating, speed and the drive-end bearing. */
@@ -1646,6 +1695,17 @@ export class ShedEngine {
           [m.cowl, new THREE.Vector3(0.2, 0, 0)], [m.box, new THREE.Vector3(0, 0.14, 0)],
         ];
         for (const [o, d] of off) o.position.copy(m.home.get(o)!).addScaledVector(d, this.exploded);
+        // कंपन: the fault's motion on top, in the motor's own axes; reduced motion shows a still
+        // diagram in the page instead (the motor stays at rest here)
+        if (this.motion && !this.opts.reducedMotion) {
+          this.motionT += dt;
+          if (!m.groupHome) m.groupHome = m.group.position.clone();
+          const p = motionAt(this.motion.family, this.motionT, this.motion.sev, this.shaftHz * 60, defectFactors());
+          m.bell.position.x += p.bell[0]; m.bell.position.y += p.bell[1]; m.bell.position.z += p.bell[2];
+          m.bearing.position.x += p.bell[0]; m.bearing.position.y += p.bell[1]; m.bearing.position.z += p.bell[2];
+          m.shaft.position.copy(m.home.get(m.shaft)!).add(new THREE.Vector3(...p.shaft));
+          m.group.position.copy(m.groupHome).add(new THREE.Vector3(...p.body).applyQuaternion(m.group.quaternion));
+        }
       }
     }
     if (this.fly) {

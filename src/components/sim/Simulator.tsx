@@ -13,6 +13,7 @@ import { useReducedMotion } from '@/lib/hooks';
 import { Spectrum } from '@/components/case/Spectrum';
 import { Icon } from '@/components/shell/Icons';
 import { Boundary } from '@/components/shell/Boundary';
+import { MotionSketch } from '@/components/twin/MotionSketch';
 import type { SimBearing } from '@/lib/sim/bearing';
 import { useUi } from '@/lib/ui-text';
 
@@ -138,6 +139,11 @@ export function Simulator() {
         </div></div>
         <Boundary name="Simulator spectrum"><Spectrum spec={spec} rpm={rpm} callout={top.db >= 3} /></Boundary>
         <p className="fine">{S.synthetic} <Link className="link" href="/machine/L03">{S.caseFile}<Icon name="right" /></Link></p>
+      </div>
+      {/* कंपन: the injected fault's movement, at this severity and speed (docs/23 §3) */}
+      <div className="region sim-motion" data-tour="sim-kampan">
+        <h2><span lang="hi">{U.kampan.name}</span> · {U.kampan.sim}</h2>
+        <MotionSketch family={fault.family} sev={s} rpm={rpm} still={reduced} />
       </div>
     </section>
   );

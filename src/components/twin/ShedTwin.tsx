@@ -12,11 +12,17 @@ import { lowEnd } from '@/lib/device';
 import { useUi } from '@/lib/ui-text';
 import { activeShed } from '@/lib/model/setup';
 import { useNaadi } from '@/lib/store';
+import { familyOf } from '@/lib/twin/family';
+import { motionKind, motionRate, SLOW } from '@/lib/twin/motion';
+import { severityAt } from '@/lib/model/replay';
+import { defectFactors } from '@/lib/model/physics';
 import dynamic from 'next/dynamic';
 import { Boundary } from '@/components/shell/Boundary';
 
 // the stethoscope and its sound code load only when Listen is pressed
 const Stethoscope = dynamic(() => import('./Stethoscope').then((m) => m.Stethoscope), { ssr: false });
+// कंपन's still diagram, only for reduced motion
+const MotionSketch = dynamic(() => import('./MotionSketch').then((m) => m.MotionSketch), { ssr: false });
 
 interface Props {
   machines: Machine[];
@@ -128,12 +134,25 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   }, [inspecting]);
 
   const machine = machines.find((m) => m.id === selected);
+  // कंपन: the inspected motor's fault, moving as its physics says, as large as its severity now
+  const Ka = useUi().kampan;
+  const [kampan, setKampan] = useState(false);
+  const im = inspecting ? machines.find((m) => m.id === inspecting) : null;
+  const kFam = im ? familyOf(im) : null;
+  const kSev = im ? severityAt(im, Math.min(index, im.cards.length - 1)) : 0;
+  const kKind = motionKind(kFam);
+  const kRate = motionRate(kKind, shaftHz * 60, defectFactors());
+  useEffect(() => {
+    if (status !== 'ready') return;
+    engine.current?.setMotion(kampan && inspecting ? { family: kFam, sev: kSev } : null);
+  }, [kampan, inspecting, kFam, kSev, status]);
   const canInspect = !!machine;
   const toggleInspect = () => {
     const e = engine.current;
     if (!e) return;
     if (inspecting) { e.inspect(null); setInspecting(null); setExploded(false); return; }
-    if (e.inspect(selected)) setInspecting(selected);
+    // the record drawer would cover the motor: inspecting closes it
+    if (e.inspect(selected)) { setInspecting(selected); useNaadi.getState().setDrawer('closed'); }
   };
   const toggleExplode = () => { engine.current?.explode(!exploded); setExploded(!exploded); };
   const goCam = (v: CameraView) => { engine.current?.view(v); setCam(v); setInspecting(null); setExploded(false); };
@@ -175,8 +194,19 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           <button type="button" aria-pressed={exploded} disabled={!inspecting} onClick={toggleExplode}>
             <Icon name="explode" /> Explode
           </button>
+          <button type="button" data-tour="kampan" aria-pressed={kampan && !!inspecting} disabled={!inspecting} onClick={() => setKampan(!kampan)}>
+            <span lang="hi">{Ka.name}</span> · {Ka.toggle}
+          </button>
         </div>
       </div>
+      {kampan && inspecting && (
+        <div className="kampan-note" role="status">
+          <b>{Ka.look[kKind]}</b>
+          {kRate !== null && kSev > 0 && <span>{Ka.rate(kRate.toFixed(2), (kRate * SLOW).toFixed(1))}</span>}
+          <span className="msketch-tag">{reduced ? Ka.still : Ka.tag}</span>
+          {reduced && <MotionSketch family={kFam} sev={kSev} rpm={shaftHz * 60} still />}
+        </div>
+      )}
       <p className="shed-hint">{inspecting ? 'Balls orbit at the cage frequency, slowed 40×. The spall flashes on every pass.'
         : mode === 'vibration' ? 'Ripples and shake grow with how often each machine’s velocity channel left normal in its last 12 cards. Read from the cards, not a measured mm/s.'
         : mode === 'heat' ? 'Heat lines rise with how often each motor’s temperature channel left normal in its last 12 cards. Read from the cards, not a measured °C.'

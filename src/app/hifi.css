@@ -936,3 +936,19 @@ body:has(.landing) .backdrop { display: none; }
   .stetho-panel { bottom: calc(var(--scrub-h, 66px) + 66px); }
 }
 .search-btn kbd { white-space: nowrap; }
+
+/* ------------------------------------------------------------- कंपन: the vibration, slowed and enlarged */
+.kampan-note { position: absolute; left: 14px; bottom: 84px; z-index: 7; width: min(380px, calc(100% - 28px)); display: grid; gap: 4px; padding: 10px 12px; font-size: 13.5px; background: var(--paper-hi); box-shadow: 0 0 0 1px var(--grid-line); border-radius: 2px; }
+@media (min-width: 1100px) { .kampan-note { bottom: calc(var(--scrub-h, 66px) + 66px); } }
+@media (max-width: 720px) { .kampan-note { position: static; width: auto; margin: 8px 0 0; order: 2; } }
+.msketch-tag { font-size: 12px; color: var(--ink-3); }
+.msketch { margin: 0; display: grid; gap: 8px; }
+.msketch svg { width: 100%; max-width: 560px; height: auto; }
+.msketch figcaption { display: grid; gap: 3px; font-size: 13.5px; }
+.kampan-note .msketch svg { max-width: 340px; }
+.sim-motion h2 { display: flex; gap: 6px; align-items: baseline; }
+@media (min-width: 900px) { .sim-motion .msketch { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: center; gap: 24px; } }
+
+/* Devanagari's vowel signs sit above the headline: a one-line label that hides its overflow needs
+   a taller line box, or "शेड" loses its े and reads "शड" */
+:is(:lang(hi), :lang(mr)) :is(.mnav span, .setup-summary, .drawer-sum, .stetho-list button, .cl-main span) { line-height: 1.7; }

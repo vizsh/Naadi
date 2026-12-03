@@ -1,6 +1,13 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  kampan: {
+    name: 'कंपन', toggle: 'Vibration ×400', tag: 'Motion ×400, slowed ×40: the shape from the fault’s physics, the size from the model’s severity',
+    look: { knock: 'The drive-end housing knocks: check the bearing', 'knock-zone': 'The drive-end housing knocks, louder once a turn: check the bearing', orbit: 'The shaft swings in a circle: check the pulley’s balance', rock: 'The coupling rocks end to end: check the alignment', rattle: 'The base rattles on its bolts: check the foot bolts', shiver: 'The housing shivers: check the grease', still: 'Barely moving: inside its normal' },
+    rate: (screen: string, real: string) => `${screen} a second on screen (${real} Hz in the machine, ÷ 40)`,
+    still: 'A still diagram (reduced motion): arrows show which way and how far each part moves.',
+    sim: 'How it moves',
+  },
   passport: {
     title: 'Machine passport', print: 'Print', back: 'Back to the case file',
     place: 'Shed', motor: 'Motor', de: 'Drive-end bearing', nde: 'Non-drive-end bearing', bpfo: 'Outer-race tone at this speed',
