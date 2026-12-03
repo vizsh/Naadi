@@ -47,6 +47,7 @@ export function LiveLab() {
   const last = snap.cards[snap.cards.length - 1];
   const state = snap.phase !== 'watching' ? null : last?.state ?? 'normal';
   const L = useUi().lab;
+  const Kq = useUi().kit.title;
   // each card the Lab punches is a punch in the sound layer (if it is on)
   const nCards = snap.cards.length;
   useEffect(() => { if (nCards) window.dispatchEvent(new Event('naadi:punch')); }, [nCards]);
@@ -59,7 +60,7 @@ export function LiveLab() {
       <div className="region lab-head">
         <div>
           <h1 id="lab-title">{L.title}</h1>
-          <p className="sub">{L.sub}</p>
+          <p className="sub">{L.sub} <Link className="link" href="/kit">{Kq}</Link></p>
         </div>
         <div className="lab-controls">
           <div className="actions">

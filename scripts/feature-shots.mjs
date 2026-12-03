@@ -43,6 +43,16 @@ for (const lang of ['en', 'hi']) {
       await sm.screenshot({ path: `${out}/feat-kampan-sim-${tag}.png` });
       await sm.close();
     }
+    if (want('kit')) {
+      const kp = await open(lang, w, '/kit');
+      await kp.screenshot({ path: `${out}/feat-kit-${tag}.png`, fullPage: w < 720 });
+      await kp.evaluate(() => [...document.querySelectorAll('.kit-head button')].pop().click());
+      await wait(9000);
+      if (w < 720) await kp.evaluate(() => { const s = document.querySelector('.shed-wrap .shed'); window.scrollBy(0, s.getBoundingClientRect().top - 70); });
+      await wait(800);
+      await kp.screenshot({ path: `${out}/feat-kit-shed-${tag}.png` });
+      await kp.close();
+    }
     if (want('loom')) {
       // the week loom: on the case file with the card dragged to Sunday (some futures knot first),
       // and under the floor's decision

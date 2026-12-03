@@ -9,7 +9,6 @@ const FILE = 'e2e/axe-baseline.json';
 const base: Record<string, number> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {};
 const seen: Record<string, number> = {};
 
-test.describe.configure({ mode: 'serial' });
 for (const route of ROUTES) {
   test(`axe ${route}`, async ({ page }, info) => {
     await page.goto(route, { waitUntil: 'load' });

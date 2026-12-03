@@ -71,9 +71,11 @@ export function Header() {
   useEffect(() => { tabs.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [path]);
   return (
     <header className="bar" lang={lang}>
-      <Link className="brand" href="/" aria-label="NAADI, overview">
+      {/* the visible words are the link's name (WCAG 2.5.3); where it goes follows for screen readers */}
+      <Link className="brand" href="/">
         <span className="brand-deva" lang="hi">नाडी</span>
         <span className="brand-latn">NAADI</span>
+        <span className="sr-only">, {t('nav.home')}</span>
       </Link>
       <div className="site">
         <strong>{shed.place}</strong>

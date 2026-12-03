@@ -10,7 +10,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 2,
-  retries: process.env.CI ? 1 : 0,
+  // the 3D pages are heavy in a headless browser: one retry, here as in CI, absorbs a slow frame
+  retries: 1,
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:3001',

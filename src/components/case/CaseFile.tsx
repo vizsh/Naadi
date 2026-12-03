@@ -44,6 +44,7 @@ export function CaseFile({ id }: { id: string }) {
   const { cs: C, cx: X0, loom: Lm } = useUi();
   const X = { ...X0, loomTitle: Lm.title };
   const Pp = useUi().palette.actions.passport;
+  const Kq = useUi().kit.title;
   if (id !== heroId() || model.quiet) return m ? <OtherMachine id={id} /> : <NotInShed id={id} />;
   const { cost, post, postNoNote, loom } = model;
   const r = loom.rul!, fit = loom.fit!;
@@ -67,7 +68,7 @@ export function CaseFile({ id }: { id: string }) {
             <span>{X.status(`${post[0].name}, ${(post[0].p * 100).toFixed(1)}%`, pct(r.cdf(7)), inr(cost.saving))}</span>
           </p>
         </div>
-        <div className="case-actions"><DecisionActions cost={cost} showFine={false} /><Link className="link" href="/repair">{C.walk}<Icon name="right" /></Link><Link className="link" href={`/machine/${id}/passport`}>{Pp}<Icon name="right" /></Link></div>
+        <div className="case-actions"><DecisionActions cost={cost} showFine={false} /><Link className="link" href="/repair">{C.walk}<Icon name="right" /></Link><Link className="link" href={`/machine/${id}/passport`}>{Pp}<Icon name="right" /></Link><Link className="link" href="/kit">{Kq}<Icon name="right" /></Link></div>
       </div>
       <div className="region case-replay" aria-label={X.replayAria}>
         <ScrubBar machines={[loom]} index={index} onIndex={setIndex} inline />

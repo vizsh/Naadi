@@ -62,6 +62,9 @@ interface NaadiState {
   /** the quiet sound layer: card punch, relay on approve, the power-cut dip (off unless chosen) */
   soundOn: boolean;
   setSoundOn: (v: boolean) => void;
+  /** open the floor on the hero's motor with the kit placement guide on (from /kit; not kept) */
+  kitGuide: boolean;
+  setKitGuide: (v: boolean) => void;
 }
 export type Drawer = 'closed' | 'half' | 'full';
 
@@ -90,6 +93,8 @@ export const useNaadi = create<NaadiState>()(persist((set) => ({
   setListening: (listening) => set({ listening }),
   soundOn: false,
   setSoundOn: (soundOn) => set({ soundOn }),
+  kitGuide: false,
+  setKitGuide: (kitGuide) => set({ kitGuide }),
   setIndex: (index) => set({ index }),
   select: (selected) => set({ selected }),
   decide: (decision) => set((st) => {

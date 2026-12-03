@@ -1,6 +1,15 @@
 // The features built from docs/23: the record drawer, the stethoscope, the sound layer, the
 // command palette and the machine passport. Hindi and Marathi are in ./feat.hi.ts and ./feat.mr.ts.
 const en = {
+  kit: {
+    title: 'Where does the kit go?', guide: 'Where the kit goes',
+    kit: 'Clip the kit on the drive-end housing: the cast-iron bell at the pulley end, which holds the bearing. The sensor faces down, into the bearing. Not on the fan cowl at the other end: there it hears the fan, not the bearing.',
+    phone: 'With a phone only, lay the phone flat on the drive-end housing and hold it with a rubber band, its microphone towards the bearing. Not on the fan cowl at the other end: there it hears the fan, not the bearing.',
+    here: 'Clip the kit here', herePhone: 'Rest the phone here', not: 'Not here: the fan hides the bearing',
+    ar: 'View in your space (AR)', arNote: 'Opens the motor at real size in Google’s AR viewer, on Android. The first time it needs a connection.',
+    see3d: 'See it on the motor in 3D', diagram: 'The motor from the side: the kit on the drive-end housing, the arrow into the bearing, the cross on the fan cowl',
+    pulley: 'pulley end', fan: 'fan end',
+  },
   loom: {
     title: 'The week loom', open: 'See the week',
     sub: (name: string, n: number) => `The next twelve days as cloth: shifts are dense weave, the Sunday off is loose, a scheduled power cut is a gap. Each thread is one of ${n} futures NAADI simulated for ${name}; it knots where that future breaks down. Drag the repair card along the week.`,

@@ -69,6 +69,9 @@ interface MotorRig {
   shaft: THREE.Object3D;
   groupHome?: THREE.Vector3;
   ghost?: THREE.Group;
+  /** the clip-on kit on the drive-end bell, and (for the placement guide) its markers */
+  kit: THREE.Object3D;
+  guide?: THREE.Group;
 }
 interface LoomAnim {
   phase: number; rate: number;
@@ -257,6 +260,7 @@ export class ShedEngine {
   inspect(id: string | null) {
     const prev = this.inspecting ? this.rigs.get(this.inspecting) : null;
     if (prev?.motor) { this.setXray(prev.motor, false); if (prev.motor.ghost) prev.motor.ghost.visible = false; this.restMotor(prev.motor); }
+    if (prev?.motor?.guide) { prev.motor.group.remove(prev.motor.guide); prev.motor.guide = undefined; prev.motor.kit.visible = true; prev.motor.kit.position.copy(prev.motor.home.get(prev.motor.kit)!); }
     this.motion = null;
     this.explodeTarget = 0;
     this.inspecting = null;
@@ -283,6 +287,59 @@ export class ShedEngine {
       if (mo.ghost) mo.ghost.visible = !!m;
       if (!m) this.restMotor(mo);
     }
+  }
+  // ---- where the kit goes (docs/23 §4): markers on the inspected motor, and the kit snapping on
+  private guideAt = 0;
+  /** Show where the clip-on kit (or, phone only, the phone) goes on the inspected motor; null hides it. */
+  showKitGuide(variant: 'kit' | 'phone' | null) {
+    const rig = this.inspecting ? this.rigs.get(this.inspecting) : null;
+    const mo = rig?.motor;
+    if (!mo) return false;
+    if (mo.guide) { mo.group.remove(mo.guide); mo.guide.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); }); mo.guide = undefined; }
+    mo.kit.visible = true;
+    mo.kit.position.copy(mo.home.get(mo.kit)!);
+    if (!variant) return true;
+    const g = new THREE.Group();
+    const ink = new THREE.MeshBasicMaterial({ color: COL.ink });
+    const act = new THREE.MeshBasicMaterial({ color: COL.act });
+    const bellX = -mo.len / 2 - 0.02, axisY = mo.r + 0.05, top = axisY + mo.r * 0.86;
+    if (variant === 'phone') {
+      // phone only: the phone itself lies on the bell, held with a band, its microphone to the bearing
+      mo.kit.visible = false;
+      const phone = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.009, 0.15), new THREE.MeshStandardMaterial({ color: 0x2a3034, roughness: 0.3 }));
+      phone.position.set(bellX, top + 0.006, 0);
+      g.add(phone);
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(variant === 'kit' ? 0.07 : 0.1, 0.0035, 8, 64), ink);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(bellX, top + 0.045, 0);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.045, 20), ink);
+    cone.rotation.x = Math.PI;
+    cone.position.set(bellX, top + 0.13, 0);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08, 10), ink);
+    stem.position.set(bellX, top + 0.19, 0);
+    g.add(ring, cone, stem);
+    // not here: a cross on the fan cowl's end, where a sensor hears the fan, not the bearing
+    const endX = mo.len / 2 + 0.1 + 0.006;
+    for (const a of [Math.PI / 4, -Math.PI / 4]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.15, 0.02), act);
+      bar.position.set(endX, axisY, 0);
+      bar.rotation.x = a;
+      g.add(bar);
+    }
+    g.userData.kitAt = new THREE.Vector3(bellX, top + 0.05, 0);
+    g.userData.cowlAt = new THREE.Vector3(endX, axisY + 0.08, 0);
+    mo.group.add(g);
+    mo.guide = g;
+    this.guideAt = performance.now();
+    return true;
+  }
+  /** The guide's two places on the screen, for the page to label in the owner's language. */
+  guidePoints() {
+    const mo = this.inspecting ? this.rigs.get(this.inspecting)?.motor : null;
+    if (!mo?.guide) return null;
+    const p = (v: THREE.Vector3) => this.toScreen(mo.group.localToWorld(v.clone()).toArray() as [number, number, number]);
+    return { kit: p(mo.guide.userData.kitAt), cowl: p(mo.guide.userData.cowlAt) };
   }
   /** A faint ink outline of the motor at rest, left in place while the motor moves. */
   private ghostOf(mo: MotorRig) {
@@ -983,7 +1040,8 @@ export class ShedEngine {
     for (const o of [bell, cowl, box, bearing]) home.set(o, o.position.clone());
     const frame = merged.filter((m) => m.material !== plate.material);
     home.set(shaft, shaft.position.clone());
-    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led, frame, len, r, shaft };
+    home.set(kit, kit.position.clone());
+    return { group: g, meshes, bell, cowl, box, bearing, balls, spall, home, deLocal: bearing.position.clone(), led, frame, len, r, shaft, kit };
   }
 
   /** The motor nameplate, drawn once per shed: maker line, rating, speed and the drive-end bearing. */
@@ -1695,6 +1753,10 @@ export class ShedEngine {
           [m.cowl, new THREE.Vector3(0.2, 0, 0)], [m.box, new THREE.Vector3(0, 0.14, 0)],
         ];
         for (const [o, d] of off) o.position.copy(m.home.get(o)!).addScaledVector(d, this.exploded);
+        if (m.guide && m.kit.visible) {
+          const k = this.opts.reducedMotion ? 1 : Math.min(1, Math.floor(((performance.now() - this.guideAt) / 500) * 4) / 4);
+          m.kit.position.copy(m.home.get(m.kit)!).add(new THREE.Vector3(0, 0.16 * (1 - k), 0));
+        }
         // कंपन: the fault's motion on top, in the motor's own axes; reduced motion shows a still
         // diagram in the page instead (the motor stays at rest here)
         if (this.motion && !this.opts.reducedMotion) {

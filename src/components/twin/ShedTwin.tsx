@@ -146,6 +146,34 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
     if (status !== 'ready') return;
     engine.current?.setMotion(kampan && inspecting ? { family: kFam, sev: kSev } : null);
   }, [kampan, inspecting, kFam, kSev, status]);
+  // where the kit goes: markers on the inspected motor, labelled here in the owner's language
+  const Kt = useUi().kit;
+  const kitVariant = useNaadi((s) => (s.setup.kit === 'phone' ? 'phone' : 'kit'));
+  const [kitOn, setKitOn] = useState(false);
+  const [guidePts, setGuidePts] = useState<{ kit: { x: number; y: number } | null; cowl: { x: number; y: number } | null } | null>(null);
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const e = engine.current;
+    if (!e) return;
+    e.showKitGuide(kitOn && inspecting ? kitVariant : null);
+    if (!(kitOn && inspecting)) return;
+    const id = window.setInterval(() => setGuidePts(e.guidePoints()), 120);
+    return () => { window.clearInterval(id); setGuidePts(null); };
+  }, [kitOn, inspecting, kitVariant, status]);
+  // arriving from /kit: inspect the hero's motor with the guide on
+  useEffect(() => {
+    if (status !== 'ready' || !useNaadi.getState().kitGuide) return;
+    useNaadi.getState().setKitGuide(false);
+    const e = engine.current, hero = activeShed().hero;
+    if (!e) return;
+    const raf = requestAnimationFrame(() => {
+      onSelect(hero);
+      if (e.inspect(hero)) { setInspecting(hero); setKitOn(true); useNaadi.getState().setDrawer('closed'); }
+    });
+    return () => cancelAnimationFrame(raf);
+    // once, when the shed is ready
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
   const canInspect = !!machine;
   const toggleInspect = () => {
     const e = engine.current;
@@ -197,8 +225,17 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           <button type="button" data-tour="kampan" aria-pressed={kampan && !!inspecting} disabled={!inspecting} onClick={() => setKampan(!kampan)}>
             <span lang="hi">{Ka.name}</span> · {Ka.toggle}
           </button>
+          <button type="button" data-tour="kit-guide" aria-pressed={kitOn && !!inspecting} disabled={!inspecting} onClick={() => setKitOn(!kitOn)}>
+            {Kt.guide}
+          </button>
         </div>
       </div>
+      {kitOn && inspecting && guidePts && (
+        <>
+          {guidePts.kit && <div className="part-label kit-label" style={{ left: guidePts.kit.x, top: guidePts.kit.y }}><strong>{kitVariant === 'phone' ? Kt.herePhone : Kt.here}</strong></div>}
+          {guidePts.cowl && <div className="part-label kit-label is-not" style={{ left: guidePts.cowl.x, top: guidePts.cowl.y }}><strong>{Kt.not}</strong></div>}
+        </>
+      )}
       {kampan && inspecting && (
         <div className="kampan-note" role="status">
           <b>{Ka.look[kKind]}</b>

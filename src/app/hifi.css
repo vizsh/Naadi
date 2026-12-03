@@ -970,3 +970,17 @@ body:has(.landing) .backdrop { display: none; }
 .loom-details[open] summary { margin-bottom: 8px; }
 @media (max-width: 720px) { .loom-read { grid-template-columns: 1fr 1fr; } }
 .loom-num { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------- where the kit goes */
+.view-kit { display: grid; gap: 16px; }
+.kit-head .sub { max-width: 68ch; }
+.kit-head .actions { margin-top: 14px; flex-wrap: wrap; }
+.kit-figure { margin: 0; }
+.kit-figure svg { width: 100%; max-width: 720px; height: auto; display: block; }
+.kit-label strong { white-space: nowrap; }
+.kit-label.is-not strong { color: var(--act); }
+/* the guide's labels wrap rather than run off the shed's edge */
+.kit-label { max-width: 200px; }
+.kit-label strong { white-space: normal; }
+.kit-label.is-not { transform: translate(calc(-100% + 16px), calc(-100% - 14px)); }
+.kit-label.is-not::after { left: calc(100% - 16px); }
