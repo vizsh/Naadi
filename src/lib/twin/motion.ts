@@ -51,7 +51,7 @@ const zero: V3 = [0, 0, 0];
  */
 export function motionAt(family: Family | null, t: number, sev: number, rpm: number, factors: { BPFO: number; BPFI: number }): Pose {
   const kind = motionKind(family);
-  const s = Math.max(0, Math.min(1, sev));
+  const s = Math.max(0, Math.min(2, sev));
   if (kind === 'still' || s === 0) return { bell: zero, shaft: zero, body: zero, kind };
   const fr = rpm / 60 / SLOW; // one turn of the shaft, in display Hz
   if (kind === 'knock' || kind === 'knock-zone') {

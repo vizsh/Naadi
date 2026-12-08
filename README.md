@@ -26,8 +26,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/twin.webp" alt="The NAADI digital twin running: the shed in 3D, the camera moving down the loom aisle, Loom 03's motor turning x-ray to show its drive-end bearing, then the motor taken apart into labelled parts." width="100%">
-  <br><sub><b>The digital twin, recorded from the running app.</b> Down the loom aisle, into Loom 03's motor, x-rayed to the bearing NAADI flagged, then taken apart.</sub>
+  <a href="public/film/naadi-45s.mp4"><img src="docs/assets/film-45s.webp" alt="The same shed on one clock, twice. Left, without NAADI: nobody hears the new knock, Loom 03 shakes and seizes, and the shed stops for 16 hours, ₹21,308. Right, with NAADI: the hole is punched, the owner approves on the phone, and the bearing is changed in Thursday's power cut, ₹1,280." width="100%"></a>
+  <br><sub><b>The same fortnight, two endings</b>, recorded from the running app (<a href="https://naadi-iota.vercel.app/film"><code>/film</code></a>, <a href="public/film/naadi-45s.mp4">MP4</a>). Every number is the model's; the breakdown scene is staged.</sub>
 </p>
 
 <table>
@@ -64,7 +64,7 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 ## The twin, taken apart
 
 <p align="center">
-  <img src="docs/assets/screens/floor.png" alt="The shed floor: a card record of nine machines over fourteen days, a 3D twin of the shed on point paper with punched-card chains above each machine and Loom 03's floor painted vermilion, and the next decision priced in rupees." width="100%">
+  <img src="docs/assets/twin.webp" alt="The NAADI digital twin running: the shed in 3D, the camera moving down the loom aisle, Loom 03's motor turning x-ray to show its drive-end bearing, then the motor taken apart into labelled parts." width="100%">
   <br><sub><b>The digital twin of a powerloom shed.</b> Every machine hangs its last three days as a punched-card chain. Loom 03's has darkened: its drive-end bearing is wearing, and the decision is already priced.</sub>
 </p>
 
@@ -104,12 +104,14 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 
 | Open | What to do |
 |---|---|
+| [`/film`](https://naadi-iota.vercel.app/film) | 45 seconds: the same fortnight side by side, without NAADI and with it. [`?scene=kit`](https://naadi-iota.vercel.app/film?scene=kit) shows how the kit reaches the owner's phone. |
 | [`/?demo=1`](https://naadi-iota.vercel.app/?demo=1) | Sit back: the app drives itself for four minutes, narrated, and ends on the same fortnight with and without NAADI. |
 | [`/floor`](https://naadi-iota.vercel.app/floor) | **Replay the fortnight**, double-click a loom, press **Explode**. Switch to हिं or मरा. |
 | [`/machine/L03`](https://naadi-iota.vercel.app/machine/L03) | Drag the replay back to card 25 and forward again; press **Now, demodulated** to hear the knock. |
 | [`/how`](https://naadi-iota.vercel.app/how) | Follow one knock from the bearing to a hole in the card, in eight steps you can hear. |
 | [`/lab`](https://naadi-iota.vercel.app/lab) | Hold your phone to a running fan, **Learn normal**, then touch the fan. |
-| [`/simulate`](https://naadi-iota.vercel.app/simulate) | Inject a fault, drag its severity, and watch and hear NAADI catch it. |
+| [`/simulate`](https://naadi-iota.vercel.app/simulate) | Inject a fault, drag its severity, and watch and hear NAADI catch it. Then **Ignore NAADI** or **Approve the repair** and live with the next fortnight. |
+| [`/identify`](https://naadi-iota.vercel.app/identify) | **Name that sound.** Hold a phone to a running machine for five seconds, or play a rulebook sound, and see the closest fault with a % match. It's a similarity, not a diagnosis. |
 | [`/agents`](https://naadi-iota.vercel.app/agents) | **Run the agents**, then switch off the power cut and watch the plan move. |
 
 <details>
@@ -138,7 +140,7 @@ npm run dev        # http://localhost:3000
 | [`/repair`](src/components/repair/RepairBench.tsx) | The guided teardown; closing the job seals the record. |
 | [`/rulebook`](src/components/rulebook/Rulebook.tsx) | Ten fault signatures you can see and hear. |
 
-Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere for the command palette.
+Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere for the command palette, and **What am I looking at?** (bottom left) for notes on the page you are on. Left alone for 8 s, the landing page plays the 45-second film by itself.
 
 **Choose the shed and the fortnight.** The setup bar picks the kind of shed, the fault, the wear, the power pattern, the floor and the sensor kit; the address bar keeps it, so `/machine/L03?fault=unb&wear=fast` is a link anyone can open. See [docs/13](docs/13-setups.md).
 

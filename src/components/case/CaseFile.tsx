@@ -17,6 +17,7 @@ import { Boundary } from '@/components/shell/Boundary';
 import { CostWindows } from '@/components/decide/CostWindows';
 import { Posterior } from '@/components/decide/Posterior';
 import { EvidenceList } from '@/components/decide/EvidenceList';
+import { PowerCost } from './PowerCost';
 import { DecisionActions } from '@/components/decide/DecisionActions';
 import { Spectrum } from './Spectrum';
 import { BearingSection, raceOf } from './BearingSection';
@@ -165,6 +166,7 @@ export function CaseFile({ id }: { id: string }) {
             ? X.kit(activeOrders().note, inr(activeKit().price), inr(cost.saving), (cost.saving / activeKit().price).toFixed(1))
             : X.phone(activeOrders().note)}</p>
         </div>
+        <PowerCost m={loom} />
         <div className="region loom-region">
           <h2>{X.loomTitle}</h2>
           <Boundary name="Week loom"><WeekLoom /></Boundary>

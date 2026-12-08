@@ -14,6 +14,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { N_PAST, mulberry32, type State } from '@/lib/model/core';
 import { defectFactors, trueRpm } from '@/lib/model/physics';
 import { offReason, type Machine } from '@/lib/model/shed';
+import type { FutureCard } from '@/lib/model/ahead';
 import { activeBearing, activeFault, activeShed, heroId, type Family } from '@/lib/model/setup';
 import { motionAt } from './motion';
 
@@ -233,6 +234,16 @@ export class ShedEngine {
   start() { if (!this.running && !this.disposed) { this.running = true; this.lastFrame = performance.now(); this.renderer.setAnimationLoop(this.frame); } }
   stop() { this.running = false; this.renderer.setAnimationLoop(null); }
   setIndex(k: number) { this.index = k; this.paint(); }
+  // ---- looking ahead (docs/33 §11): forecast cards past the last punched one, per machine; a card
+  // whose machine has failed on that path stands the machine still
+  private future = new Map<string, FutureCard[]>();
+  setFuture(f: Map<string, FutureCard[]> | null) { this.future = f ?? new Map(); this.paint(); }
+  private cardAt(def: Machine, k: number): FutureCard {
+    const n = def.cards.length;
+    if (k < n) return def.cards[k];
+    const f = this.future.get(def.id);
+    return f?.[k - n] ?? def.cards[n - 1];
+  }
   /** Show or hide the Live Lab's machine: a fan whose chain is punched by the visitor's sensor. */
   setLive(on: boolean) {
     const L = this.live;
@@ -1514,7 +1525,7 @@ export class ShedEngine {
           for (let h = 0; h < 8; h++) this.holes.setMatrixAt(slot * 8 + h, zero);
           continue;
         }
-        const c = rig.def.cards[k];
+        const c = this.cardAt(rig.def, k);
         this.cards.setMatrixAt(slot, this.cardMats[slot]);
         this.cards.setColorAt(slot, c3.setHex(colorOf[c.off ? 'off' : c.state]));
         for (let h = 0; h < 8; h++) this.holes.setMatrixAt(slot * 8 + h, c.holes[h] ? this.holeMats[slot * 8 + h] : zero);
@@ -1545,7 +1556,7 @@ export class ShedEngine {
         st = L?.on ? L.cards[L.cards.length - 1]?.state ?? 'normal' : 'off';
       } else {
         const def = this.rigs.get(rc.id)!.def;
-        const c = def.cards[this.index];
+        const c = this.cardAt(def, this.index);
         st = c.off ? [...def.cards.slice(0, this.index + 1)].reverse().find((x) => !x.off)?.state ?? 'normal' : c.state;
       }
       let show = st === 'watch' || st === 'act';
@@ -1562,13 +1573,13 @@ export class ShedEngine {
     for (const [id, rig] of this.rigs) for (const e of rig.edges) e.material = id === this.selected ? this.edgeSel : this.edgeMat;
     // the kit's light shows each machine's state; machines whose card is off stand still; in a power
     // cut the tube lights and fans go out as well (daylight still comes through the skylights)
-    const reason = offReason(this.index) ?? '';
+    const reason = (this.index < N_PAST ? offReason(this.index) : null) ?? '';
     this.powerCut = /power cut/i.test(reason);
     this.stopped.clear();
     const ledHex: Record<State, number> = { normal: 0x1f8a55, watch: COL.watch, act: COL.act, off: 0x000000 };
     for (const [id, rig] of this.rigs) {
-      const c = rig.def.cards[this.index];
-      if (c?.off) this.stopped.add(id);
+      const c = this.cardAt(rig.def, this.index);
+      if (c?.off || c?.failed) this.stopped.add(id);
       if (rig.motor) {
         const st: State = !c || c.off ? 'off' : c.state;
         rig.motor.led.emissive.setHex(this.powerCut ? 0x000000 : ledHex[st]);

@@ -12,6 +12,7 @@ import { COST } from '@/lib/model/decide';
 import { activeShed, heroName } from '@/lib/model/setup';
 import { HeroShed } from '@/components/home/HeroShed';
 import { WatchItRun } from '@/components/tour/start';
+import { Attract } from './Attract';
 import { Count } from '@/components/shell/Count';
 import { Icon } from '@/components/shell/Icons';
 import { useUi } from '@/lib/ui-text';
@@ -153,6 +154,7 @@ export function Landing() {
           <p className="fine">{L.fine} <a href="https://github.com/vizsh/Naadi" target="_blank" rel="noreferrer">{L.source}</a>.</p>
         </section>
       </main>
+      <Attract />
     </div>
   );
 }

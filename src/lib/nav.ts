@@ -10,6 +10,7 @@ export const NAV: NavItem[] = [
   { href: '/analyse', key: 'nav.analyse', match: (p) => p.startsWith('/analyse') },
   { href: '/repair', key: 'nav.repair', primary: true, match: (p) => p.startsWith('/repair') },
   { href: '/simulate', key: 'nav.simulate', match: (p) => p.startsWith('/simulate') },
+  { href: '/identify', key: 'nav.identify', match: (p) => p.startsWith('/identify') },
   { href: '/cluster', key: 'nav.cluster', match: (p) => p.startsWith('/cluster') },
   { href: '/rulebook', key: 'nav.rulebook', match: (p) => p.startsWith('/rulebook') },
   { href: '/model', key: 'nav.model', match: (p) => p.startsWith('/model') },

@@ -145,6 +145,18 @@ export function Simulator() {
         <h2><span lang="hi">{U.kampan.name}</span> · {U.kampan.sim}</h2>
         <MotionSketch family={fault.family} sev={s} rpm={rpm} still={reduced} />
       </div>
+      {/* break it and live with it (docs/31 E): the same fault, a fortnight on, both ways */}
+      {kind !== 'none' && (
+        <div className="region sim-live">
+          <h2>{U.film.liveH}</h2>
+          <p className="sub">{U.film.liveP}</p>
+          <div className="actions">
+            <Link className="btn" href={`/film?only=without&fault=${kind}`}>{U.film.ignore}</Link>
+            <Link className="btn primary" href={`/film?only=with&fault=${kind}`}>{U.film.approveIt}</Link>
+            <Link className="link" href={`/film?fault=${kind}`}>{U.film.both}<Icon name="right" /></Link>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

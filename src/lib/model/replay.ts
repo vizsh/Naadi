@@ -37,7 +37,7 @@ export function steadyHole(m: Machine, k: number, channel: string, look = 6, nee
   return recent.filter((c) => c.holes[i]).length >= need;
 }
 
-function baseLevel(m: Machine) {
+export function baseLevel(m: Machine) {
   const first = m.cards.filter((c) => !c.off).slice(0, 8).map((c) => c.dS).sort((a, b) => a - b);
   return (first[3] + first[4]) / 2;
 }

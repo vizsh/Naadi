@@ -19,6 +19,12 @@ import { severityAt } from '@/lib/model/replay';
 import { defectFactors } from '@/lib/model/physics';
 import dynamic from 'next/dynamic';
 import { Boundary } from '@/components/shell/Boundary';
+import { futureCards, medianAt, medianFail, CARDS_PER_DAY } from '@/lib/model/ahead';
+import { N_PAST, NOW, inr } from '@/lib/model/core';
+import { COST } from '@/lib/model/decide';
+import { getModel } from '@/lib/model';
+import { baseLevel } from '@/lib/model/replay';
+import { heroName } from '@/lib/model/setup';
 
 // the stethoscope and its sound code load only when Listen is pressed
 const Stethoscope = dynamic(() => import('./Stethoscope').then((m) => m.Stethoscope), { ssr: false });
@@ -102,7 +108,42 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gen]);
 
-  useEffect(() => { engine.current?.setIndex(index); }, [index, status]);
+  // looking ahead (docs/33 §11): forecast cards past now; the ghost (§12) borrows the same view
+  const Ah = useUi().ahead, Gh = useUi().ghost;
+  const lang = useNaadi((s) => s.lang);
+  const [ahead, setAhead] = useState(0);
+  const [ghost, setGhost] = useState<'ghost' | 'saved' | null>(null);
+  const hero = machines.find((m) => m.id === activeShed().hero) ?? null;
+  const failT = hero ? medianFail(hero) : null;
+  const shownAhead = ghost === 'ghost' && failT !== null ? Math.min(12, Math.ceil((failT + 0.5) * CARDS_PER_DAY) / CARDS_PER_DAY) : ghost ? 0 : ahead;
+  useEffect(() => {
+    const e = engine.current;
+    if (!e) return;
+    if (shownAhead > 0) { e.setFuture(futureCards(machines, shownAhead)); e.setIndex(N_PAST - 1 + Math.round(shownAhead * CARDS_PER_DAY)); }
+    else { e.setFuture(null); e.setIndex(index); }
+  }, [index, status, shownAhead, machines]);
+  // approving on the floor shows, for a moment, the failure it just avoided
+  const decision = useNaadi((s) => s.decision);
+  const lastDecision = useRef<string | null>(null);
+  useEffect(() => {
+    const was = lastDecision.current;
+    lastDecision.current = decision;
+    if (was === null || was === decision || decision !== 'approved' || status !== 'ready' || !hero?.rul) return;
+    const timers: number[] = [];
+    const at = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
+    if (reduced) { at(0, () => setGhost('saved')); at(3200, () => setGhost(null)); }
+    else {
+      at(0, () => { setGhost('ghost'); onSelect(hero.id); });
+      at(3400, () => setGhost('saved'));
+      at(6200, () => setGhost(null));
+    }
+    return () => timers.forEach((t) => window.clearTimeout(t));
+    // only a change of decision starts it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [decision, status]);
+  const dayLabel = (d: number) => new Date(NOW + d * 86400e3).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+  const heroDAhead = hero && shownAhead > 0 ? medianAt(hero, shownAhead) : null;
+  const seized = heroDAhead !== null && heroDAhead >= 1;
   // open on the whole shed; fly only when the selection changes after the engine is ready
   const shownSel = useRef<string | null>(null);
   useEffect(() => {
@@ -140,7 +181,10 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const [kampan, setKampan] = useState(false);
   const im = inspecting ? machines.find((m) => m.id === inspecting) : null;
   const kFam = im ? familyOf(im) : null;
-  const kSev = im ? severityAt(im, Math.min(index, im.cards.length - 1)) : 0;
+  // looking ahead, the hero's motor shakes as hard as its median path says (up to twice now's)
+  const kSev = !im ? 0 : im.id === hero?.id && heroDAhead !== null
+    ? Math.max(0, Math.min(2, Math.log(heroDAhead / baseLevel(im)) / Math.log(im.now.dS / baseLevel(im))))
+    : severityAt(im, Math.min(index, im.cards.length - 1));
   const kKind = motionKind(kFam);
   const kRate = motionRate(kKind, shaftHz * 60, defectFactors());
   useEffect(() => {
@@ -199,7 +243,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   const lc = liveCards ? liveCards[liveCards.length - 1] : null;
 
   return (
-    <div className={`shed-wrap${inspecting ? ' is-inspecting' : ''}${listening ? ' is-listening' : ''}`}>
+    <div className={`shed-wrap${inspecting ? ' is-inspecting' : ''}${listening ? ' is-listening' : ''}${shownAhead > 0 ? ' is-ahead' : ''}${ghost === 'ghost' ? ' is-ghost' : ''}`}>
       {/* focusable so the arrow keys can pan it; the hint shows on keyboard focus only */}
       <div ref={host} className="shed kbd-frame" tabIndex={0} role="group" aria-label={K.label} aria-describedby="shed-kbd" />
       <p id="shed-kbd" className="kbd-hint">{K.hint}</p>
@@ -239,6 +283,30 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           </button>
         </div>
       </div>
+      {hero?.rul && status === 'ready' && !ghost && (
+        <div className="ahead">
+          <label>
+            <span>{Ah.label} <b className="mono">{ahead > 0 ? Ah.days(ahead.toFixed(ahead % 1 ? 2 : 0)) : Ah.now}</b></span>
+            <input type="range" min={0} max={12} step={0.25} value={ahead} onChange={(e) => setAhead(Number(e.target.value))} aria-describedby="ahead-hint" />
+          </label>
+          {ahead > 0 ? (
+            <p className="ahead-line" role="status">
+              <span className="ahead-stamp mono">{Ah.stamp}</span>
+              {seized ? Ah.seized(heroName(lang)) : Ah.line(heroName(lang), dayLabel(ahead), `${Math.round(hero.rul.cdf(ahead) * 100)}%`)}
+            </p>
+          ) : <p id="ahead-hint" className="ahead-hint">{Ah.hint}</p>}
+        </div>
+      )}
+      {ghost === 'ghost' && hero && failT !== null && (
+        <div className="ghost-card" role="status">
+          <span className="ahead-stamp mono">{Gh.note}</span>
+          <h3>{Gh.title}</h3>
+          <p>{Gh.line(heroName(lang), dayLabel(failT), COST.downtimeH, inr(getModel().cost.unplanned))}</p>
+        </div>
+      )}
+      {ghost === 'saved' && (
+        <div className="ghost-saved" role="status"><Icon name="check" /> {Gh.saved(inr(getModel().cost.saving))}</div>
+      )}
       {kitOn && inspecting && guidePts && (
         <>
           {guidePts.kit && <div className="part-label kit-label" style={{ left: guidePts.kit.x, top: guidePts.kit.y }}><strong>{kitVariant === 'phone' ? Kt.herePhone : Kt.here}</strong></div>}

@@ -6,6 +6,7 @@ import { useNaadi } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/shell/Icons';
 import { useUi } from '@/lib/ui-text';
+import { CallSim } from './CallSim';
 import { activeBearing, activeFault, activeShed, heroName } from '@/lib/model/setup';
 
 export function DecisionActions({ cost, showFine = true }: { cost: Costs; showFine?: boolean }) {
@@ -20,6 +21,7 @@ export function DecisionActions({ cost, showFine = true }: { cost: Costs; showFi
         <div className="actions">
           <button type="button" className="btn primary" onClick={() => decide('approved')}>{t('btn.approve')}</button>
           <button type="button" className="btn" onClick={() => decide('snoozed')}>{t('btn.snooze')}</button>
+          <CallSim cost={cost} />
         </div>
         {showFine && <p className="fine">{t('dec.fine')}</p>}
       </>

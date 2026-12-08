@@ -28,3 +28,6 @@ public/maplibre/
 # Playwright
 /test-results/
 /playwright-report/
+
+# rendered films too large for the repo (scripts/record-film.mjs)
+film-out/
