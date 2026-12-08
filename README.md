@@ -20,18 +20,24 @@
   Built for the <b>GAVS Hackathon</b>: <i>small factories lose production to breakdowns they cannot see coming.</i>
 </p>
 
-<p align="center"><b>▶ Watch the demo:</b> press <i>Watch the demo</i> on the landing page (or open <code>/?demo=1</code>). A narrated, four-minute walkthrough drives the real app, chapter by chapter, in a natural voice kept in step with the picture, and ends on the same fortnight with and without NAADI. Add <code>&amp;loop=1</code> for a kiosk.</p>
+<p align="center">
+  <img src="docs/assets/twin.webp" alt="The NAADI digital twin running: the shed in 3D, the camera moving down the loom aisle, Loom 03's motor turning x-ray to show its drive-end bearing, then the motor exploded into labelled parts." width="100%">
+  <br><sub>Recorded from the running app: the shed, the loom aisle, the hero motor x-rayed and taken apart.</sub>
+</p>
+
+<p align="center"><b>▶ No time to run it?</b> Open the app and press <i>Watch the demo</i> (or <code>/?demo=1</code>): a narrated four-minute film that drives the real app and ends on the same fortnight with and without NAADI. <code>&amp;loop=1</code> makes it a kiosk.</p>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screens/floor-inspect.png" alt="The digital twin in inspect mode: the motor housing turns x-ray, the drive-end bearing shows its balls, and the motor is exploded into labelled parts."><br><sub><b>The twin, opened up.</b> X-ray the motor, see the bearing NAADI flagged, explode it into parts.</sub></td>
-    <td width="50%"><img src="docs/assets/screens/repair-bench.png" alt="The repair bench: the motor's rotor drawn out onto a cloth, with the fan cowl, fan, drive-end shield, pulley, NAADI kit and bolts laid out in the order they came off."><br><sub><b>The repair, step by step.</b> The motor comes apart on a 3D bench, parts laid out in order, for the mistri.</sub></td>
+    <th width="50%">Without NAADI</th>
+    <th width="50%">With NAADI</th>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screens/repair-inspect.png" alt="The old drive-end bearing on a V-block with its seal off: nine balls and a dark spall at the bottom of the outer race, outlined in vermilion."><br><sub><b>The evidence, in metal.</b> The old bearing drawn as predicted: a spall in the load zone. The mistri records what is really there.</sub></td>
-    <td width="50%"><img src="docs/assets/screens/waterfall.png" alt="The envelope waterfall: 56 cards' envelope spectra stacked in ink, the newest in vermilion at the front, with peaks rising at BPFO and its harmonics on dashed cursors."><br><sub><b>A fortnight of spectra.</b> The BPFO ridge rises out of the noise floor card by card.</sub></td>
+    <td>Loom 03's bearing fails on an ordinary working day. Emergency part, idle weavers, lost orders: <b>about ₹21,300</b>.</td>
+    <td>The wear is caught <b>about 18 days ahead</b> (median, model card), and the repair lands in Thursday's power cut: <b>about ₹1,280</b>, approved by the owner.</td>
   </tr>
 </table>
+<p align="center"><sub>Synthetic demo shed; every rupee and day is computed live by the model in <code>src/lib/model</code>, not typed in.</sub></p>
 
 ---
 
@@ -53,39 +59,25 @@ Powerlooms, flour mills, pump sets and small machine shops run second-hand machi
 ## See it
 
 <p align="center">
-  <img src="docs/assets/screens/floor.png" alt="The shed floor: a card record of nine machines over fourteen days with blank forecast cards, a 3D twin of the shed on point paper with punched-card chains above each machine and Loom 03's floor painted vermilion, and the next decision priced in rupees." width="100%">
-  <br><sub><b>Shed floor.</b> Nine machines, 56 six-hour cards each, 12 days of blank cards ahead. Loom 03's chain has darkened; the decision panel prices four repair windows. The setup bar above it rebuilds everything from another shed, fault, wear, power, floor, order book or sensor kit.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/assets/screens/floor-pumphouse.png" alt="The same floor set in the pump house: eight monoblock pumps, Pump 3 at act with lubrication starvation on its 6206-2RS bearing, Pumps 6 and 8 at watch, and the repair priced for Thursday's power cut." width="100%">
-  <br><sub><b>Another shed.</b> The pump house with starved grease on Pump 3: its own machines, bearing, motor speed, costs and camera views, read by the same maths. <a href="docs/13-setups.md">docs/13</a> lists every choice.</sub>
+  <img src="docs/assets/screens/floor.png" alt="The shed floor: a card record of nine machines over fourteen days, a 3D twin of the shed with punched-card chains above each machine and Loom 03's floor painted vermilion, and the next decision priced in rupees." width="100%">
+  <br><sub><b>The shed floor.</b> Nine machines, a punched card every six hours. Loom 03's chain has darkened and the next decision is priced in rupees.</sub>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screens/floor-inspect.png" alt="Inspect mode: the motor housing turns x-ray, the drive-end 6205 bearing is visible with its nine balls, and the motor is exploded into labelled parts."><br><sub><b>Inspect and explode.</b> Double-click a loom: the motor turns x-ray, the 6205 bearing's balls orbit at the cage frequency and the spall flashes on every pass.</sub></td>
-    <td width="50%"><img src="docs/assets/screens/case-file.png" alt="Case file: the envelope spectrum with bearing-fault cursors on point paper, a to-scale section of the 6205 bearing, and the frequency arithmetic."><br><sub><b>Case file.</b> The envelope spectrum on data-aligned point paper. Drag shaft speed and every fault cursor slides; the bearing drawing turns with it.</sub></td>
+    <td width="50%"><img src="docs/assets/twin-exploded.png" alt="Loom 03's motor in inspect mode: the housing x-rayed, the 6205-2RS bearing drawn out on the shaft with its nine balls, labelled with its BPFO and price, and the drive-end bell labelled."><br><sub><b>The twin, taken apart.</b> The motor x-rayed and exploded: the 6205-2RS bearing NAADI flagged, its fault frequency and its price.</sub></td>
+    <td width="50%"><img src="docs/assets/screens/repair-bench.png" alt="The repair bench: the motor's rotor drawn out onto a cloth, with the fan cowl, fan, drive-end shield, pulley, NAADI kit and bolts laid out in the order they came off."><br><sub><b>The repair, step by step.</b> The same motor on a 3D bench for the mistri, parts laid out in the order they came off.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/assets/screens/case-file-lower.png" alt="Loom 03 channel by channel: eight channels over 56 cards with holes appearing first in the envelope channel; the wear forecast on a log scale with a Monte Carlo fan; ranked causes as filled cells."><br><sub><b>Channel by channel.</b> Envelope holes appear first, then kurtosis, velocity, sound and temperature: the order a bearing fails in. Below, the wear forecast and the Bayesian ranking.</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/assets/screens/case-replay.png" alt="The case file replayed to card 33: a sticky replay bar, the channel chain blank after card 33, the wear forecast as it was made that day with what happened afterwards drawn faint, and the ranked causes as they stood then."><br><sub><b>Replay the case.</b> Scrub back to any card and the whole case file shows what NAADI knew that day: the BPFO family growing out of the floor, the forecast made from the cards seen so far with what happened next drawn faint, the causes ranked as they were.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/assets/screens/floor-live.png" alt="The Live Lab's machine on the shed floor: a pedestal fan in the aisle with LIVE painted on the floor, its own card chain, a live row under the card record and a live readout."><br><sub><b>Lab → shed.</b> Teach your phone a fan's normal and put it on the floor as a tenth machine: its own chain, floor paint, readout and a row in the record where one card is two seconds.</sub></td>
-    <td width="50%"><img src="docs/assets/screens/model.png" alt="The model card: switches for accelerating wear, the prior and the first version's forecast; 100% detected, 17.8 days median warning, 88% inside P10 to P90, 0 false alarms; the calibration histogram and the warning-time histogram."><br><sub><b>Model card.</b> 240 simulated bearings run to failure in your browser: warning time, calibration, false alarms and rupees, and the switch that shows where it breaks.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/assets/screens/lab.png" alt="The Live Lab: a live spectrum against the learned normal, a Mahalanobis distance far above its threshold, the waterfall, and What changed naming high-frequency ringing."><br><sub><b>Live Lab.</b> Your phone's microphone as a sensor. It learns normal in 20 s, then punches a card every 2 s. Add a bearing fault and watch the distance cross its threshold.</sub></td>
-    <td width="50%"><img src="docs/assets/screens/agents-gate.png" alt="The agents in 3D on point paper: a scanning post, a lens, a microphone, an hourglass, a crate, a calendar and an arrow, joined by handoff cords, with the owner's phone behind a shut gate; beside them the printed tape of every call."><br><sub><b>The agents, live.</b> Seven agents stand in 3D where their jobs are. A punched card travels each handoff, the acting agent rises, the tape prints what each call read and returned, and the owner's gate holds both drafts until you approve.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/assets/screens/overview-story.png" alt="The landing page mid-scroll: Loom 03's punched-card record pinned on the left, a row per six hours beside its degradation trace, filled in up to card 30, and on the right the envelope spectrum as it stood on that card."><br><sub><b>A fortnight in one scroll.</b> Loom 03's record is pinned on the left, a row per six hours beside its degradation trace. It opens fully punched, then replays from card 1 as you scroll; each chapter (the card, normal, the change caught, the spectrum, the forecast, the causes, the rupees, the agents) is computed as of the row being read.</sub></td>
-    <td width="50%"><img src="docs/assets/screens/rulebook.png" alt="The rulebook: ten fault signatures grouped by family, with mechanical looseness selected showing its harmonic-rich spectrum, punched channels, evidence weights and action."><br><sub><b>Rulebook.</b> Ten fault signatures you can see and hear, each with the channels it punches, its evidence weights and what to do.</sub></td>
+    <td width="50%"><img src="docs/assets/knock-to-hole.png" alt="From a knock to a hole: the envelope spectrum with its peak on BPFO at 85.8 Hz and dashed harmonics, and the punched card with the envelope hole marked."><br><sub><b>From a knock to a hole.</b> The envelope spectrum's peak lands on the bearing's own BPFO, and the card gets its hole (<code>/how</code>).</sub></td>
+    <td width="50%"><img src="docs/assets/screens/waterfall.png" alt="The envelope waterfall: 56 cards' envelope spectra stacked, the newest in vermilion, with peaks rising at BPFO and its harmonics."><br><sub><b>A fortnight of spectra.</b> The BPFO ridge rises out of the noise card by card.</sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="docs/assets/screens/feat-remote-screen-en-1440.png" alt="The agents page on the laptop: the outbox with the dealer's WhatsApp ready to send, the decision log with an approval asked from the paired phone and sealed here, and a note at the foot: Approved from Paired phone." width="100%">
+  <br><sub><b>Two screens.</b> The owner approves from the phone; the laptop seals it into its own decision log, naming the phone. Nothing leaves the shed before that.</sub>
+</p>
 
 ## Try it
 
@@ -93,6 +85,11 @@ Powerlooms, flour mills, pump sets and small machine shops run second-hand machi
 npm install
 npm run dev        # http://localhost:3000
 ```
+
+Then open `/floor`. Every page, what to try on it, setups, your own recordings, offline and the narrator:
+
+<details>
+<summary>What to try, page by page</summary>
 
 | Route | What to try |
 |---|---|
@@ -118,9 +115,14 @@ npm run dev        # http://localhost:3000
 
 **Optional: the narrator.** Set `ANTHROPIC_API_KEY` in `.env.local` (or in the Vercel project's environment) to let Claude phrase the owner's note. Without it, the app uses a template and says so. See [docs/12](docs/12-narrator.md).
 
+</details>
+
 ## How it works
 
 <p align="center"><img src="docs/assets/pipeline.svg" alt="From a signal to a decision in ten cards: signal, features, regime, tail probability, holes, degradation, change point, time to failure, cause and rupees, owner decides." width="100%"></p>
+
+<details>
+<summary>The four equations that carry the demo</summary>
 
 The four equations that carry the demo (full derivations in [docs/03-signal-to-decision.md](docs/03-signal-to-decision.md)):
 
@@ -134,9 +136,14 @@ $$P(h \mid e) \propto P(h)\prod_i \mathrm{LR}_i(h) \qquad \text{(outer-race defe
 
 Every number on screen is computed live from these, in the browser, by [`src/lib/model`](src/lib/model). Agents never do arithmetic: they call deterministic tools and write drafts ([docs/04-agents.md](docs/04-agents.md)).
 
+</details>
+
 ## Architecture
 
 <p align="center"><img src="docs/assets/architecture.svg" alt="Architecture: sensors on the shed floor, maths and views in the browser (offline), routes and the agent run on Vercel, with an owner approval gate in front of every outward action." width="100%"></p>
+
+<details>
+<summary>Every layer and why it was chosen</summary>
 
 | Layer | Choice | Why |
 |---|---|---|
@@ -154,11 +161,16 @@ Every number on screen is computed live from these, in the browser, by [`src/lib
 | Type | **Anek Latin + Anek Devanagari** (Ek Type, Mumbai), **Martian Mono** via `next/font` | One family for English, Hindi and Marathi; mono only for measurements |
 | Sound | Web Audio, physically modelled | Healthy hum, the bearing knock, and the demodulated envelope |
 
+</details>
+
 ## The design language
 
 NAADI's look comes from the powerloom shed itself: **naksha point paper** (the graph paper weave designs are drawn on) and **jacquard punched-card chains** (the loom's own memory). The page is a single sheet of point paper; content sits in painted cells; colour appears only where a machine must be watched (amber, triangle) or acted on (vermilion, circle). Motion steps like a jacquard cylinder turning one card. The full system, tokens and rules are in [DESIGN.md](DESIGN.md) and [docs/06-design-system.md](docs/06-design-system.md).
 
 ## Repository map
+
+<details>
+<summary>The folders</summary>
 
 ```
 naadi/
@@ -205,7 +217,12 @@ naadi/
 ├─ DESIGN.md, PRODUCT.md      the design system and the product record
 ```
 
+</details>
+
 ## Documentation
+
+<details>
+<summary>Every design and engineering doc</summary>
 
 | Doc | What it covers |
 |---|---|
@@ -231,7 +248,10 @@ naadi/
 | [20 · The prototype that presents itself](docs/20-self-selling-film-brief.md) | The film: chapters, the before-and-after ending, kiosk mode |
 | [21 · Lyzr in NAADI](docs/21-lyzr-integration-plan.md) | The owner's note, Ask NAADI and the repair steps in Hindi and Marathi on Lyzr agents, on as few credits as possible |
 | [22 · Landing, demo, simulator, AI layer](docs/22-landing-demo-simulator.md) | The separate landing page, the narrated demo and its sync, the fault simulator, and the hardened Lyzr layer with its checks |
+| [31 · A prototype that sells itself](docs/31-sells-itself.md) | Ten ideas so a judge understands NAADI with no one presenting: a rendered film, the two fortnights side by side, a ghost hand, a story with people, an impact meter |
 | [Ideation](docs/IDEATION.md) | The original research and ideation that started the project |
+
+</details>
 
 ## Honesty notes
 
