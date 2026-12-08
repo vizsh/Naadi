@@ -113,6 +113,11 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 | [`/simulate`](https://naadi-iota.vercel.app/simulate) | Inject a fault, drag its severity, and watch and hear NAADI catch it. Then **Ignore NAADI** or **Approve the repair** and live with the next fortnight. |
 | [`/identify`](https://naadi-iota.vercel.app/identify) | **Name that sound.** Hold a phone to a running machine for five seconds, or play a rulebook sound, and see the closest fault with a % match. It's a similarity, not a diagnosis. |
 | [`/agents`](https://naadi-iota.vercel.app/agents) | **Run the agents**, then switch off the power cut and watch the plan move. |
+| [`/mine`](https://naadi-iota.vercel.app/mine) | **Your machine.** Register a fan, motor or pump. Record it running normally three times, then check in whenever you like: every check-in is a card from the full pipeline, kept on the server and mirrored on your phone. |
+| [`/break`](https://naadi-iota.vercel.app/break) | **Break it yourself.** Tape a ₹1 coin to a blade, back off a bolt, shim the motor or add grit to the bearing, press **Hear it**, and watch the card punch and the cause get named. |
+| [`/audience`](https://naadi-iota.vercel.app/audience) | **Audience mode.** Put it on a projector. The room scans the QR code and votes **Approve** or **Ignore** on their phones, and the vote picks which fortnight plays. |
+
+The backend for your own machine, and its safeguards, are in [docs/34](docs/34-your-machine-break-it-audience.md).
 
 <details>
 <summary><b>Every route, and running it locally</b></summary>

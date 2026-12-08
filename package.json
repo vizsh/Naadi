@@ -17,6 +17,8 @@
     "lyzr:prebake": "tsx scripts/lyzr-prebake.ts",
     "lyzr:check": "tsx scripts/lyzr-check.ts",
     "test:ai": "tsx scripts/check-ai.ts",
+    "test:machines": "tsx scripts/check-machines.ts",
+    "test:rooms": "tsx scripts/check-rooms.ts",
     "test:stethoscope": "tsx scripts/check-stethoscope.ts",
     "test:motion": "tsx scripts/check-motion.ts",
     "test:loom": "tsx scripts/check-loom.ts",

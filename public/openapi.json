@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "NAADI device API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Pair a device, send its cards and follow them live, and let a paired phone drive the shed screen. A device is a phone running the Live Lab or anything that computes NAADI's eight channel scores on the edge. Raw audio and vibration never travel: a card is eight holes, a distance, a state and a time. See docs/18-devices-and-api.md."
   },
   "servers": [
@@ -16,6 +16,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "The key returned once by POST /api/v1/devices. Only its SHA-256 is stored."
+      },
+      "machineKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The key returned once when the machine (or room) was created."
       }
     },
     "schemas": {
@@ -154,6 +159,191 @@
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{1,24}$",
             "description": "select: a machine id (e.g. L03); camera: shed, looms or utilities; listen: on or off; none for approve and undo"
+          }
+        }
+      },
+      "MachineSettings": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "kind": {
+            "enum": [
+              "fan",
+              "motor",
+              "pump",
+              "washer",
+              "other"
+            ]
+          },
+          "rpm": {
+            "type": "number",
+            "minimum": 60,
+            "maximum": 12000
+          },
+          "baselineN": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 8,
+            "default": 3
+          },
+          "replaceAt": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 50,
+            "default": 10
+          }
+        }
+      },
+      "Clip": {
+        "type": "object",
+        "required": [
+          "idem",
+          "sr",
+          "seconds",
+          "n",
+          "frames",
+          "env",
+          "low",
+          "quality"
+        ],
+        "description": "One recording as features: 8–48 frames of the 21 Live Lab features, and the plain and envelope spectra on the 0.5 Hz grid (2001 bins, dB). Audio never travels.",
+        "properties": {
+          "idem": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,64}$",
+            "description": "Random per recording: a retried upload is stored once."
+          },
+          "sr": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 30
+          },
+          "n": {
+            "type": "integer"
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 21,
+              "maxItems": 21
+            },
+            "minItems": 8,
+            "maxItems": 48
+          },
+          "env": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2001,
+            "maxItems": 2001
+          },
+          "low": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2001,
+            "maxItems": 2001
+          },
+          "quality": {
+            "type": "object",
+            "properties": {
+              "rms": {
+                "type": "number"
+              },
+              "clipped": {
+                "type": "number"
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
+      "MachineView": {
+        "type": "object",
+        "description": "The machine, its clips (metadata) and the NAADI report: cards (holes, state, degradation index), change point, forecast in seconds (P10/P50/P90), ranked causes and evidence.",
+        "properties": {
+          "machine": {
+            "type": "object"
+          },
+          "report": {
+            "type": "object"
+          },
+          "clips": {
+            "type": "array"
+          },
+          "storage": {
+            "enum": [
+              "memory",
+              "upstash"
+            ]
+          }
+        }
+      },
+      "RoomView": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              },
+              "round": {
+                "type": "integer"
+              },
+              "result": {
+                "enum": [
+                  "approve",
+                  "ignore",
+                  "tie",
+                  "none",
+                  null
+                ]
+              }
+            }
+          },
+          "tally": {
+            "type": "object",
+            "properties": {
+              "approve": {
+                "type": "integer"
+              },
+              "ignore": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          },
+          "mine": {
+            "enum": [
+              "approve",
+              "ignore",
+              null
+            ]
           }
         }
       }
@@ -628,6 +818,495 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/machines": {
+      "post": {
+        "summary": "Register your own machine; returns it and its key once",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; the body also carries `key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid settings"
+          },
+          "429": {
+            "description": "Too many from this address"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$"
+          }
+        }
+      ],
+      "get": {
+        "summary": "The machine and its NAADI report",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown machine or wrong key"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change settings; the report is recomputed",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete the machine and every clip",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{id}/clips": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Add one recording (features). The first baselineN clips teach the normal",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Clip"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already stored (same idem)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sample rate differs from the baseline"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "422": {
+            "description": "Refused: silent, overloaded, too short or malformed, with the reason"
+          },
+          "429": {
+            "description": "Too many this minute"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{id}/clips/{seq}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$"
+          }
+        },
+        {
+          "name": "seq",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "delete": {
+        "summary": "Delete one recording",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such clip"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{id}/reset": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Forget every clip and learn the normal again",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{id}/export": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{8}$"
+          }
+        }
+      ],
+      "get": {
+        "summary": "The whole machine as one JSON file (format naadi-machine/1)",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/import": {
+      "post": {
+        "summary": "Restore an export; the machine gets a new id and key",
+        "responses": {
+          "201": {
+            "description": "Restored; carries `key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not an export"
+          },
+          "422": {
+            "description": "A clip failed validation"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms": {
+      "post": {
+        "summary": "Open an audience vote; returns the room and the host key once",
+        "responses": {
+          "201": {
+            "description": "Opened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{6}$"
+          }
+        },
+        {
+          "name": "voter",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "The room, its tally and (with ?voter) that phone’s vote",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown room"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{id}/vote": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{6}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Vote approve or ignore; one per voter id, changeable while open",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "voter",
+                  "choice"
+                ],
+                "properties": {
+                  "voter": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16,40}$"
+                  },
+                  "choice": {
+                    "enum": [
+                      "approve",
+                      "ignore"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The vote has closed"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{id}/close": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{6}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Close the vote and fix the result (host key)",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the host"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{id}/reopen": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z2-9]{6}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Start a new round (host key)",
+        "security": [
+          {
+            "machineKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the host"
           }
         }
       }

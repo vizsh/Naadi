@@ -44,6 +44,8 @@ const P: Record<string, React.ReactNode> = {
   pause: <path d="M4.5 3.5h2.4v9H4.5zM9.1 3.5h2.4v9H9.1z" fill="currentColor" />,
   stop: <path d="M4 4h8v8H4z" fill="currentColor" />,
   check: <path d="M3 8.4l3.1 3.1L13 4.6" fill="none" stroke="currentColor" strokeWidth="1.7" />,
+  plus: <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.7" />,
+  download: <path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" strokeWidth="1.6" />,
   right: <path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />,
   left: <path d="M13.5 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />,
   speaker: (
