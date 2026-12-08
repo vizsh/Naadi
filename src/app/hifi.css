@@ -1319,3 +1319,141 @@ body:has(.landing) .backdrop { display: none; }
 @media (prefers-reduced-motion: reduce) { .aud-dot { animation: none; } .aud-track i { transition: none; } }
 .aud-result .btn { background: var(--paper-hi); color: var(--ink); }
 .aud-warn { margin: 0; padding: 8px 10px; font-size: 13px; box-shadow: inset 3px 0 0 var(--watch); background: var(--paper-hi); }
+
+/* ------------------------------------------------------------ docs/35: the visual round */
+/* the live print: chart-recorder paper, a rule per second, ink density for loudness */
+.lp { margin: 0; display: grid; gap: 6px; }
+.lp-plot { position: relative; height: 128px; margin: 0 44px 0 30px; background-color: var(--paper); background-image: linear-gradient(90deg, var(--grid-bold) 1px, transparent 1px), linear-gradient(var(--grid-fine) 1px, transparent 1px); background-size: calc(100% / var(--secs, 8)) 100%, 100% 16px; box-shadow: inset 0 0 0 1px var(--ink); }
+.lp-plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lp-head { position: absolute; top: -4px; bottom: -4px; left: 0; width: 2px; background: var(--watch); }
+.lp-hz, .lp-marks { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; bottom: 0; font: 400 10px/1 var(--mono); color: var(--ink-2); }
+.lp-hz { left: -30px; width: 26px; }
+.lp-hz li, .lp-marks li { position: absolute; transform: translateY(-50%); }
+.lp-hz li { right: 0; }
+.lp-marks { right: -44px; width: 42px; }
+.lp-marks li { left: 0; display: flex; align-items: center; gap: 3px; color: var(--ink); font-weight: 600; }
+.lp-marks li::before { content: ''; width: 6px; height: 1px; background: var(--ink); }
+.lp figcaption { margin: 0; }
+
+/* what changed: a spectrum now against normal */
+.tc { display: grid; gap: 8px; min-width: 0; }
+.tc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.tc-head h3 { margin: 0; }
+.tc-svg { width: 100%; height: auto; display: block; background: var(--paper); box-shadow: inset 0 0 0 1px var(--grid-line); touch-action: pan-y; cursor: crosshair; }
+.tc-svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tc-grid { stroke: var(--grid-fine); stroke-width: 1; }
+.tc-tick { font: 400 10px var(--mono); fill: var(--ink-2); }
+.tc-rise { fill: var(--watch); opacity: .24; }
+.tc-mark { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; }
+.tc-mark-t { font: 600 10px var(--mono); fill: var(--ink); }
+.tc-base-a { fill: var(--ink); opacity: .07; }
+.tc-base { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+.tc-last { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.tc-cur line { stroke: var(--ink); stroke-width: 1; }
+.tc-cur-b { fill: var(--paper-hi); stroke: var(--ink-3); stroke-width: 1.2; }
+.tc-cur-l { fill: var(--ink); }
+.tc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; }
+.tc-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); }
+.tc-key li { display: inline-flex; align-items: center; gap: 6px; }
+.tc-key i { display: inline-block; width: 16px; }
+.tc-k-base { border-top: 1.5px solid var(--ink-3); }
+.tc-k-last { border-top: 2px solid var(--ink); }
+.tc-k-rise { height: 10px; background: var(--watch); opacity: .45; }
+.tc-read { margin: 0; font-size: 12px; min-height: 1.5em; }
+.mine-grid > .mine-tone { grid-column: 1 / -1; }
+.mine-tone h2 { margin: 0; }
+.brk-hear .lp, .brk-hear .tc { margin-top: 14px; }
+
+/* every machine in a row; the check-in that is due; share, remind, print */
+.mine-fleet { padding: 14px 16px; }
+.mine-fleet h2 { margin: 0 0 8px; font-size: 15px; }
+.mine-fleet ul { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 8px; overflow-x: auto; }
+.mine-fl { display: grid; gap: 2px; min-width: 156px; padding: 10px 12px; text-align: left; background: var(--paper); border: 1px solid var(--rule); color: var(--ink); cursor: pointer; font: inherit; }
+.mine-fl b { font-size: 15px; }
+.mine-fl span { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.mine-fl small { color: var(--ink-2); font-size: 12px; }
+.mine-fl.is-watch { box-shadow: inset 4px 0 0 var(--watch); }
+.mine-fl.is-act { box-shadow: inset 4px 0 0 var(--act); }
+.mine-fl[aria-current="true"] { border-color: var(--ink); background: var(--paper-hi); outline: 1px solid var(--ink); }
+.mine-due { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; box-shadow: inset 4px 0 0 var(--ink); }
+.mine-due p { margin: 0; }
+.mine-actions { margin-top: 12px; }
+.mine-remind { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 10px; }
+.mine-remind label { display: grid; gap: 2px; font-size: 12.5px; color: var(--ink-2); }
+.mine-remind input { padding: 7px 8px; border: 1px solid var(--rule); background: var(--paper); font: 500 14px var(--mono); color: var(--ink); }
+.mine-print-head, .mine-print-fine { display: none; }
+
+/* a new card punched: it drops in, then each hole goes through in turn, then it takes its colour */
+@media (prefers-reduced-motion: no-preference) {
+  .mine-card.is-new { animation: card-feed 300ms steps(3, jump-end) both; }
+  .mine-card.is-new .mine-holes i.is-hole { animation: hole-punch 1ms step-end both; animation-delay: calc(var(--at, 380ms) + var(--k, 0) * var(--step, 130ms)); }
+  .mine-card.is-new.is-watch, .mine-card.is-new.is-act { animation: card-feed 300ms steps(3, jump-end) both, card-state 1ms step-end both; animation-delay: 0s, calc(var(--at, 380ms) + var(--n, 0) * var(--step, 130ms) + 40ms); }
+}
+@keyframes card-feed { from { transform: translateY(-12px); opacity: 0; } }
+@keyframes hole-punch { from { background: transparent; border-color: rgba(23, 25, 28, .35); } }
+@keyframes card-state { from { background: #E2E6DD; color: var(--ink); } }
+
+/* the floor's light, named */
+.shed-light { position: absolute; right: 16px; bottom: 132px; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; background: rgba(249, 250, 246, .94); box-shadow: 0 1px 0 var(--grid-line); color: var(--ink); font: 500 11px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+.shed-light i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.shed-light.is-day i { background: var(--ink); }
+.shed-light.is-morning i { background: linear-gradient(0deg, var(--ink) 50%, transparent 50%); }
+.shed-light.is-evening i, .shed-light.is-night i { width: 16px; height: 5px; border-radius: 1px; background: var(--ink); }
+.shed-light.is-night { background: rgba(23, 25, 28, .88); color: var(--paper-hi); }
+.shed-light.is-night i { background: var(--paper-hi); border-color: var(--paper-hi); }
+.shed-light.is-cut i { background: transparent; }
+@media (max-width: 720px) { .shed-light { display: none; } }
+
+/* the landing's three doors, drawn in ink; pointing at one sets it going, in steps */
+.ld-door-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ld-door { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; height: 100%; padding: 0 0 18px; background: var(--paper-hi); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--grid-line); transition: box-shadow 160ms var(--snap); }
+.ld-door:hover, .ld-door:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
+.ld-door-art { display: block; aspect-ratio: 3 / 2; background-color: var(--paper); background-image: linear-gradient(var(--grid-fine) 1px, transparent 1px), linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px); background-size: 12px 12px; box-shadow: 0 1px 0 var(--grid-line); }
+.ld-door-art svg { width: 100%; height: 100%; display: block; }
+.ld-door strong { padding: 6px 20px 0; font-size: 19px; }
+.ld-door > span:not(.ld-door-art):not(.ld-door-go) { padding: 0 20px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.ld-door-go { padding: 4px 20px 0; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dr { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dr .dr-faint { stroke: var(--grid-line); stroke-width: 1.5; }
+.dr .dr-fill { fill: var(--ink); stroke: none; }
+.dr .dr-coin { fill: var(--paper-hi); }
+.dr-spin { transform-box: view-box; transform-origin: 70px 52px; }
+.dr-tally rect:last-child { transform-box: view-box; transform-origin: 115px 56px; }
+.dr-voter { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .ld-door:hover .dr-spin, .ld-door:focus-visible .dr-spin { animation: dr-spin 1.2s steps(12) infinite; }
+  .ld-door:hover .dr-waves path, .ld-door:focus-visible .dr-waves path { animation: dr-wave 900ms steps(1) infinite; }
+  .ld-door:hover .dr-waves path:nth-child(2), .ld-door:focus-visible .dr-waves path:nth-child(2) { animation-delay: 150ms; }
+  .ld-door:hover .dr-waves path:nth-child(3), .ld-door:focus-visible .dr-waves path:nth-child(3) { animation-delay: 300ms; }
+  .ld-door:hover .dr-tally rect:last-child, .ld-door:focus-visible .dr-tally rect:last-child { animation: dr-tally 1.6s steps(4) infinite alternate; }
+  .ld-door:hover .dr-voter, .ld-door:focus-visible .dr-voter { animation: dr-vote 1.2s steps(2) infinite; }
+  .ld-door:hover .dr-v1, .ld-door:focus-visible .dr-v1 { animation-delay: 200ms; }
+  .ld-door:hover .dr-v2, .ld-door:focus-visible .dr-v2 { animation-delay: 400ms; }
+}
+@keyframes dr-spin { to { transform: rotate(360deg); } }
+@keyframes dr-wave { 50% { opacity: .12; } }
+@keyframes dr-tally { to { transform: scaleY(2.6); } }
+@keyframes dr-vote { 50% { transform: translateY(-5px); } }
+@media (max-width: 900px) { .ld-door-row { grid-template-columns: 1fr; } }
+
+/* Your machine, printed: the report only, without the recorder, the controls or the app around it */
+@media print {
+  body:has(.view-mine) > :not(main), body:has(.view-mine) main > :not(.view-mine) { display: none !important; }
+  body:has(.view-mine) { background: #fff; }
+  .view-mine .mine-rec, .view-mine .mine-set, .view-mine .mine-backup, .view-mine .mine-try, .view-mine .mine-pick, .view-mine .mine-fleet, .view-mine .mine-due, .view-mine .mine-note, .view-mine .mine-actions, .view-mine .mine-remind, .view-mine .mine-detail, .view-mine .tc .seg, .view-mine .tc-read, .view-mine .mine-head { display: none !important; }
+  .view-mine .mine-print-head { display: flex !important; grid-column: 1 / -1; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 0 0 6px; border-bottom: 1.5px solid var(--ink); }
+  .view-mine .mine-print-fine { display: block; }
+  .view-mine .mine-grid { grid-template-columns: 1fr; gap: 10px; }
+  .view-mine .region { padding: 8px 0; box-shadow: none; background: none; break-inside: avoid; }
+  .view-mine .mine-card, .view-mine .tc-rise { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+.tc-wrap { min-width: 0; }
+.tc-wrap .tc-svg { width: 100%; height: auto; max-width: 100%; }
+.ld-door { box-shadow: none; outline: 1px solid var(--grid-line); outline-offset: -1px; transition: outline-color 160ms var(--snap); }
+.ld-door:hover { outline-color: var(--ink); box-shadow: none; }
+.ld-door:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: none; }
+.dr-bolt { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .ld-door:hover .dr-bolt, .ld-door:focus-visible .dr-bolt { animation: dr-vote 1.2s steps(2) infinite; }
+}
+.mine-state { flex-wrap: wrap; }

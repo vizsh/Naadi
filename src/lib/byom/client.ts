@@ -9,14 +9,21 @@
 import type { ClipIn, MachineExport, MachineSettings, MachineView } from './types';
 
 // ---------------------------------------------------------------- machines this browser holds
-export interface Held { id: string; key: string; name: string; settings?: MachineSettings; createdAt?: number }
+export interface Held {
+  id: string; key: string; name: string; settings?: MachineSettings; createdAt?: number;
+  /** the latest report in brief, for the row of machines without a request per machine */
+  last?: { phase: 'learning' | 'watching'; need: number; state: 'normal' | 'watch' | 'act'; idx: number; at: number | null };
+}
 const LS = 'naadi-machines-v1';
 export function held(): Held[] {
   try { const v = JSON.parse(localStorage.getItem(LS) ?? '[]'); return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && typeof x.key === 'string') : []; } catch { return []; }
 }
+/** Adds a machine first in the list, or updates it where it already stands. */
 export function hold(h: Held) {
-  const list = held().filter((x) => x.id !== h.id);
-  localStorage.setItem(LS, JSON.stringify([h, ...list]));
+  const list = held();
+  const i = list.findIndex((x) => x.id === h.id);
+  if (i >= 0) list[i] = h; else list.unshift(h);
+  localStorage.setItem(LS, JSON.stringify(list));
   window.dispatchEvent(new Event('naadi-machines'));
 }
 export function forget(id: string) {
@@ -116,7 +123,9 @@ export const api = {
 /** Keeps this browser's copy of the machine's settings current, for a restore. */
 export function remember(h: Held, v: MachineView) {
   const { name, kind, rpm, baselineN, replaceAt, createdAt } = v.machine;
-  hold({ ...h, name, settings: { name, kind, rpm, baselineN, replaceAt }, createdAt });
+  const r = v.report, c = r.cards[r.cards.length - 1];
+  const last: Held['last'] = { phase: r.phase, need: r.need, state: r.phase === 'watching' && c ? c.state : 'normal', idx: r.phase === 'watching' && c ? c.idx : 0, at: c?.at ?? null };
+  hold({ ...h, name, settings: { name, kind, rpm, baselineN, replaceAt }, createdAt, last });
 }
 
 /** Sends one recording: queued first, so it survives a closed tab; mirrored once stored. */

@@ -12,7 +12,12 @@ import { record, type Recorder } from '@/lib/byom/record';
 import { ApiError, api, discard, dropMirror, dropMirrored, dropOutbox, flush, forget, held, hold, mirrored, outbox, remember, restore, shareLink, takeShared, upload, type Held } from '@/lib/byom/client';
 import { KIND_RPM, LIMITS, MACHINE_KINDS, type MachineExport, type MachineKind, type MachineView, type ReportCard } from '@/lib/byom/types';
 import { StatusIcon, Icon } from '@/components/shell/Icons';
+import { LivePrint } from '@/components/viz/LivePrint';
+import { ToneChart } from '@/components/viz/ToneChart';
+import { marksFor } from '@/lib/analyse/spectra';
+import { useReducedMotion } from '@/lib/hooks';
 import { useUi } from '@/lib/ui-text';
+import { DueBanner, Fleet, Remind, cardPicture, holeDots, punchStyle, saveFile, usePunch } from './extras';
 
 const SECONDS = 8;
 type Status = 'loading' | 'ready' | 'lost' | 'offline';
@@ -20,7 +25,9 @@ type Status = 'loading' | 'ready' | 'lost' | 'offline';
 export function MyMachine() {
   const T = useUi().mine;
   const [list, setList] = useState<Held[]>([]);
-  const [cur, setCur] = useState<Held | null>(null);
+  // the machine on show, by id: its entry in the list changes on every save, its id never does
+  const [curId, setCurId] = useState<string | null>(null);
+  const cur = list.find((x) => x.id === curId) ?? null;
   const [adding, setAdding] = useState(false);
   const [view, setView] = useState<MachineView | null>(null);
   const [status, setStatus] = useState<Status>('loading');
@@ -33,7 +40,7 @@ export function MyMachine() {
     const sync = () => {
       const l = held();
       setList(l);
-      setCur((c) => (c && l.find((x) => x.id === c.id)) ?? l[0] ?? null);
+      setCurId((c) => (c && l.some((x) => x.id === c) ? c : l[0]?.id ?? null));
       if (!l.length) setAdding(true);
     };
     const shared = takeShared();
@@ -57,12 +64,12 @@ export function MyMachine() {
     }
   }, [T]);
   useEffect(() => {
-    if (!cur) return;
-    const id = window.setTimeout(() => { void load(cur); }, 0);
-    const on = () => { void load(cur); };
-    window.addEventListener('online', on);
-    return () => { window.clearTimeout(id); window.removeEventListener('online', on); };
-  }, [cur, load]);
+    if (!curId) return;
+    const go = () => { const h = held().find((x) => x.id === curId); if (h) void load(h); };
+    const id = window.setTimeout(go, 0);
+    window.addEventListener('online', go);
+    return () => { window.clearTimeout(id); window.removeEventListener('online', go); };
+  }, [curId, load]);
 
   const got = (h: Held, v: MachineView) => { setView(v); remember(h, v); setStatus('ready'); };
 
@@ -76,7 +83,7 @@ export function MyMachine() {
         {list.length > 0 && (
           <div className="mine-pick">
             <label><span>{T.pick}</span>
-              <select value={cur?.id ?? ''} onChange={(e) => { setCur(list.find((x) => x.id === e.target.value) ?? null); setAdding(false); setNote(null); }}>
+              <select value={curId ?? ''} onChange={(e) => { setCurId(e.target.value); setAdding(false); setNote(null); }}>
                 {list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>
             </label>
@@ -85,11 +92,13 @@ export function MyMachine() {
         )}
       </div>
       {adding ? (
-        <NewMachine onCancel={list.length ? () => setAdding(false) : undefined} onMade={(h, v) => { hold(h); remember(h, v); setCur(h); setAdding(false); got(h, v); }} />
+        <NewMachine onCancel={list.length ? () => setAdding(false) : undefined} onMade={(h, v) => { hold(h); remember(h, v); setCurId(h.id); setAdding(false); got(h, v); }} />
       ) : cur && (
         <>
+          {list.length > 1 && <Fleet list={list} curId={curId} onPick={(id) => { setCurId(id); setNote(null); }} />}
+          {status === 'ready' && <DueBanner h={cur} onRecord={() => { const b = document.querySelector<HTMLButtonElement>('.mine-go'); b?.scrollIntoView({ block: 'center' }); b?.focus(); }} />}
           {note && <p className={`mine-note${note.bad ? ' is-bad' : ''}`} role="status">{note.text}</p>}
-          {status === 'lost' && <Lost h={cur} n={mirrorN} onRestored={(h, v) => { setCur(h); got(h, v); setNote({ text: T.restored }); }} onForget={async () => { await dropMirror(cur.id); await dropOutbox(cur.id); forget(cur.id); setView(null); }} />}
+          {status === 'lost' && <Lost h={cur} n={mirrorN} onRestored={(h, v) => { setCurId(h.id); got(h, v); setNote({ text: T.restored }); }} onForget={async () => { await dropMirror(cur.id); await dropOutbox(cur.id); forget(cur.id); setView(null); }} />}
           {status === 'offline' && (
             <div className="region mine-off" role="alert"><p>{T.offline}{waiting > 0 && ` ${T.waiting(waiting)}`}</p><button type="button" className="btn" onClick={() => void load(cur)}>{T.retry}</button></div>
           )}
@@ -150,9 +159,17 @@ function Machine({ h, v, waiting, onView, onNote, onWaiting, onGone }: { h: Held
   const last = r.cards[r.cards.length - 1];
   const numOf = (seq: number) => v.clips.findIndex((c) => c.seq === seq) + 1;
   const [open, setOpen] = useState<number | null>(null);
+  const reduced = useReducedMotion();
+  const fresh = usePunch(r.cards, reduced);
+  const V = useUi().viz;
+  const bearingFirst = /^(BRG|LUB)/.test(r.ranked[0]?.id ?? '');
   return (
     <div className="mine-grid">
-      <Recorder h={h} learning={r.phase === 'learning'} n={done + 1} of={m.baselineN} onView={onView} onNote={onNote} onWaiting={onWaiting} waiting={waiting} />
+      <div className="region mine-print-head" aria-hidden="true">
+        <b>{V.report.head} · {m.name}</b>
+        <span>{T.kinds[m.kind]} · {m.rpm} rpm · {V.report.printed(new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
+      </div>
+      <Recorder h={h} rpm={m.rpm} learning={r.phase === 'learning'} n={done + 1} of={m.baselineN} onView={onView} onNote={onNote} onWaiting={onWaiting} waiting={waiting} />
       <div className="region mine-now" aria-live="polite">
         <h2>{T.nowH}</h2>
         {r.phase === 'learning' ? <p>{T.learning(r.need)}</p> : last && (
@@ -172,6 +189,9 @@ function Machine({ h, v, waiting, onView, onNote, onWaiting, onGone }: { h: Held
         )}
         {r.warnings.map((w) => <p key={w} className="fine">{w}</p>)}
         <p className="fine">{v.storage === 'memory' ? T.storageMem : T.storageUp}</p>
+        {r.phase === 'watching' && last && <ShareRow v={v} onNote={onNote} />}
+        <Remind h={h} onNote={onNote} />
+        <p className="fine mine-print-fine">{V.report.fine}</p>
       </div>
       <div className="region mine-cards">
         <h2>{T.cardsH}</h2>
@@ -179,8 +199,8 @@ function Machine({ h, v, waiting, onView, onNote, onWaiting, onGone }: { h: Held
         <ol className="mine-strip">
           {r.cards.map((c, i) => (
             <li key={c.seq}>
-              <button type="button" className={`mine-card is-${c.state}${c.baseline ? ' is-base' : ''}`} aria-expanded={open === c.seq} aria-label={`${T.cardOf(i + 1)}, ${T.states[c.state]}`} onClick={() => setOpen(open === c.seq ? null : c.seq)}>
-                <span className="mine-holes">{c.holes.map((x, j) => <i key={j} className={x ? 'is-hole' : ''} />)}</span>
+              <button type="button" className={`mine-card is-${c.state}${c.baseline ? ' is-base' : ''}${fresh === c.seq ? ' is-new' : ''}`} style={fresh === c.seq ? punchStyle(c.holes) : undefined} aria-expanded={open === c.seq} aria-label={`${T.cardOf(i + 1)}, ${T.states[c.state]}`} onClick={() => setOpen(open === c.seq ? null : c.seq)}>
+                <span className="mine-holes">{holeDots(c.holes, fresh === c.seq)}</span>
                 <span className="mono">{c.baseline ? 'B' : i + 1}</span>
               </button>
               {c.label && <small>{c.label}</small>}
@@ -192,6 +212,13 @@ function Machine({ h, v, waiting, onView, onNote, onWaiting, onGone }: { h: Held
           return i >= 0 ? <CardDetail h={h} c={r.cards[i]} k={i + 1} onView={(nv) => { setOpen(null); onView(nv); }} onNote={onNote} /> : null;
         })()}
       </div>
+      {r.spectra && (
+        <div className="region mine-tone">
+          <h2>{V.tone.title}</h2>
+          <p className="sub">{r.phase === 'learning' ? V.tone.subLearning : V.tone.sub}</p>
+          <ToneChart key={bearingFirst ? 'env' : 'low'} s={r.spectra} initial={bearingFirst ? 'env' : 'low'} />
+        </div>
+      )}
       {r.phase === 'watching' && <Trend cards={r.cards} />}
       <Settings h={h} v={v} onView={onView} onNote={onNote} />
       <Backup h={h} v={v} onView={onView} onNote={onNote} onGone={onGone} />
@@ -199,10 +226,12 @@ function Machine({ h, v, waiting, onView, onNote, onWaiting, onGone }: { h: Held
   );
 }
 
-function Recorder({ h, learning, n, of, waiting, onView, onNote, onWaiting }: { h: Held; learning: boolean; n: number; of: number; waiting: number; onView: (v: MachineView) => void; onNote: (n: { text: string; bad?: boolean } | null) => void; onWaiting: (n: number) => void }) {
-  const T = useUi().mine;
+function Recorder({ h, rpm, learning, n, of, waiting, onView, onNote, onWaiting }: { h: Held; rpm: number; learning: boolean; n: number; of: number; waiting: number; onView: (v: MachineView) => void; onNote: (n: { text: string; bad?: boolean } | null) => void; onWaiting: (n: number) => void }) {
+  const T = useUi().mine, P = useUi().viz.lp;
   const [label, setLabel] = useState('');
   const [rec, setRec] = useState<{ left: number; level: number } | null>(null);
+  const [print, setPrint] = useState<{ analyser: AnalyserNode; seconds: number } | null>(null);
+  const mk = marksFor(rpm);
   const [busy, setBusy] = useState(false);
   const live = useRef<Recorder | null>(null);
   useEffect(() => () => live.current?.cancel(), []);
@@ -213,6 +242,7 @@ function Recorder({ h, learning, n, of, waiting, onView, onNote, onWaiting }: { 
     catch { onNote({ text: T.micNo, bad: true }); return; }
     live.current = r;
     setRec({ left: SECONDS, level: 0 });
+    setPrint({ analyser: r.analyser, seconds: r.seconds });
     let got;
     try { got = await r.done; } catch { setRec(null); live.current = null; return; }
     live.current = null; setRec(null);
@@ -251,6 +281,7 @@ function Recorder({ h, learning, n, of, waiting, onView, onNote, onWaiting }: { 
           <small>{zone === 'quiet' ? T.tooQuiet : zone === 'loud' ? T.tooLoud : T.good}</small>
         </div>
       )}
+      {print && <LivePrint live={print} marks={[{ f: mk.x1, label: '1×' }, { f: mk.bpfo, label: 'BPFO' }]} label={P.aria(Math.round(print.seconds))} caption={rec ? `${P.live}. ${P.how}` : `${P.last}. ${P.how}`} />}
       {waiting > 0 && !rec && (
         <p className="mine-note">{T.waiting(waiting)} <button type="button" className="btn-quiet" onClick={async () => {
           const f = await flush(h);
@@ -259,6 +290,34 @@ function Recorder({ h, learning, n, of, waiting, onView, onNote, onWaiting }: { 
           onWaiting(f.waiting);
         }}>{T.sendNow}</button></p>
       )}
+    </div>
+  );
+}
+
+/** Share the latest card as a picture (the phone's share sheet where there is one), print the report. */
+function ShareRow({ v, onNote }: { v: MachineView; onNote: (n: { text: string; bad?: boolean } | null) => void }) {
+  const T = useUi().mine, V = useUi().viz;
+  const [busy, setBusy] = useState(false);
+  const r = v.report, last = r.cards[r.cards.length - 1];
+  const share = async () => {
+    setBusy(true);
+    try {
+      const top = r.ranked[0];
+      const f = await cardPicture(v, {
+        state: T.states[last.state], idx: T.idx(last.idx.toFixed(2)), cause: top ? `${top.name} · ${Math.round(top.p * 100)}%` : null,
+        foot: V.share.foot, when: new Date(last.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+      });
+      const data = { files: [f], title: v.machine.name, text: V.share.text(v.machine.name, T.states[last.state], last.idx.toFixed(2)) };
+      if (navigator.canShare?.(data)) {
+        try { await navigator.share(data); onNote({ text: V.share.shared }); } catch (e) { if ((e as Error).name !== 'AbortError') throw e; }
+      } else { saveFile(f); onNote({ text: V.share.saved }); }
+    } catch { onNote({ text: V.share.failed, bad: true }); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="mine-row mine-actions">
+      <button type="button" className="btn" disabled={busy} onClick={share}><Icon name="download" />{V.share.button}</button>
+      <button type="button" className="btn" onClick={() => window.print()}>{V.report.button}</button>
     </div>
   );
 }

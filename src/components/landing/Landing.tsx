@@ -13,6 +13,7 @@ import { activeShed, heroName } from '@/lib/model/setup';
 import { HeroShed } from '@/components/home/HeroShed';
 import { WatchItRun } from '@/components/tour/start';
 import { Attract } from './Attract';
+import { Doors } from './Doors';
 import { Count } from '@/components/shell/Count';
 import { Icon } from '@/components/shell/Icons';
 import { useUi } from '@/lib/ui-text';
@@ -63,7 +64,7 @@ function useReveal() {
 
 export function Landing() {
   const m = getModel();
-  const L = useUi().landing;
+  const L = useUi().landing, D = useUi().viz.doors;
   const root = useReveal();
   const lang = useNaadi((x) => x.lang);
   const setLang = useNaadi((x) => x.setLang);
@@ -74,7 +75,7 @@ export function Landing() {
       <header className="ld-bar">
         <Link href="/" className="ld-brand" aria-label="NAADI home"><span className="deva">नाडी</span> <span className="ld-latin">NAADI</span></Link>
         <nav className="ld-nav" aria-label="On this page">
-          <a href="#how">{L.how}</a><a href="#features">{L.inside}</a><a href="#results">{L.results}</a>
+          <a href="#how">{L.how}</a><a href="#features">{L.inside}</a><a href="#results">{L.results}</a><a href="#try">{D.nav}</a>
         </nav>
         <div className="ld-cta">
           <div className="seg lang ld-lang" role="group" aria-label="Language">
@@ -146,6 +147,8 @@ export function Landing() {
             <p className="ld-saved" {...rise(5)}><span>{L.saved}</span><strong><Count value={m.cost.saving} format={inr} /></strong></p>
           </section>
         )}
+
+        <Doors />
 
         <section className="ld-end" aria-labelledby="ld-end">
           <h2 id="ld-end">{L.endH}</h2>

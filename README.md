@@ -117,7 +117,7 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 | [`/break`](https://naadi-iota.vercel.app/break) | **Break it yourself.** Tape a ₹1 coin to a blade, back off a bolt, shim the motor or add grit to the bearing, press **Hear it**, and watch the card punch and the cause get named. |
 | [`/audience`](https://naadi-iota.vercel.app/audience) | **Audience mode.** Put it on a projector. The room scans the QR code and votes **Approve** or **Ignore** on their phones, and the vote picks which fortnight plays. |
 
-The backend for your own machine, and its safeguards, are in [docs/34](docs/34-your-machine-break-it-audience.md).
+The backend for your own machine, and its safeguards, are in [docs/34](docs/34-your-machine-break-it-audience.md). The live print, the spectrum comparison, the punched cards and day and night on the floor are in [docs/35](docs/35-seeing-and-touching.md).
 
 <details>
 <summary><b>Every route, and running it locally</b></summary>

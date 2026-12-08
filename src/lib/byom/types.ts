@@ -1,6 +1,7 @@
 // Your own machine (docs/34): the shapes the browser and the server share. A clip is what a phone
 // sends after a recording: the Live Lab's 21 features on up to 48 frames, and the plain and
 // envelope spectra on NAADI's fixed 0.5 Hz grid. The audio itself never leaves the phone.
+import type { Spectra } from '@/lib/analyse/spectra';
 
 export const MACHINE_KINDS = ['fan', 'motor', 'pump', 'washer', 'other'] as const;
 export type MachineKind = (typeof MACHINE_KINDS)[number];
@@ -55,6 +56,8 @@ export interface MachineReport {
   ranked: { id: string; name: string; p: number }[];
   evidence: { rule: string; text: string }[];
   changed: { lo: number; hi: number; db: number }[];
+  /** the mean of the baseline clips against the latest clip, for the chart (null with no clips) */
+  spectra: Spectra | null;
   warnings: string[];
 }
 export interface MachineView { machine: MachinePublic; report: MachineReport; clips: ClipMeta[]; storage: 'memory' | 'upstash' }

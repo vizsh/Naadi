@@ -279,7 +279,7 @@
       },
       "MachineView": {
         "type": "object",
-        "description": "The machine, its clips (metadata) and the NAADI report: cards (holes, state, degradation index), change point, forecast in seconds (P10/P50/P90), ranked causes and evidence.",
+        "description": "The machine, its clips (metadata) and the NAADI report: cards (holes, state, degradation index), change point, forecast in seconds (P10/P50/P90), ranked causes and evidence, and `spectra`: the mean of the baseline clips against the latest clip (plain and envelope, dB, peak per step, 0–500 Hz or 0–1000 Hz for fast shafts) with the 1×, 2×, BPFO and BPFI frequencies for its rpm.",
         "properties": {
           "machine": {
             "type": "object"

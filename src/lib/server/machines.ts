@@ -13,6 +13,7 @@
 // - memory mode is reported, and every machine can be exported and imported whole.
 import { HOLE_NAMES } from '@/lib/analyse/dsp';
 import { assess, type CardFeatures } from '@/lib/analyse/pipeline';
+import { spectraOf } from '@/lib/analyse/spectra';
 import { hashKey, newId, newKey } from './devices';
 import { upstashRun, storageMode } from './kv';
 import { LIMITS, MACHINE_KINDS, KIND_RPM, type ClipIn, type ClipMeta, type MachineExport, type MachineKind, type MachinePublic, type MachineReport, type MachineSettings } from '@/lib/byom/types';
@@ -278,7 +279,8 @@ export function report(m: StoredMachine, clips: StoredClip[]): MachineReport {
     out = {
       phase: 'learning', need,
       cards: clips.map((c) => ({ seq: c.seq, at: c.at, ...(c.label ? { label: c.label } : {}), baseline: true, holes: Array(HOLES).fill(false), state: 'normal', idx: 0, frac: 0 })),
-      change: null, rul: null, diagnosing: false, ranked: [], evidence: [], changed: [], warnings,
+      change: null, rul: null, diagnosing: false, ranked: [], evidence: [], changed: [],
+      spectra: spectraOf(clips.map((c) => ({ low: unpack(c.low), env: unpack(c.env) })), null, m.rpm), warnings,
     };
   } else {
     const t0 = clips[0].at;
@@ -295,6 +297,7 @@ export function report(m: StoredMachine, clips: StoredClip[]): MachineReport {
       ranked: a.diagnosing ? a.ranked.slice(0, 3).map((r) => ({ id: r.id, name: r.name, p: Math.round(r.p * 1000) / 1000 })) : [],
       evidence: a.evidence.map((e) => ({ rule: e.rule, text: e.text })),
       changed: a.changed.map((c) => ({ lo: Math.round(c.lo), hi: Math.round(c.hi), db: Math.round(c.db * 10) / 10 })),
+      spectra: spectraOf(feats.slice(0, m.baselineN), feats.slice(-1), m.rpm),
       warnings,
     };
   }

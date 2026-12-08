@@ -288,6 +288,48 @@ const en = {
     ifFails: (cost: string) => `about ${cost} if it fails`,
     memory: 'This server keeps votes in its own memory. On a host that runs several copies (Vercel), set UPSTASH_REDIS_REST_URL and _TOKEN so every phone reaches the same room.',
   },
+  viz: {
+    lp: {
+      live: 'Live print', last: 'This recording',
+      how: 'Time runs across, pitch goes up, darker is louder. A level line is a steady tone; a vertical streak is a knock.',
+      aria: (s: number) => `A print of ${s} seconds of sound: time across, pitch up, darker is louder`,
+    },
+    tone: {
+      title: 'What changed', sub: 'The latest recording against the average of the normal ones.',
+      subLearning: 'The average of the normal recordings so far. Once NAADI knows normal, each check-in is drawn over it.',
+      subBreak: 'The machine as it is now, against it healthy.',
+      plain: 'Plain spectrum', env: 'Envelope spectrum',
+      plainHint: 'Shaft tones live here: unbalance at 1×, misalignment at 2×, looseness as a comb of harmonics.',
+      envHint: 'How often something strikes: a bearing fault rings here, at BPFO for the outer race and BPFI for the inner.',
+      normal: 'Normal, average', latest: 'Latest', healthy: 'Healthy', now: 'Now',
+      rise: 'Shaded: 6 dB or more above normal',
+      readout: (hz: string, a: string, b: string | null, d: string | null) => (b === null ? `${hz} Hz · normal ${a} dB` : `${hz} Hz · normal ${a} dB · now ${b} dB (${d})`),
+      keys: 'Point at the chart, or focus it and use the arrow keys, to read a frequency.',
+    },
+    fleet: { title: 'Your machines', learning: (n: number) => `Learning, ${n} to go`, never: 'No check-in yet', ago: (t: string) => `${t} ago` },
+    since: { now: 'just now', min: (n: number) => `${n} min`, h: (n: number) => `${n} h`, d: (n: number) => (n === 1 ? '1 day' : `${n} days`) },
+    share: {
+      button: 'Share the card', shared: 'Shared.', saved: 'Picture saved.', failed: 'This browser could not make the picture.',
+      foot: 'Read by NAADI from the sound alone',
+      text: (name: string, state: string, idx: string) => `${name}: ${state}, ${idx}× the edge of normal. Read by NAADI from the sound alone.`,
+    },
+    remind: {
+      button: 'Remind me daily', at: 'At', made: 'Saved a calendar file: open it to add the daily reminder.',
+      title: (name: string) => `Check in on ${name}`, body: 'Record 8 seconds of it running, from the same spot as before, on NAADI.',
+      due: (t: string) => `Last check-in ${t} ago. A check-in a day, from the same spot, keeps the cards comparable.`, now: 'Record now',
+    },
+    report: {
+      button: 'Print or save as PDF', head: 'NAADI report', printed: (d: string) => `Printed ${d}`,
+      fine: 'Cards read by NAADI against this machine’s own normal recordings. The forecast is a range, not a promise.',
+    },
+    light: { night: 'Night · tube lights', morning: 'Morning sun', day: 'Afternoon', evening: 'Evening · tube lights', cut: 'Power cut' },
+    doors: {
+      nav: 'Try it', title: 'Try it yourself', sub: 'Three ways in. Each runs the same NAADI pipeline that reads the demo shed.',
+      break: { h: 'Break it yourself', p: 'Tape a coin to a blade, back off a bolt, put grit in the bearing. NAADI names what you did from the sound alone.', go: 'Break the machine' },
+      mine: { h: 'Your own machine', p: 'Teach NAADI a fan, motor or pump with three recordings, then check in on it every day.', go: 'Add a machine' },
+      aud: { h: 'Let the room decide', p: 'Put a QR code on the projector. Everyone votes on their phone to approve the repair or ignore it, then watches what follows.', go: 'Start a room' },
+    },
+  },
   drawer: {
     summary: (n: number, act: number, watch: number, card: number) => `${n} machines · ${act} act · ${watch} watch · card ${card}`,
     open: 'Open the card record', close: 'Close the card record', more: 'Show more of the record',

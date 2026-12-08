@@ -25,6 +25,7 @@ import { COST } from '@/lib/model/decide';
 import { getModel } from '@/lib/model';
 import { baseLevel } from '@/lib/model/replay';
 import { heroName } from '@/lib/model/setup';
+import { daylightAt, powerCutAt } from '@/lib/twin/daylight';
 
 // the stethoscope and its sound code load only when Listen is pressed
 const Stethoscope = dynamic(() => import('./Stethoscope').then((m) => m.Stethoscope), { ssr: false });
@@ -109,7 +110,7 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
   }, [gen]);
 
   // looking ahead (docs/33 §11): forecast cards past now; the ghost (§12) borrows the same view
-  const Ah = useUi().ahead, Gh = useUi().ghost;
+  const Ah = useUi().ahead, Gh = useUi().ghost, Vl = useUi().viz.light;
   const lang = useNaadi((s) => s.lang);
   const [ahead, setAhead] = useState(0);
   const [ghost, setGhost] = useState<'ghost' | 'saved' | null>(null);
@@ -283,6 +284,11 @@ export function ShedTwin({ machines, index, selected, shaftHz, onSelect, live = 
           </button>
         </div>
       </div>
+      {status === 'ready' && (() => {
+        // the floor is lit by the hour of the card on show (docs/35); this names the light
+        const k = shownAhead > 0 ? N_PAST - 1 + Math.round(shownAhead * CARDS_PER_DAY) : index, d = daylightAt(k), cut = powerCutAt(k);
+        return <p className={`shed-light is-${d}${cut ? ' is-cut' : ''}`} aria-hidden="true"><i />{Vl[d]}{cut ? ` · ${Vl.cut}` : ''}</p>;
+      })()}
       {hero?.rul && status === 'ready' && !ghost && (
         <div className="ahead">
           <label>

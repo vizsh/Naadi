@@ -12,6 +12,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { N_PAST, mulberry32, type State } from '@/lib/model/core';
+import { daylightAt, type Daylight } from './daylight';
 import { defectFactors, trueRpm } from '@/lib/model/physics';
 import { offReason, type Machine } from '@/lib/model/shed';
 import type { FutureCard } from '@/lib/model/ahead';
@@ -19,6 +20,18 @@ import { activeBearing, activeFault, activeShed, heroId, type Family } from '@/l
 import { motionAt } from './motion';
 
 const PAPER = 0xf3f4ef;
+
+// Day and night (docs/35): the floor is lit by the hour of the card on show, in the four steps of
+// a card day and never in between. Mornings come in low from the east, afternoons from high, and
+// after dark the shed is lit by its tube lights, overhead, with the paper a shade greyer.
+type Light = { hemi: number; sky: number; ground: number; sun: number; sunCol: number; pos: [number, number, number]; paper: number; env: number; floor: number; shadow: number; exposure: number };
+const LIGHTS: Record<Daylight, Light> = {
+  night: { hemi: 0.34, sky: 0xd5deeb, ground: 0xa9afa7, sun: 1.05, sunCol: 0xe6eeff, pos: [2.6, 18, 0.9], paper: 0xc9cec6, env: 0.2, floor: 0xbcc2bb, shadow: 0.13, exposure: 0.86 },
+  morning: { hemi: 1.0, sky: 0xfff6ea, ground: 0xd6d9d0, sun: 2.4, sunCol: 0xffe4bd, pos: [-15, 8.5, 7], paper: 0xf2efe4, env: 0.42, floor: 0xfbf6ea, shadow: 0.26, exposure: 1.02 },
+  day: { hemi: 1.2, sky: 0xffffff, ground: 0xd6d9d0, sun: 2.2, sunCol: 0xfffaf0, pos: [7, 15, 9], paper: PAPER, env: 0.42, floor: 0xffffff, shadow: 0.2, exposure: 1.02 },
+  evening: { hemi: 0.62, sky: 0xf0ebe4, ground: 0xbfc1b8, sun: 1.35, sunCol: 0xfff0d8, pos: [2.6, 18, 0.9], paper: 0xdcded5, env: 0.3, floor: 0xdfe1d9, shadow: 0.15, exposure: 0.94 },
+};
+
 const COL = {
   frame: 0x59626a, body: 0x7b858d, steel: 0xb8bec3, motor: 0x46525c, cloth: 0xece9df, yarn: 0xd8d3c6,
   belt: 0x2a2c2e, chakki: 0x68717a, stone: 0xa39e94, grain: 0xbfae86, sack: 0xeeede6, enamel: 0x55635b,
@@ -679,10 +692,12 @@ export class ShedEngine {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(12, 12);
     t.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+    this.floorMat = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), this.floorMat);
     floor.rotation.x = -Math.PI / 2;
     this.scene.add(floor);
-    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(34, 24), new THREE.ShadowMaterial({ color: 0x1d2b27, opacity: 0.2 }));
+    this.catcherMat = new THREE.ShadowMaterial({ color: 0x1d2b27, opacity: 0.2 });
+    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(34, 24), this.catcherMat);
     catcher.rotation.x = -Math.PI / 2;
     catcher.position.set(1.5, 0.002, -0.5);
     catcher.receiveShadow = true;
@@ -1512,6 +1527,33 @@ export class ShedEngine {
   }
 
   // ------------------------------------------------------------ state → paint
+  private lit: Daylight = 'day';
+  // the floor is unlit point paper, so the hour tints it directly
+  private floorMat: THREE.MeshBasicMaterial | null = null;
+  private catcherMat: THREE.ShadowMaterial | null = null;
+  /** The light for the card on show, and the power cut's share of it (set in paint()). */
+  private daylight() {
+    const cut = this.powerCut;
+    // the landing's hero keeps its one light; the floor follows the card on show
+    if (this.opts.hero) { this.hemi.intensity = cut ? 0.85 : 1.2; return; }
+    const d = daylightAt(this.index), L = LIGHTS[d], dark = d === 'night' || d === 'evening';
+    this.lit = d;
+    // after dark the "sun" is the tube lights, so a power cut takes most of it away
+    this.hemi.intensity = L.hemi * (cut ? (dark ? 0.55 : 0.7) : 1);
+    this.hemi.color.setHex(L.sky); this.hemi.groundColor.setHex(L.ground);
+    this.sun.intensity = L.sun * (cut && dark ? 0.22 : 1);
+    this.sun.color.setHex(L.sunCol); this.sun.position.set(...L.pos);
+    this.renderer.setClearColor(L.paper, 1);
+    if (this.scene.fog instanceof THREE.Fog) this.scene.fog.color.setHex(L.paper);
+    this.scene.environmentIntensity = L.env * (cut && dark ? 0.6 : 1);
+    this.renderer.toneMappingExposure = L.exposure * (cut && dark ? 0.85 : 1);
+    // a power cut after dark leaves the floor in the grey of the windows alone
+    this.floorMat?.color.setHex(cut && dark ? 0xa7ada6 : L.floor);
+    if (this.catcherMat) this.catcherMat.opacity = L.shadow;
+  }
+  /** What lights the floor now, for the page's stamp. */
+  light() { return { daylight: this.lit, powerCut: this.powerCut }; }
+
   private paint() {
     const zero = new THREE.Matrix4().makeScale(0, 0, 0);
     const c3 = new THREE.Color();
@@ -1594,7 +1636,7 @@ export class ShedEngine {
     }
     this.tubeMat.emissiveIntensity = this.powerCut ? 0 : 1.1;
     this.tubeMat.color.setHex(this.powerCut ? 0xb9bdb7 : 0xf6f8f4);
-    this.hemi.intensity = this.powerCut ? 0.85 : 1.2;
+    this.daylight();
     if (L) for (const e of L.edges) e.material = this.selected === LIVE_ID ? this.edgeSel : this.edgeMat;
   }
 

@@ -1,9 +1,10 @@
 'use client';
 // A recording from the microphone with the phone's own processing switched off (echo
 // cancellation, noise suppression and automatic gain would each reshape the machine's sound
-// between clips). Reports the level as it goes, for the meter.
+// between clips). Reports the level as it goes, for the meter, and hands out an analyser for the
+// live print.
 export interface Recording { x: Float32Array; sr: number }
-export interface Recorder { done: Promise<Recording>; cancel: () => void }
+export interface Recorder { done: Promise<Recording>; cancel: () => void; analyser: AnalyserNode; seconds: number }
 
 export async function record(seconds: number, onLevel: (rms: number, elapsed: number) => void): Promise<Recorder> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
@@ -14,6 +15,10 @@ export async function record(seconds: number, onLevel: (rms: number, elapsed: nu
   const node = ctx.createScriptProcessor(4096, 1, 1);
   const mute = ctx.createGain();
   mute.gain.value = 0;
+  // a tap for the picture only: the recording itself is the raw samples below
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.15;
+  analyser.minDecibels = -105; analyser.maxDecibels = -25;
   const chunks: Float32Array[] = [];
   let got = 0, stopped = false;
   const need = Math.round(seconds * ctx.sampleRate);
@@ -23,7 +28,7 @@ export async function record(seconds: number, onLevel: (rms: number, elapsed: nu
     if (stopped) return;
     stopped = true;
     node.onaudioprocess = null;
-    try { src.disconnect(); node.disconnect(); mute.disconnect(); } catch { /* already */ }
+    try { src.disconnect(); node.disconnect(); mute.disconnect(); analyser.disconnect(); } catch { /* already */ }
     stream.getTracks().forEach((t) => t.stop());
   };
   node.onaudioprocess = (e) => {
@@ -43,7 +48,8 @@ export async function record(seconds: number, onLevel: (rms: number, elapsed: nu
     }
   };
   src.connect(node).connect(mute).connect(ctx.destination);
+  src.connect(analyser);
   // a track that ends (the mic unplugged, permission revoked) ends the recording with an error
   stream.getTracks().forEach((t) => t.addEventListener('ended', () => { if (!stopped) { stop(); fail(new Error('the microphone stopped')); } }));
-  return { done, cancel: () => { if (!stopped) { stop(); fail(new Error('cancelled')); } } };
+  return { done, analyser, seconds, cancel: () => { if (!stopped) { stop(); fail(new Error('cancelled')); } } };
 }

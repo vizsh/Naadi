@@ -4,6 +4,7 @@
 // the one-clip fingerprint of /identify beside it.
 import { extractCard, assess, type CardFeatures } from '@/lib/analyse/pipeline';
 import { fingerprint, rank, type Match } from '@/lib/analyse/fingerprint';
+import { spectraOf, type Spectra } from '@/lib/analyse/spectra';
 import { HEALTHY, MIX_RPM, MIX_SR, mixSound, type Breaks } from './mix';
 
 export interface Heard {
@@ -11,6 +12,8 @@ export interface Heard {
   ranked: { id: string; name: string; p: number }[];
   evidence: string[];
   sounds: Match[];
+  /** the healthy machine's spectra against this one's, for the chart */
+  spectra: Spectra;
   x: Float32Array;
 }
 let base: CardFeatures[] | null = null;
@@ -29,6 +32,7 @@ export function hear(b: Breaks, seed: number): Heard {
     ranked: a.diagnosing && a.evidence.length ? a.ranked.slice(0, 3).map((r) => ({ id: r.id, name: r.name, p: r.p })) : [],
     evidence: a.evidence.map((e) => e.text),
     sounds: rank(fingerprint(x, MIX_SR, MIX_RPM)).slice(0, 3),
+    spectra: spectraOf(baseline(), now, MIX_RPM)!,
     x,
   };
 }

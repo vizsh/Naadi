@@ -2,14 +2,18 @@
 // Break it yourself (docs/34): tap the machine to break it, and NAADI's real pipeline reads the
 // result as a card, a ranked cause and its evidence (lib/break/listen.ts). Every tool also has
 // buttons, so the keyboard and the 3D-less get the same machine.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { BreakScene, Part } from '@/lib/break/scene';
-import { BREAK_FAULTS, HEALTHY, MAX_AMOUNT, MIX_SR, type BreakFault, type Breaks } from '@/lib/break/mix';
+import { BREAK_FAULTS, HEALTHY, MAX_AMOUNT, MIX_RPM, MIX_SR, type BreakFault, type Breaks } from '@/lib/break/mix';
 import type { Heard } from '@/lib/break/listen';
 import { play, stop as stopSound } from '@/lib/audio/synth';
 import { useReducedMotion } from '@/lib/hooks';
 import { Icon, StatusIcon } from '@/components/shell/Icons';
+import { LivePrint } from '@/components/viz/LivePrint';
+import { ToneChart } from '@/components/viz/ToneChart';
+import { holeDots, punchStyle, usePunch } from '@/components/mine/extras';
+import { marksFor } from '@/lib/analyse/spectra';
 import { useUi } from '@/lib/ui-text';
 
 const PART_FAULT: Record<Part, BreakFault> = { blade: 'unb', bolt: 'lsn', motor: 'aln', bearing: 'or' };
@@ -88,6 +92,14 @@ export function BreakIt() {
     if (hit?.part === 'blade') change('unb', 1);
   };
   const broken = BREAK_FAULTS.some((f) => b[f]);
+  const V = useUi().viz;
+  // the newest card punches in, hole by hole (with the sound layer on, a punch per hole)
+  const cards = useMemo(() => hist.map((x) => ({ seq: x.k, holes: x.holes, state: x.state, baseline: false })), [hist]);
+  const fresh = usePunch(cards, reduced);
+  const k = hist[hist.length - 1]?.k ?? 0;
+  const clip = useMemo(() => (heard ? { x: heard.x, sr: MIX_SR } : null), [heard]);
+  const bearing = b.or > 0 || b.lub > 0;
+  const mk = marksFor(MIX_RPM);
 
   return (
     <section className="view-break" aria-labelledby="brk-title">
@@ -123,7 +135,7 @@ export function BreakIt() {
           {heard && (
             <>
               <div className="brk-card">
-                <span className={`mine-card is-${heard.state} brk-big`} aria-hidden="true"><span className="mine-holes">{heard.holes.map((x, j) => <i key={j} className={x ? 'is-hole' : ''} />)}</span></span>
+                <span key={k} className={`mine-card is-${heard.state} brk-big${fresh === k ? ' is-new' : ''}`} style={fresh === k ? punchStyle(heard.holes) : undefined} aria-hidden="true"><span className="mine-holes">{holeDots(heard.holes, fresh === k)}</span></span>
                 <p><StatusIcon state={heard.state} /> <b>{T.states[heard.state]}</b><br /><span className="mono">{T.idx(heard.idx.toFixed(2))}</span></p>
               </div>
               {heard.ranked.length ? (
@@ -142,6 +154,9 @@ export function BreakIt() {
                 </>
               ) : <p>{T.none}</p>}
               {broken && <p className="fine">{T.soundsLike}: {heard.sounds.filter((s) => s.score > 0.25).map((s) => `${s.name} ${Math.round(s.score * 100)}%`).join(' · ') || '—'}</p>}
+              <LivePrint clip={clip} marks={[{ f: mk.x1, label: '1×' }, { f: mk.bpfo, label: 'BPFO' }]} label={V.lp.aria(Math.round(heard.x.length / MIX_SR))} caption={`${V.lp.last}. ${V.lp.how}`} />
+              <ToneChart key={bearing ? 'env' : 'low'} s={heard.spectra} mode="break" initial={bearing ? 'env' : 'low'} title={V.tone.title} />
+              <p className="fine">{V.tone.subBreak}</p>
             </>
           )}
           <h3>{T.history}</h3>

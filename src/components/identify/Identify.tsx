@@ -8,6 +8,9 @@ import { fingerprint, rank, QUIET, type Match } from '@/lib/analyse/fingerprint'
 import { RULES, ruleSound } from '@/lib/rulebook';
 import { play, stop as stopSound } from '@/lib/audio/synth';
 import { Icon } from '@/components/shell/Icons';
+import { LivePrint } from '@/components/viz/LivePrint';
+import { marksFor } from '@/lib/analyse/spectra';
+import { record } from '@/lib/byom/record';
 import { useUi } from '@/lib/ui-text';
 
 const SECONDS = 5;
@@ -19,6 +22,8 @@ export function Identify() {
   const [left, setLeft] = useState<number | null>(null);
   const [err, setErr] = useState(false);
   const [res, setRes] = useState<{ src: string; ranked: Match[] } | null>(null);
+  const [print, setPrint] = useState<{ live?: { analyser: AnalyserNode; seconds: number }; clip?: { x: Float32Array; sr: number } } | null>(null);
+  const P = useUi().viz.lp;
   const stopRef = useRef<(() => void) | null>(null);
   useEffect(() => () => { stopRef.current?.(); stopSound(); }, []);
 
@@ -26,40 +31,14 @@ export function Identify() {
 
   const listen = async () => {
     setErr(false); setRes(null); stopSound();
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    } catch { setErr(true); return; }
-    const { audio } = await import('@/lib/audio/context');
-    const { ctx } = audio();
-    if (ctx.state === 'suspended') await ctx.resume();
-    const src = ctx.createMediaStreamSource(stream);
-    // a ScriptProcessor is enough for five seconds and works on every browser that has a mic
-    const node = ctx.createScriptProcessor(4096, 1, 1);
-    const mute = ctx.createGain();
-    mute.gain.value = 0;
-    const chunks: Float32Array[] = [];
-    node.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-    src.connect(node).connect(mute).connect(ctx.destination);
-    const t0 = performance.now();
+    let r: Awaited<ReturnType<typeof record>>;
+    // the same recorder as Your machine: the phone's own processing off, a live print as it goes
+    try { r = await record(SECONDS, (_, t) => setLeft(Math.max(0, Math.ceil(SECONDS - t)))); } catch { setErr(true); return; }
     setLeft(SECONDS);
-    const tick = window.setInterval(() => setLeft(Math.max(0, SECONDS - Math.floor((performance.now() - t0) / 1000))), 200);
-    const done = () => {
-      window.clearInterval(tick);
-      node.disconnect(); src.disconnect(); mute.disconnect();
-      stream.getTracks().forEach((t) => t.stop());
-      stopRef.current = null;
-      setLeft(null);
-    };
-    stopRef.current = done;
-    window.setTimeout(() => {
-      if (stopRef.current !== done) return;
-      done();
-      const n = chunks.reduce((a, c) => a + c.length, 0), x = new Float32Array(n);
-      let o = 0;
-      for (const c of chunks) { x.set(c, o); o += c.length; }
-      score(x, ctx.sampleRate, T.mic);
-    }, SECONDS * 1000);
+    setPrint({ live: { analyser: r.analyser, seconds: r.seconds } });
+    stopRef.current = () => r.cancel();
+    try { const { x, sr } = await r.done; score(x, sr, T.mic); } catch { /* stopped */ }
+    finally { stopRef.current = null; setLeft(null); }
   };
 
   const sample = (id: string) => {
@@ -67,6 +46,7 @@ export function Identify() {
     const { data, rate } = ruleSound(r);
     setRpm(RULEBOOK_RPM);
     play(data, undefined, rate);
+    setPrint({ clip: { x: data, sr: rate } });
     score(data, rate, `${r.name} (${r.id})`, RULEBOOK_RPM);
   };
 
@@ -86,6 +66,7 @@ export function Identify() {
             <b>{left !== null ? T.listening(left) : res ? T.again : T.listen}</b>
           </button>
           {err && <p className="id-err" role="alert">{T.deny}</p>}
+          {print && (() => { const mk = marksFor(rpm); return <LivePrint live={print.live ?? null} clip={print.clip ?? null} marks={[{ f: mk.x1, label: '1×' }, { f: mk.bpfo, label: 'BPFO' }]} label={P.aria(SECONDS)} caption={`${left !== null ? P.live : P.last}. ${P.how}`} />; })()}
           <label className="id-rpm">
             <span>{T.rpm}</span>
             <input type="number" inputMode="numeric" min={60} max={6000} step={10} value={rpm} onChange={(e) => setRpm(Math.max(60, Math.min(6000, Number(e.target.value) || 1440)))} />
