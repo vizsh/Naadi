@@ -8,6 +8,12 @@
 // captions keep time and nothing ever falls back to a robotic browser voice.
 interface Manifest { engine?: string; voice?: string; lines: Record<string, { file: string; duration: number }> }
 
+export type Book = 'en' | 'hi' | 'stories' | 'stories-hi';
+const BOOKS: Record<Book, string> = {
+  en: '/demo/voice/manifest.json', hi: '/demo/voice/hi/manifest.json',
+  stories: '/demo/stories/manifest.json', 'stories-hi': '/demo/stories/hi/manifest.json',
+};
+
 export interface Clip {
   /** resolves when the line has been said (or its silent time has run) */
   done: Promise<void>;
@@ -27,9 +33,10 @@ class Narrator {
   /** true once a clip has really played aloud; false when the browser blocked sound */
   audible: boolean | null = null;
 
-  /** Fetch the manifest for a voice ('en', or 'hi' for the Hindi narration) and start loading
-   *  every clip, so no line waits on the network. */
-  load(voice: 'en' | 'hi' = 'en') {
+  /** Fetch the manifest for a book of narration and start loading every clip, so no line waits on
+   *  the network: the demo ('en', or 'hi' for its Hindi narration) or the scenarios ('stories',
+   *  'stories-hi'). One book is loaded at a time. */
+  load(voice: Book = 'en') {
     if (this.loading && this.loadedFor === voice) return this.loading;
     this.stop();
     this.loadedFor = voice;
@@ -37,7 +44,7 @@ class Narrator {
     this.audio.clear();
     this.loading = (async () => {
       try {
-        const r = await fetch(voice === 'hi' ? '/demo/voice/hi/manifest.json' : '/demo/voice/manifest.json', { cache: 'no-cache' });
+        const r = await fetch(BOOKS[voice], { cache: 'no-cache' });
         if (!r.ok) return;
         this.manifest = (await r.json()) as Manifest;
         for (const [id, l] of Object.entries(this.manifest.lines)) {
@@ -51,6 +58,8 @@ class Narrator {
   }
 
   get hasVoice() { return !!this.manifest && Object.keys(this.manifest.lines).length > 0; }
+  /** the book whose clips are loaded (or loading) */
+  get book() { return this.loadedFor; }
 
   /** How long a line lasts: the clip's measured length, else a reading pace for its words. */
   duration(id: string, text: string) {

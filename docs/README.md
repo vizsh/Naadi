@@ -26,6 +26,20 @@ This folder is the engineering and design record of NAADI. Read it in order the 
 | 20 | [Brief: the prototype that presents itself](20-self-selling-film-brief.md) | the film: chapters, the before-and-after ending in numbers, kiosk looping |
 | 21 | [Lyzr in NAADI](21-lyzr-integration-plan.md) | the AI layer on Lyzr agents: what each feature tries first, the number check, the cap, and how to switch it on |
 | 22 | [Landing, demo, simulator, AI layer](22-landing-demo-simulator.md) | the separate landing page, the narrated demo and how it stays in sync, the fault simulator, the hardened Lyzr layer |
+| 23 | [Next features](23-feature-plan.md) | the feature ideation refined against the code: each feature turns a number NAADI already has into something you can see or hear |
+| 24 | [The stethoscope](24-stethoscope.md) | नाडी परीक्षा · Listen: a stethoscope on the shed, every machine sounding from its place |
+| 25 | [Palette, sound and passport](25-palette-sound-passport.md) | the command palette, the quiet sound layer and the machine passport |
+| 26 | [कंपन: see the vibration](26-kampan.md) | कंपन · Vibration ×400: the motor's vibration slowed and enlarged, over its healthy ghost |
+| 27 | [The week loom](27-week-loom.md) | the next twelve days as cloth, with NAADI's forecast as threads through it |
+| 28 | [Where the kit goes](28-kit-placement.md) | placing the kit on the motor, with AR on Android |
+| 29 | [From a knock to a hole](29-knock-to-hole.md) | the signal processing, step by step, as something you can hear |
+| 30 | [Two screens](30-two-screens.md) | the laptop on the owner's desk and the paired phone in their hand, working as one |
+| 31 | [A prototype that sells itself](31-sells-itself.md) | the ideas for a demo that needs no presenter |
+| 32 | [Try it for real](32-try-it-for-real.md) | ways for anyone to make a real fault happen, watch NAADI catch it, and leave with proof |
+| 33 | [Five edge features](33-edge-features.md) | five features that give the demo an edge, each showing its assumptions on screen |
+| 34 | [Your machine, Break it, Audience](34-your-machine-break-it-audience.md) | registering your own machine, the backend and its safeguards, breaking it yourself, and audience voting |
+| 35 | [Seeing it and touching it](35-seeing-and-touching.md) | the live print, the spectrum comparison, the punched cards, day and night |
+| 36 | [Scenarios](36-scenarios.md) | three days played by the app itself, narrated, with the transparency rail and what was averted; the rebuilt landing page |
 | — | [Ideation](IDEATION.md) | the research and ideation the project started from |
 
 Conventions used throughout:

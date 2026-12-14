@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://naadi-iota.vercel.app"><b>▶ Open the live prototype</b></a> &nbsp;·&nbsp;
   <a href="https://naadi-iota.vercel.app/?demo=1"><b>🎬 Watch it run itself (4 min, narrated)</b></a> &nbsp;·&nbsp;
+  <a href="https://naadi-iota.vercel.app/scenarios"><b>🎭 Three days it saves (3 min each)</b></a> &nbsp;·&nbsp;
   <a href="https://naadi-iota.vercel.app/lab"><b>📱 Try it on your phone</b></a>
 </p>
 
@@ -105,6 +106,7 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 | Open | What to do |
 |---|---|
 | [`/film`](https://naadi-iota.vercel.app/film) | 45 seconds: the same fortnight side by side, without NAADI and with it. [`?scene=kit`](https://naadi-iota.vercel.app/film?scene=kit) shows how the kit reaches the owner's phone. |
+| [`/scenarios`](https://naadi-iota.vercel.app/scenarios) | **Three days it saves.** A rush order on a powerloom, a flour mill with only a phone, a pump that must stop today. The app plays each one itself, narrated and captioned, with a rail showing every calculation, and ends on what was averted in rupees and hours. |
 | [`/?demo=1`](https://naadi-iota.vercel.app/?demo=1) | Sit back: the app drives itself for four minutes, narrated, and ends on the same fortnight with and without NAADI. |
 | [`/floor`](https://naadi-iota.vercel.app/floor) | **Replay the fortnight**, double-click a loom, press **Explode**. Switch to हिं or मरा. |
 | [`/machine/L03`](https://naadi-iota.vercel.app/machine/L03) | Drag the replay back to card 25 and forward again; press **Now, demodulated** to hear the knock. |
@@ -117,7 +119,7 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 | [`/break`](https://naadi-iota.vercel.app/break) | **Break it yourself.** Tape a ₹1 coin to a blade, back off a bolt, shim the motor or add grit to the bearing, press **Hear it**, and watch the card punch and the cause get named. |
 | [`/audience`](https://naadi-iota.vercel.app/audience) | **Audience mode.** Put it on a projector. The room scans the QR code and votes **Approve** or **Ignore** on their phones, and the vote picks which fortnight plays. |
 
-The backend for your own machine, and its safeguards, are in [docs/34](docs/34-your-machine-break-it-audience.md). The live print, the spectrum comparison, the punched cards and day and night on the floor are in [docs/35](docs/35-seeing-and-touching.md).
+The scenarios, their transparency rail and the sums behind the ending are in [docs/36](docs/36-scenarios.md). The backend for your own machine, and its safeguards, are in [docs/34](docs/34-your-machine-break-it-audience.md). The live print, the spectrum comparison, the punched cards and day and night on the floor are in [docs/35](docs/35-seeing-and-touching.md).
 
 <details>
 <summary><b>Every route, and running it locally</b></summary>
@@ -129,8 +131,9 @@ npm run dev        # http://localhost:3000
 
 | Route | What to try |
 |---|---|
-| [`/`](src/components/landing/Landing.tsx) | The landing page: fly into the shed, then the problem, how it works, what is inside and the before-and-after. |
+| [`/`](src/components/landing/Landing.tsx) | The landing page: fly into the shed, then the problem, how it works, **Step inside** (six screens from the app, pinned with what to look at), **The same fortnight, twice** (both endings on one clock, with the sums) and **See it at work** (the scenarios). |
 | [`/?demo=1`](src/components/tour/Tour.tsx) | The narrated walkthrough driving the real app, chapter by chapter. `&loop=1` plays it on a loop for a kiosk. Any key or click takes over. |
+| [`/scenarios`](src/components/scenario/Scenarios.tsx) | Three scenarios the app plays itself. `?scenario=rush`, `phone`, `stop` or `all` on any page starts one. <kbd>Esc</kbd> stops, <kbd>Space</kbd> pauses, <kbd>←</kbd> <kbd>→</kbd> jump; your own setup and log come back afterwards. |
 | [`/floor`](src/app/floor/page.tsx) | The shed floor: replay, inspect, explode, listen, switch language, **Pair a phone** so its cards arrive live over the server and it can drive this screen. |
 | [`/machine/L03`](src/components/case/CaseFile.tsx) | The case file: spectrum, bearing section, forecast, causes, the week loom and the 3D waterfall, all replayable. Drag **Shaft speed** off 1,437 rpm and watch the cursors miss the peaks. |
 | `/machine/P02`, `/machine/C01`, … | Every machine has an honest record from the same engine. |

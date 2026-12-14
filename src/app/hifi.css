@@ -517,26 +517,6 @@ body:has(.landing) .backdrop { display: none; }
 .ld-step-n { font-size: 12px; color: var(--act); }
 .ld-steps h3 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
 .ld-steps p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
-.ld-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.ld-card { position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--paper-hi); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--grid-line); overflow: hidden; transition: box-shadow 160ms var(--snap), transform 200ms var(--snap); }
-.ld-card:hover { box-shadow: inset 0 0 0 1px var(--ink), 0 18px 40px -26px rgba(23, 25, 28, .45); transform: translateY(-2px); }
-.ld-card-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #f3f4ef; box-shadow: 0 1px 0 var(--grid-line); }
-.ld-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 500ms var(--reveal); }
-.ld-card:hover .ld-card-img img { transform: scale(1.035); }
-.ld-card-txt { display: grid; gap: 6px; padding: 18px 44px 20px 20px; }
-.ld-card-txt strong { font-size: 18px; }
-.ld-card-txt span { color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
-.ld-card-go { position: absolute; right: 18px; bottom: 22px; transition: transform 160ms var(--snap); }
-.ld-card:hover .ld-card-go { transform: translateX(3px); }
-.ld-compare { display: grid; gap: 0; background: var(--paper-hi); border: 1px solid var(--grid-line); }
-.ld-cmp { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; padding: 22px 28px; }
-.ld-cmp + .ld-cmp { border-top: 1px solid var(--grid-line); }
-.ld-cmp-k { color: var(--ink-2); font-size: 15px; padding-top: 2px; }
-.ld-cmp-a, .ld-cmp-b { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font: 500 clamp(24px, 2.6vw, 38px)/1.1 var(--mono); letter-spacing: -0.03em; }
-.ld-cmp em { display: block; font: 600 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.ld-cmp-a { color: var(--act); }
-.ld-saved { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding: 22px 28px; background: #101214; color: #f3f4ef; font-size: 17px; }
-.ld-saved strong { font: 500 clamp(30px, 3.4vw, 50px)/1 var(--mono); letter-spacing: -0.03em; }
 .ld-end { margin: clamp(64px, 10vw, 140px) 0 0; padding: clamp(56px, 8vw, 104px) clamp(20px, 6vw, 96px); background: #101214; color: #f3f4ef; display: grid; gap: 16px; justify-items: start; }
 .ld-end h2 { margin: 0; font: 720 clamp(32px, 4vw, 60px)/1 var(--sans); letter-spacing: -0.03em; max-width: 18ch; }
 .ld-end > p { margin: 0; max-width: 58ch; color: #b9bfb8; font-size: 17px; line-height: 1.55; }
@@ -551,21 +531,20 @@ body:has(.landing) .backdrop { display: none; }
   .ld-stats { grid-template-columns: 1fr; }
   .ld-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ld-steps li + li::before { display: none; }
-  .ld-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .ld-bar { height: 56px; gap: 12px; }
   .ld-cta .btn:not(.primary) { display: none; }
   .landing .flight-stage::before { background: linear-gradient(0deg, rgba(243, 244, 239, .97) 0%, rgba(243, 244, 239, .85) 42%, rgba(243, 244, 239, 0) 72%); }
   .landing .flight-panel { top: auto; bottom: 20px; transform: none; left: 16px; right: 16px; width: auto; }
-  .ld-steps, .ld-cards { grid-template-columns: 1fr; }
-  .ld-cmp { grid-template-columns: 1fr 1fr; padding: 16px; }
-  .ld-cmp-k { grid-column: 1 / -1; }
+  .ld-steps { grid-template-columns: 1fr; }
 }
 
 /* ------------------------------------------------------------- watch the demo: captions and controls */
 .demo-panel { width: min(820px, calc(100vw - 32px)); gap: 12px; padding: 14px 18px 12px; }
-.demo-panel.is-card { opacity: 0; pointer-events: none; }
+/* over the opening and chapter cards too: the controls never leave the screen */
+.demo-panel.is-over-card { z-index: 93; }
+.demo-caption:empty { display: none; }
 .demo-caption { margin: 0; min-height: 3.2em; font: 500 clamp(16px, 1.45vw, 20px)/1.5 var(--sans); color: rgba(243, 244, 239, .42); text-wrap: pretty; text-align: center; }
 .demo-caption span { transition: color 160ms linear; }
 .demo-caption span.is-said { color: #f9faf6; }

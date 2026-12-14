@@ -1,6 +1,7 @@
 """Renders the demo's narration to audio with Kokoro (open-source neural TTS, Apache-2.0).
 
-Reads src/lib/demo/narration.json (written by `npm run demo:script`), speaks each line's
+Reads src/lib/demo/narration.json (written by `npm run demo:script`), or with --book stories the
+scenarios' src/lib/demo/stories.json (written by `npm run story:script`), speaks each line's
 `speak` text, and writes public/demo/voice/<id>.mp3 plus manifest.json with each clip's exact
 duration, which the player uses to keep picture and sound in step. Unchanged lines are skipped.
 
@@ -17,6 +18,8 @@ from kokoro import KPipeline
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "lib" / "demo" / "narration.json"
 OUT = ROOT / "public" / "demo" / "voice"
+STORIES = ROOT / "src" / "lib" / "demo" / "stories.json"
+STORIES_OUT = ROOT / "public" / "demo" / "stories"
 RATE = 24000
 
 # words the voice would otherwise spell out or guess at, as Kokoro phoneme hints
@@ -45,10 +48,18 @@ def main() -> None:
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--force", action="store_true", help="render every line again")
     ap.add_argument("--lang", default="en", choices=["en", "hi"], help="hi: the Hindi narration, with a Hindi voice")
+    ap.add_argument("--book", default="demo", choices=["demo", "stories"], help="stories: the scenarios (src/lib/demo/stories.json)")
     a = ap.parse_args()
 
-    data = json.loads(SRC.read_text(encoding="utf-8"))
-    out = OUT / "hi" if a.lang == "hi" else OUT
+    if a.book == "stories":
+        # every scenario's lines in one book, keyed "<scenario>.<beat>", files "<scenario>-<beat>.mp3"
+        src = json.loads(STORIES.read_text(encoding="utf-8"))
+        data = {"lines": [{**l, "id": f"{sid}.{l['id']}"} for sid, sc in src["scenarios"].items() for l in sc["lines"]]}
+        base = STORIES_OUT
+    else:
+        data = json.loads(SRC.read_text(encoding="utf-8"))
+        base = OUT
+    out = base / "hi" if a.lang == "hi" else base
     if a.lang == "hi" and a.voice == "af_heart":
         a.voice = "hf_alpha"
     out.mkdir(parents=True, exist_ok=True)
@@ -62,7 +73,7 @@ def main() -> None:
     for line in data["lines"]:
         text = spoken_hi(line["hi"]["speak"]) if a.lang == "hi" else spoken(line["speak"])
         h = hashlib.sha1(f"{a.voice}|{a.speed}|{text}".encode()).hexdigest()[:12]
-        f = out / f"{line['id']}.mp3"
+        f = out / f"{line['id'].replace('.', '-')}.mp3"
         if not a.force and old.get(line["id"], {}).get("hash") == h and f.exists():
             lines[line["id"]] = old[line["id"]]
             continue
@@ -76,7 +87,8 @@ def main() -> None:
         peak = float(np.max(np.abs(audio))) or 1.0
         audio = (audio / peak * 0.89).astype(np.float32)  # about -1 dBFS
         sf.write(f, audio, RATE, format="MP3")
-        lines[line["id"]] = {"file": f"/demo/voice/{'hi/' if a.lang == 'hi' else ''}{f.name}", "duration": round(len(audio) / RATE, 3), "hash": h}
+        web = "/demo/stories/" if a.book == "stories" else "/demo/voice/"
+        lines[line["id"]] = {"file": f"{web}{'hi/' if a.lang == 'hi' else ''}{f.name}", "duration": round(len(audio) / RATE, 3), "hash": h}
         print(f"  {line['id']}: {lines[line['id']]['duration']:.2f} s")
 
     manifest = {"engine": "Kokoro-82M", "voice": a.voice, "speed": a.speed, "rate": RATE, "lines": lines}

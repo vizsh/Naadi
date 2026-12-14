@@ -1,0 +1,233 @@
+{
+ "engine": "Kokoro-82M",
+ "voice": "hf_alpha",
+ "speed": 1.0,
+ "rate": 24000,
+ "lines": {
+  "rush.open": {
+   "file": "/demo/stories/hi/rush-open.mp3",
+   "duration": 17.7,
+   "hash": "23ee8ee48161"
+  },
+  "rush.a1": {
+   "file": "/demo/stories/hi/rush-a1.mp3",
+   "duration": 4.25,
+   "hash": "11aec54eb0a9"
+  },
+  "rush.floor": {
+   "file": "/demo/stories/hi/rush-floor.mp3",
+   "duration": 18.325,
+   "hash": "ecb0aca734f5"
+  },
+  "rush.replay": {
+   "file": "/demo/stories/hi/rush-replay.mp3",
+   "duration": 13.45,
+   "hash": "a8fceb00e584"
+  },
+  "rush.listen": {
+   "file": "/demo/stories/hi/rush-listen.mp3",
+   "duration": 11.125,
+   "hash": "815f38779754"
+  },
+  "rush.a2": {
+   "file": "/demo/stories/hi/rush-a2.mp3",
+   "duration": 2.75,
+   "hash": "b31a1d5e54a6"
+  },
+  "rush.spectrum": {
+   "file": "/demo/stories/hi/rush-spectrum.mp3",
+   "duration": 18.325,
+   "hash": "0858c1702388"
+  },
+  "rush.forecast": {
+   "file": "/demo/stories/hi/rush-forecast.mp3",
+   "duration": 12.975,
+   "hash": "497c0723de86"
+  },
+  "rush.a3": {
+   "file": "/demo/stories/hi/rush-a3.mp3",
+   "duration": 2.725,
+   "hash": "730380899583"
+  },
+  "rush.windows": {
+   "file": "/demo/stories/hi/rush-windows.mp3",
+   "duration": 20.75,
+   "hash": "70b52debc285"
+  },
+  "rush.agents": {
+   "file": "/demo/stories/hi/rush-agents.mp3",
+   "duration": 15.9,
+   "hash": "bb44de0bf0d1"
+  },
+  "rush.approve": {
+   "file": "/demo/stories/hi/rush-approve.mp3",
+   "duration": 11.8,
+   "hash": "4ff76bb16ceb"
+  },
+  "rush.a4": {
+   "file": "/demo/stories/hi/rush-a4.mp3",
+   "duration": 4.45,
+   "hash": "643053c7af5d"
+  },
+  "rush.repair": {
+   "file": "/demo/stories/hi/rush-repair.mp3",
+   "duration": 14.0,
+   "hash": "31aaff6f1aaa"
+  },
+  "rush.finale": {
+   "file": "/demo/stories/hi/rush-finale.mp3",
+   "duration": 19.5,
+   "hash": "9cdeffadb82d"
+  },
+  "phone.open": {
+   "file": "/demo/stories/hi/phone-open.mp3",
+   "duration": 14.975,
+   "hash": "5e9ecf71fab8"
+  },
+  "phone.a1": {
+   "file": "/demo/stories/hi/phone-a1.mp3",
+   "duration": 4.55,
+   "hash": "22a3c242aaeb"
+  },
+  "phone.setup": {
+   "file": "/demo/stories/hi/phone-setup.mp3",
+   "duration": 14.9,
+   "hash": "ad04ec3bd689"
+  },
+  "phone.floor": {
+   "file": "/demo/stories/hi/phone-floor.mp3",
+   "duration": 11.8,
+   "hash": "36b268c416a0"
+  },
+  "phone.replay": {
+   "file": "/demo/stories/hi/phone-replay.mp3",
+   "duration": 11.425,
+   "hash": "46de5ee7e76b"
+  },
+  "phone.a2": {
+   "file": "/demo/stories/hi/phone-a2.mp3",
+   "duration": 3.425,
+   "hash": "a81596f6a24b"
+  },
+  "phone.spectrum": {
+   "file": "/demo/stories/hi/phone-spectrum.mp3",
+   "duration": 11.175,
+   "hash": "6b6e2162e935"
+  },
+  "phone.causes": {
+   "file": "/demo/stories/hi/phone-causes.mp3",
+   "duration": 14.0,
+   "hash": "a186c9802a18"
+  },
+  "phone.a3": {
+   "file": "/demo/stories/hi/phone-a3.mp3",
+   "duration": 3.3,
+   "hash": "0d0d4b565b61"
+  },
+  "phone.windows": {
+   "file": "/demo/stories/hi/phone-windows.mp3",
+   "duration": 17.575,
+   "hash": "b98867b84b9f"
+  },
+  "phone.agents": {
+   "file": "/demo/stories/hi/phone-agents.mp3",
+   "duration": 9.825,
+   "hash": "eb8332117979"
+  },
+  "phone.approve": {
+   "file": "/demo/stories/hi/phone-approve.mp3",
+   "duration": 4.7,
+   "hash": "1585c136e520"
+  },
+  "phone.a4": {
+   "file": "/demo/stories/hi/phone-a4.mp3",
+   "duration": 4.45,
+   "hash": "643053c7af5d"
+  },
+  "phone.repair": {
+   "file": "/demo/stories/hi/phone-repair.mp3",
+   "duration": 13.175,
+   "hash": "81190ec70a35"
+  },
+  "phone.finale": {
+   "file": "/demo/stories/hi/phone-finale.mp3",
+   "duration": 17.2,
+   "hash": "86d711ddcf1d"
+  },
+  "stop.open": {
+   "file": "/demo/stories/hi/stop-open.mp3",
+   "duration": 17.425,
+   "hash": "03def62de3ed"
+  },
+  "stop.a1": {
+   "file": "/demo/stories/hi/stop-a1.mp3",
+   "duration": 5.05,
+   "hash": "4a681531f86e"
+  },
+  "stop.floor": {
+   "file": "/demo/stories/hi/stop-floor.mp3",
+   "duration": 14.8,
+   "hash": "5b9134f80a67"
+  },
+  "stop.replay": {
+   "file": "/demo/stories/hi/stop-replay.mp3",
+   "duration": 8.85,
+   "hash": "f45896425244"
+  },
+  "stop.listen": {
+   "file": "/demo/stories/hi/stop-listen.mp3",
+   "duration": 10.125,
+   "hash": "81e8dcfcdc29"
+  },
+  "stop.a2": {
+   "file": "/demo/stories/hi/stop-a2.mp3",
+   "duration": 3.5,
+   "hash": "54173d6d3860"
+  },
+  "stop.forecast": {
+   "file": "/demo/stories/hi/stop-forecast.mp3",
+   "duration": 12.525,
+   "hash": "49f79197f7e6"
+  },
+  "stop.causes": {
+   "file": "/demo/stories/hi/stop-causes.mp3",
+   "duration": 11.05,
+   "hash": "2b14aeae074c"
+  },
+  "stop.a3": {
+   "file": "/demo/stories/hi/stop-a3.mp3",
+   "duration": 3.05,
+   "hash": "813db4ec620c"
+  },
+  "stop.windows": {
+   "file": "/demo/stories/hi/stop-windows.mp3",
+   "duration": 20.425,
+   "hash": "ec7af6dc79a6"
+  },
+  "stop.agents": {
+   "file": "/demo/stories/hi/stop-agents.mp3",
+   "duration": 10.375,
+   "hash": "49082edaaf32"
+  },
+  "stop.approve": {
+   "file": "/demo/stories/hi/stop-approve.mp3",
+   "duration": 7.25,
+   "hash": "d23111e4ca96"
+  },
+  "stop.a4": {
+   "file": "/demo/stories/hi/stop-a4.mp3",
+   "duration": 3.775,
+   "hash": "29d001867d21"
+  },
+  "stop.repair": {
+   "file": "/demo/stories/hi/stop-repair.mp3",
+   "duration": 8.6,
+   "hash": "8a5a41d6a519"
+  },
+  "stop.finale": {
+   "file": "/demo/stories/hi/stop-finale.mp3",
+   "duration": 17.275,
+   "hash": "e958bd9b896a"
+  }
+ }
+}

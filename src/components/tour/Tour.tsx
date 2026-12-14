@@ -164,12 +164,19 @@ export function Tour() {
     const narrator = getNarrator();
     const lang = useNaadi.getState().lang;
     setLines(linesFor(lang));
+    // the frame, the opening card and the control panel are up from the first moment; the voice
+    // finishes loading behind them
+    const first = jumpRef.current ?? 0;
+    const open = SCENES()[first];
+    setScene({ i: first, total: SCENES().length, id: open.id });
+    if (open.chapter) setCard({ n: open.chapter[0], title: (CHAPTER_TITLES[lang] ?? CHAPTER_TITLES.en)[open.chapter[0]] ?? open.chapter[1] });
+    setOn(true); setFinale(false); setEnded(false); setPaused(false); pausedRef.current = false; setSoundBlocked(false);
     await narrator.load(lang === 'hi' ? 'hi' : 'en');
+    if (sig.aborted) return;
     // the demo plays the default fortnight, so every number said is the one on screen
     const st = useNaadi.getState();
     restore.current ??= st.setup;
     st.setSetup(DEFAULT_SETUP);
-    setOn(true); setFinale(false); setEnded(false); setPaused(false); pausedRef.current = false; setSoundBlocked(false);
     const live = () => { if (sig.aborted) throw new Stopped(); };
     // a wait that stands still while paused and ends early when the scene is skipped
     const wait = async (ms: number) => {
@@ -253,12 +260,19 @@ export function Tour() {
   }, [reduced, router]);
 
   useEffect(() => { startRef.current = start; }, [start]);
+  // a scenario starting takes the stage: the demo steps aside
+  useEffect(() => {
+    const off = () => { if (abort.current) stop(); };
+    window.addEventListener('naadi:scenario', off);
+    return () => window.removeEventListener('naadi:scenario', off);
+  }, [stop]);
   useEffect(() => {
     const h = () => void startRef.current();
     window.addEventListener(START, h);
-    let queued = false;
-    try { queued = sessionStorage.getItem('naadi-tour') === '1'; if (sessionStorage.getItem('naadi-tour-loop') === '1') { loopRef.current = true; window.setTimeout(() => setLoop(true), 0); } } catch { /* none */ }
-    const t = queued ? window.setTimeout(() => { try { sessionStorage.removeItem('naadi-tour'); } catch { /* none */ } h(); }, 1200) : 0;
+    // a press that arrived while the demo was loading plays at once; a shared ?tour=1 link lets the page settle first
+    let queued: string | null = null;
+    try { queued = sessionStorage.getItem('naadi-tour'); if (sessionStorage.getItem('naadi-tour-loop') === '1') { loopRef.current = true; window.setTimeout(() => setLoop(true), 0); } } catch { /* none */ }
+    const t = queued ? window.setTimeout(() => { try { sessionStorage.removeItem('naadi-tour'); } catch { /* none */ } h(); }, queued === 'now' ? 0 : 1200) : 0;
     return () => { window.removeEventListener(START, h); window.clearTimeout(t); };
   }, []);
 
@@ -351,7 +365,8 @@ export function Tour() {
           <svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 2.5 20 11l-7.2 1.8L9.5 20z" fill="#17191c" stroke="#f9faf6" strokeWidth="1.4" strokeLinejoin="round" /></svg>
         </motion.div>
       )}
-      <div className={`tour-panel is-film demo-panel${card && card.n > 0 ? ' is-card' : ''}`} ref={panel} role="region" aria-label="NAADI demo" aria-live="off">
+      {/* the controls stay on top from the first card to the last, chapter cards included */}
+      <div className={`tour-panel is-film demo-panel${card ? ' is-over-card' : ''}`} ref={panel} role="region" aria-label="NAADI demo" aria-live="off">
         {progress}
         {!card || card.n > 0 ? <p className="demo-caption" ref={capRef}>{(card ? '' : caption).split(' ').filter(Boolean).map((w, k) => <span key={k}>{w} </span>)}</p> : <p className="demo-caption" ref={capRef} />}
         {soundBlocked && !muted && <button type="button" className="demo-sound" onClick={() => { setSoundBlocked(false); getNarrator().setMuted(false); }}>{D.blocked}</button>}

@@ -6,9 +6,12 @@ import { Persistence } from '@/components/shell/Offline';
 import { SetupScope } from '@/components/shell/SetupScope';
 import { Backdrop } from '@/components/shell/Backdrop';
 import { TourLazy } from '@/components/tour/TourLazy';
+import { ScenarioLazy } from '@/components/scenario/ScenarioLazy';
 import './globals.css';
 import './surfaces.css';
 import './hifi.css';
+import './scenario.css';
+import './landing.css';
 
 // Only the Latin face is preloaded: it sets the first paint. Devanagari comes when Hindi or Marathi
 // text is on screen (its unicode-range asks for it) and has no width axis, which nothing uses, so it
@@ -38,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SetupScope>{children}</SetupScope>
         <TipLayer />
         <TourLazy />
+        <ScenarioLazy />
       </body>
     </html>
   );

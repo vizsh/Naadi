@@ -16,6 +16,7 @@ import { ANALYSE } from './text/analyse';
 import { MODEL } from './text/model';
 import { FAIL } from './text/fail';
 import { FEAT } from './text/feat';
+import { SCEN } from './text/scen';
 
 const en0 = {
   landing: {
@@ -77,7 +78,7 @@ const en0 = {
 export type Base = typeof en0;
 
 // each surface's section is composed in, so the whole shape stays one type per language
-const en = { ...en0, ...OWNER.en, ...WORK.en, ...CASE.en, ...CASE2.en, ...STORY.en, ...LAB.en, ...ANALYSE.en, ...MODEL.en, ...FAIL.en, ...FEAT.en };
+const en = { ...en0, ...OWNER.en, ...WORK.en, ...CASE.en, ...CASE2.en, ...STORY.en, ...LAB.en, ...ANALYSE.en, ...MODEL.en, ...FAIL.en, ...FEAT.en, ...SCEN.en };
 export type UiText = typeof en;
 
 // Hindi and Marathi load on demand (./text/hi.ts, ./text/mr.ts): a visitor reading English never

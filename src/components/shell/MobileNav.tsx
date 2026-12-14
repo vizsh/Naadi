@@ -16,7 +16,7 @@ import { SoundSwitch } from './Sound';
 import { openPalette } from './PaletteHost';
 import { useUi } from '@/lib/ui-text';
 
-const ICON: Record<string, string> = { 'nav.floor': 'table', 'nav.case': 'eye', 'nav.agents': 'person', 'nav.repair': 'wrench' };
+const ICON: Record<string, string> = { 'nav.scenarios': 'play', 'nav.floor': 'table', 'nav.case': 'eye', 'nav.agents': 'person', 'nav.repair': 'wrench' };
 const LANGS: [Lang, string][] = [['en', 'EN'], ['hi', 'हिं'], ['mr', 'मरा']];
 
 export function MobileNav() {

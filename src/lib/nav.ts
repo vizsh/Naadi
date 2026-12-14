@@ -4,6 +4,7 @@ export interface NavItem { href: string; key: string; primary?: boolean; match: 
 
 export const NAV: NavItem[] = [
   { href: '/floor', key: 'nav.floor', primary: true, match: (p) => p.startsWith('/floor') },
+  { href: '/scenarios', key: 'nav.scenarios', match: (p) => p.startsWith('/scenarios') },
   { href: '/machine/L03', key: 'nav.case', primary: true, match: (p) => p.startsWith('/machine') },
   { href: '/agents', key: 'nav.agents', primary: true, match: (p) => p.startsWith('/agents') },
   { href: '/lab', key: 'nav.lab', match: (p) => p.startsWith('/lab') },

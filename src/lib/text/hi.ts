@@ -11,5 +11,6 @@ import { hi as analyse_ } from './analyse.hi';
 import { hi as model_ } from './model.hi';
 import { hi as fail_ } from './fail.hi';
 import { hi as feat_ } from './feat.hi';
+import { hi as scen_ } from './scen.hi';
 
-export const HI: UiText = { ...hi0, ...owner_, ...work_, ...case_, ...case2_, ...story_, ...lab_, ...analyse_, ...model_, ...fail_, ...feat_ };
+export const HI: UiText = { ...hi0, ...owner_, ...work_, ...case_, ...case2_, ...story_, ...lab_, ...analyse_, ...model_, ...fail_, ...feat_, ...scen_ };
