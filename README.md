@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  <a href="https://drive.google.com/drive/folders/1rhABBWF0JCuzXjSJTn6gYBAhVXJYMFjN?usp=sharing"><b>📁 Story film (2 min 30 s) and project report (PDF), on Google Drive</b></a>
+</p>
+
+<p align="center">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-17191C?style=flat-square&logo=nextdotjs&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-17191C?style=flat-square&logo=react&logoColor=white">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-r187-17191C?style=flat-square&logo=threedotjs&logoColor=white">
@@ -105,6 +109,7 @@ Small factories run second-hand machines with no maintenance team. The owner jud
 
 | Open | What to do |
 |---|---|
+| [Film and report](https://drive.google.com/drive/folders/1rhABBWF0JCuzXjSJTn6gYBAhVXJYMFjN?usp=sharing) | Google Drive folder: the 2 min 30 s story film and the full project report (PDF). No sign-in needed. |
 | [`/film`](https://naadi-iota.vercel.app/film) | 45 seconds: the same fortnight side by side, without NAADI and with it. [`?scene=kit`](https://naadi-iota.vercel.app/film?scene=kit) shows how the kit reaches the owner's phone. |
 | [`/scenarios`](https://naadi-iota.vercel.app/scenarios) | **Three days it saves.** A rush order on a powerloom, a flour mill with only a phone, a pump that must stop today. The app plays each one itself, narrated and captioned, with a rail showing every calculation, and ends on what was averted in rupees and hours. |
 | [`/?demo=1`](https://naadi-iota.vercel.app/?demo=1) | Sit back: the app drives itself for four minutes, narrated, and ends on the same fortnight with and without NAADI. |
